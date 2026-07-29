@@ -3,6 +3,7 @@ import { requestLogger } from './middleware/request-logger.ts';
 import { errorHandler } from './middleware/error-handler.ts';
 import { logger } from './lib/logger.ts';
 import { authRouter } from './modules/auth/auth.routes.ts';
+import { swaggerRouter } from './lib/swagger.ts';
 
 const app: Express = express();
 
@@ -10,6 +11,8 @@ app.use(requestLogger);
 app.use(express.json());
 
 app.use('/api/auth', authRouter);
+
+app.use('/api-docs', swaggerRouter);
 
 app.use(errorHandler);
 
