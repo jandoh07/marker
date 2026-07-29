@@ -14,15 +14,16 @@ enum Role {
 }
 
 model User {
-  id        String @id @default(uuid())
-  email     String
+  id        String  @id @default(uuid())
+  email     String?
+  schoolId  String?
   firstName String
   lastName  String
   password  String
   role      Role
 
   institutionId String
-  institution   Institution @relation(fields: [institutionId], references: [id])
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
 
   sessions Session[]
 
@@ -30,11 +31,13 @@ model User {
   updatedAt DateTime @updatedAt
 
   @@unique([email, institutionId])
+  @@unique([schoolId, institutionId])
 }
 
 model Institution {
-  id   String @id @default(uuid())
-  name String
+  id        String @id @default(uuid())
+  name      String
+  subdomain String @unique
 
   users User[]
 
