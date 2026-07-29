@@ -1,8 +1,15 @@
 import type { Request, Response, NextFunction } from 'express';
 import { AuthService } from './auth.service.ts';
-import { loginSchema } from './auth.schema.ts';
+import {
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+} from './auth.schema.ts';
+import { env } from '../../config/env.ts';
 
 const authService = new AuthService();
+const isProduction = env.NODE_ENV === 'production';
+const REFRESH_TOKEN_PATH = '/api/auth/refresh';
 
 export const loginController = async (
   req: Request,
@@ -40,8 +47,9 @@ export const loginController = async (
 
     res.cookie('refreshToken', result.rawRefreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isProduction,
       sameSite: 'lax',
+      path: REFRESH_TOKEN_PATH,
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
 
@@ -55,12 +63,176 @@ export const loginController = async (
   }
 };
 
-// export const registerController = async (req: Request, res: Response) => {}
+export const registerController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const validation = registerSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({
+        error: 'Validation failed',
+        details: validation.error.issues.map((issue) => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+      return;
+    }
 
-// export const refreshTokenController = async (req: Request, res: Response) => {}
+    const result = await authService.register({
+      ...validation.data,
+      log: req.log,
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      ipAddress: req.ip || 'Unknown',
+    });
 
-// export const getCurrentUserController = async (req: Request, res: Response) => {}
+    res.cookie('refreshToken', result.rawRefreshToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain: env.COOKIE_DOMAIN || undefined,
+      path: REFRESH_TOKEN_PATH,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-// export const logoutController = async (req: Request, res: Response) => {}
+    res.status(201).json({
+      message: 'Institution and admin account registered successfully',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
-// export const changePasswordController = async (req: Request, res: Response) => {}
+export const refreshTokenController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const rawRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+
+    if (!rawRefreshToken) {
+      res.status(401).json({ error: 'Refresh token missing.' });
+      return;
+    }
+
+    const result = await authService.refreshToken({
+      rawRefreshToken,
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      ipAddress: req.ip || 'Unknown',
+      log: req.log,
+    });
+
+    res.cookie('refreshToken', result.rawRefreshToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain: env.COOKIE_DOMAIN || undefined,
+      path: REFRESH_TOKEN_PATH,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.status(200).json({
+      message: 'Token refreshed successfully',
+      accessToken: result.accessToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCurrentUserController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.userId) {
+      res.status(401).json({ error: 'Unauthorized.' });
+      return;
+    }
+
+    const user = await authService.getCurrentUser(req.userId);
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logoutController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const rawRefreshToken = req.cookies?.refreshToken;
+
+    await authService.logout({
+      rawRefreshToken,
+      log: req.log,
+    });
+
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain: env.COOKIE_DOMAIN || undefined,
+      path: REFRESH_TOKEN_PATH,
+    });
+
+    res.status(200).json({ message: 'Logged out successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const changePasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.userId) {
+      res.status(401).json({ error: 'Unauthorized.' });
+      return;
+    }
+
+    const validation = changePasswordSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({
+        error: 'Validation failed',
+        details: validation.error.issues.map((issue) => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+      return;
+    }
+
+    const { currentPassword, newPassword } = validation.data;
+
+    await authService.changePassword({
+      userId: req.userId,
+      currentPassword,
+      newPassword,
+      log: req.log,
+    });
+
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain: env.COOKIE_DOMAIN || undefined,
+      path: REFRESH_TOKEN_PATH,
+    });
+
+    res.status(200).json({
+      message: 'Password changed successfully. Please log in again.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};

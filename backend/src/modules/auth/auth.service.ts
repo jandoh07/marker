@@ -85,4 +85,204 @@ export class AuthService {
       rawRefreshToken,
     };
   }
+
+  async register(params: {
+    institutionName: string;
+    subdomain: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    userAgent: string;
+    ipAddress: string;
+    log: Logger;
+  }) {
+    const {
+      institutionName,
+      subdomain,
+      firstName,
+      lastName,
+      email,
+      password,
+      userAgent,
+      ipAddress,
+      log,
+    } = params;
+
+    const existingInstitution =
+      await this.authRepository.findInstitutionBySubdomain(subdomain);
+    if (existingInstitution) {
+      log.warn({ subdomain }, 'Registration attempt failed: subdomain taken');
+      throw new AppError(409, 'This subdomain is already registered.');
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const { institution, adminUser } =
+      await this.authRepository.createInstitutionWithAdmin({
+        institutionName,
+        subdomain,
+        firstName,
+        lastName,
+        email,
+        passwordHash,
+      });
+
+    log.info(
+      { institutionId: institution.id, adminId: adminUser.id },
+      'New institution and admin account registered',
+    );
+
+    const rawRefreshToken = crypto.randomBytes(40).toString('hex');
+    const refreshTokenHash = crypto
+      .createHash('sha256')
+      .update(rawRefreshToken)
+      .digest('hex');
+
+    const familyId = `fam_${uuidv4()}`;
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.authRepository.createSession({
+      userId: adminUser.id,
+      familyId,
+      tokenHash: refreshTokenHash,
+      userAgent,
+      ipAddress,
+      expiresAt,
+    });
+
+    const { password: _, ...userWithoutPassword } = adminUser;
+
+    return {
+      institution,
+      user: userWithoutPassword,
+      rawRefreshToken,
+    };
+  }
+
+  async refreshToken(params: {
+    rawRefreshToken: string;
+    userAgent: string;
+    ipAddress: string;
+    log: Logger;
+  }) {
+    const { rawRefreshToken, log } = params;
+
+    const incomingTokenHash = crypto
+      .createHash('sha256')
+      .update(rawRefreshToken)
+      .digest('hex');
+
+    const session =
+      await this.authRepository.findSessionByTokenHash(incomingTokenHash);
+
+    if (!session) {
+      log.warn('Refresh attempt failed: session not found');
+      throw new AppError(401, 'Invalid refresh token.');
+    }
+
+    const isReuseAttempt = session.previousTokenHash === incomingTokenHash;
+    const isExpired = new Date() > new Date(session.expiresAt);
+
+    if (isReuseAttempt || session.isRevoked) {
+      log.warn(
+        { familyId: session.familyId, userId: session.userId },
+        'SECURITY ALERT: Refresh token reuse detected! Revoking token family.',
+      );
+
+      await this.authRepository.revokeSessionFamily(session.familyId);
+      throw new AppError(
+        401,
+        'Security alert: Session revoked due to token reuse. Please log in again.',
+      );
+    }
+
+    if (isExpired) {
+      log.info({ sessionId: session.id }, 'Refresh attempt on expired session');
+      throw new AppError(401, 'Session expired. Please log in again.');
+    }
+
+    const newRawRefreshToken = crypto.randomBytes(40).toString('hex');
+    const newTokenHash = crypto
+      .createHash('sha256')
+      .update(newRawRefreshToken)
+      .digest('hex');
+
+    const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.authRepository.rotateSession({
+      sessionId: session.id,
+      newTokenHash,
+      previousTokenHash: session.tokenHash,
+      expiresAt: newExpiresAt,
+    });
+
+    const accessToken = jwt.sign(
+      {
+        userId: session.user.id,
+        role: session.user.role,
+        institutionId: session.user.institutionId,
+      },
+      env.JWT_ACCESS_SECRET,
+      { expiresIn: '15m' },
+    );
+
+    return {
+      accessToken,
+      rawRefreshToken: newRawRefreshToken,
+    };
+  }
+
+  async getCurrentUser(userId: string) {
+    const user = await this.authRepository.findUserById(userId);
+    if (!user) {
+      throw new AppError(404, 'User not found.');
+    }
+
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword;
+  }
+
+  async logout(params: { rawRefreshToken?: string; log: Logger }) {
+    const { rawRefreshToken, log } = params;
+
+    if (rawRefreshToken) {
+      const tokenHash = crypto
+        .createHash('sha256')
+        .update(rawRefreshToken)
+        .digest('hex');
+
+      await this.authRepository.revokeSessionByTokenHash(tokenHash);
+      log.info('User session revoked successfully');
+    }
+  }
+
+  async changePassword(params: {
+    userId: string;
+    currentPassword: string;
+    newPassword: string;
+    log: Logger;
+  }) {
+    const { userId, currentPassword, newPassword, log } = params;
+
+    const user = await this.authRepository.findUserById(userId);
+    if (!user) {
+      throw new AppError(404, 'User not found.');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      log.warn({ userId }, 'Password change failed: invalid current password');
+      throw new AppError(401, 'Current password is incorrect.');
+    }
+
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+    await this.authRepository.updateUserPassword(userId, newPasswordHash);
+    await this.authRepository.revokeAllUserSessions(userId);
+
+    log.info({ userId }, 'Password updated and all active sessions revoked');
+  }
 }
