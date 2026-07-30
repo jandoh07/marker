@@ -6,12 +6,8 @@ import { env } from '../config/env.ts';
 
 const servers = [
   {
-    url: `http://ug.localhost:${env.PORT}`,
-    description: 'Sample Tenant Local Development',
-  },
-  {
     url: `http://localhost:${env.PORT}`,
-    description: 'No tenant Local Development',
+    description: 'Local Development',
   },
 ];
 

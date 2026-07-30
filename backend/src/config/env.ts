@@ -8,6 +8,7 @@ const envSchema = z.object({
     .default('development'),
   DATABASE_URL: z.string().min(1),
   JWT_ACCESS_SECRET: z.string().min(1),
+  LOG_LEVEL: z.enum(['debug', 'info']).optional(),
   COOKIE_DOMAIN: z.string().optional(),
   API_URL: z.url().optional(),
   FRONTEND_URLS: z
