@@ -1,4 +1,5 @@
 import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
+import { z } from 'zod';
 import {
   changePasswordResponseSchema,
   changePasswordSchema,
@@ -12,6 +13,16 @@ import {
   registerSchema,
 } from './auth.schema.ts';
 
+const tenantSubdomainHeaderSchema = z
+  .object({
+    'x-tenant-subdomain': z.string().min(1),
+  })
+  .openapi('TenantSubdomainHeader', {
+    example: {
+      'x-tenant-subdomain': 'ug',
+    },
+  });
+
 export const authRegistry = new OpenAPIRegistry();
 
 authRegistry.registerPath({
@@ -21,6 +32,7 @@ authRegistry.registerPath({
   description: 'Authenticate a user and return tokens',
   summary: 'User Login',
   request: {
+    headers: tenantSubdomainHeaderSchema,
     body: {
       content: {
         'application/json': {
@@ -43,6 +55,9 @@ authRegistry.registerPath({
     },
     401: {
       description: 'Invalid credentials',
+    },
+    404: {
+      description: 'Tenant not found',
     },
   },
 });

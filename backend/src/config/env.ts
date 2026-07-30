@@ -10,6 +10,19 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(1),
   COOKIE_DOMAIN: z.string().optional(),
   API_URL: z.url().optional(),
+  FRONTEND_URLS: z
+    .string()
+    .optional()
+    .transform((value) => {
+      if (!value) {
+        return [];
+      }
+
+      return value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+    }),
 });
 
 export const env = envSchema.parse(process.env);
