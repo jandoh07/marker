@@ -7,6 +7,7 @@ import { authRouter } from './modules/auth/auth.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
 import { env } from './config/env.ts';
 import { prisma } from './lib/prisma.ts';
+import cookieParser from 'cookie-parser';
 
 const app: Express = express();
 
@@ -30,6 +31,7 @@ app.use(
   }),
 );
 app.use(express.json());
+app.use(cookieParser());
 
 app.use('/api/auth', authRouter);
 
