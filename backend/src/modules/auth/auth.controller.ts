@@ -50,6 +50,7 @@ export const loginController = async (
       secure: isProduction,
       sameSite: 'lax',
       path: REFRESH_TOKEN_PATH,
+      domain: env.ROOT_DOMAIN || undefined,
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
 
@@ -92,7 +93,7 @@ export const registerController = async (
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      domain: env.COOKIE_DOMAIN || undefined,
+      domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -130,7 +131,7 @@ export const refreshTokenController = async (
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      domain: env.COOKIE_DOMAIN || undefined,
+      domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -179,7 +180,7 @@ export const logoutController = async (
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      domain: env.COOKIE_DOMAIN || undefined,
+      domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
 
@@ -225,7 +226,7 @@ export const changePasswordController = async (
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      domain: env.COOKIE_DOMAIN || undefined,
+      domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
 

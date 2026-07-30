@@ -6,31 +6,25 @@ import { logger } from './lib/logger.ts';
 import { authRouter } from './modules/auth/auth.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
 import { env } from './config/env.ts';
+import { prisma } from './lib/prisma.ts';
 
 const app: Express = express();
-
-const allowedOrigins =
-  env.FRONTEND_URLS.length > 0
-    ? env.FRONTEND_URLS
-    : env.NODE_ENV === 'development'
-      ? ['http://localhost:5173']
-      : [];
 
 app.use(requestLogger);
 app.use(
   cors({
-    origin(origin, callback) {
-      if (!origin) {
-        callback(null, true);
-        return;
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+
+      const isRootDomain = origin === `https://${env.ROOT_DOMAIN}`;
+      const isSubdomain = origin.endsWith(`.${env.ROOT_DOMAIN}`);
+      const isLocalhost = origin.includes('localhost');
+
+      if (isRootDomain || isSubdomain || isLocalhost) {
+        return callback(null, true);
       }
 
-      if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-        return;
-      }
-
-      callback(new Error('Not allowed by CORS'));
+      return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
   }),
@@ -52,6 +46,18 @@ process.on('unhandledRejection', (reason) => {
   process.exit(1);
 });
 
-app.listen(3000, () => {
-  console.log('Server is running on port 3000');
-});
+async function bootstrap() {
+  try {
+    await prisma.$connect();
+    logger.info('📦 Successfully connected to PostgreSQL database');
+
+    app.listen(env.PORT, () => {
+      logger.info(`🚀 Server is running on port ${env.PORT}`);
+    });
+  } catch (error) {
+    logger.fatal({ error }, '❌ Failed to connect to the database. Exiting...');
+    process.exit(1);
+  }
+}
+
+bootstrap();

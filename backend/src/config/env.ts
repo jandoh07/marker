@@ -9,21 +9,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_ACCESS_SECRET: z.string().min(1),
   LOG_LEVEL: z.enum(['debug', 'info']).optional(),
-  COOKIE_DOMAIN: z.string().optional(),
   API_URL: z.url().optional(),
-  FRONTEND_URLS: z
-    .string()
-    .optional()
-    .transform((value) => {
-      if (!value) {
-        return [];
-      }
-
-      return value
-        .split(',')
-        .map((origin) => origin.trim())
-        .filter(Boolean);
-    }),
+  ROOT_DOMAIN: z.string().default('localhost'),
 });
 
 export const env = envSchema.parse(process.env);
