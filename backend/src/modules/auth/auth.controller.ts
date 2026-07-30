@@ -125,6 +125,7 @@ export const refreshTokenController = async (
       userAgent: req.headers['user-agent'] || 'Unknown',
       ipAddress: req.ip || 'Unknown',
       log: req.log,
+      institutionId: req.tenantId!,
     });
 
     res.cookie('refreshToken', result.rawRefreshToken, {

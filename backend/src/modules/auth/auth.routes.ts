@@ -12,10 +12,13 @@ import { resolveTenant } from '../../middleware/resolve-tenant.ts';
 
 export const authRouter = Router();
 
-authRouter.post('/login', resolveTenant, loginController);
 authRouter.post('/register', registerController);
-authRouter.post('/refresh', refreshTokenController);
 
-authRouter.get('/me', requireAuth, getCurrentUserController);
-authRouter.post('/logout', requireAuth, logoutController);
-authRouter.patch('/change-password', requireAuth, changePasswordController);
+authRouter.use(resolveTenant);
+authRouter.post('/refresh', refreshTokenController);
+authRouter.post('/login', loginController);
+
+authRouter.use(requireAuth);
+authRouter.get('/me', getCurrentUserController);
+authRouter.post('/logout', logoutController);
+authRouter.patch('/change-password', changePasswordController);

@@ -1,8 +1,42 @@
-import { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
+import {
+  OpenApiGeneratorV3,
+  OpenAPIRegistry,
+} from '@asteasolutions/zod-to-openapi';
 import swaggerUi from 'swagger-ui-express';
 import { Router } from 'express';
 import { authRegistry } from '../modules/auth/auth.swagger.ts';
 import { env } from '../config/env.ts';
+import { z } from 'zod';
+
+const healthRegistry = new OpenAPIRegistry();
+const healthResponseSchema = z
+  .object({
+    status: z.literal('ok'),
+  })
+  .openapi('HealthResponse', {
+    example: {
+      status: 'ok',
+    },
+  });
+
+healthRegistry.registerPath({
+  method: 'get',
+  path: '/api/health',
+  tags: ['System'],
+  summary: 'Health check',
+  description:
+    'Returns a simple status payload for uptime checks and monitoring.',
+  responses: {
+    200: {
+      description: 'Service is healthy',
+      content: {
+        'application/json': {
+          schema: healthResponseSchema,
+        },
+      },
+    },
+  },
+});
 
 const servers = [
   {
@@ -20,7 +54,10 @@ if (env.API_URL) {
 
 export const swaggerRouter = Router();
 
-const generator = new OpenApiGeneratorV3([...authRegistry.definitions]);
+const generator = new OpenApiGeneratorV3([
+  ...healthRegistry.definitions,
+  ...authRegistry.definitions,
+]);
 const openApiDocument = generator.generateDocument({
   openapi: '3.0.0',
   info: {

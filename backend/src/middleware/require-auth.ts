@@ -8,8 +8,11 @@ export const requireAuth = (
   next: NextFunction,
 ) => {
   const accessToken = req.headers.authorization?.split(' ')[1];
+
   if (!accessToken) {
-    return res.status(401).json({ error: 'Access token missing' });
+    return res.status(401).json({
+      error: 'Access token missing',
+    });
   }
 
   try {
@@ -18,11 +21,22 @@ export const requireAuth = (
       institutionId: string;
       role: string;
     };
-    req.tenantId = decoded.institutionId;
+
+    if (decoded.institutionId !== req.tenantId) {
+      return res.status(403).json({
+        error: 'You do not have access to this institution',
+      });
+    }
+
     req.userId = decoded.userId;
+    req.tenantId = decoded.institutionId;
+
     next();
   } catch (err) {
     req.log?.warn({ err }, 'invalid or expired access token');
-    return res.status(401).json({ error: 'Invalid access token' });
+
+    return res.status(401).json({
+      error: 'Invalid access token',
+    });
   }
 };

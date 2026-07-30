@@ -33,6 +33,9 @@ app.use(express.json());
 
 app.use('/api/auth', authRouter);
 
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
 app.use('/api-docs', swaggerRouter);
 
 app.use(errorHandler);

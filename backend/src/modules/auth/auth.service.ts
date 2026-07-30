@@ -165,8 +165,9 @@ export class AuthService {
     userAgent: string;
     ipAddress: string;
     log: Logger;
+    institutionId: string;
   }) {
-    const { rawRefreshToken, log } = params;
+    const { rawRefreshToken, log, institutionId } = params;
 
     const incomingTokenHash = crypto
       .createHash('sha256')
@@ -179,6 +180,14 @@ export class AuthService {
     if (!session) {
       log.warn('Refresh attempt failed: session not found');
       throw new AppError(401, 'Invalid refresh token.');
+    }
+
+    if (session.user.institutionId !== institutionId) {
+      log.warn(
+        { sessionId: session.id, userId: session.userId },
+        'Refresh attempt failed: institution mismatch',
+      );
+      throw new AppError(403, 'You do not have access to this institution.');
     }
 
     const isReuseAttempt = session.previousTokenHash === incomingTokenHash;
