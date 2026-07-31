@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../lib/prisma.ts';
-
-export const tenantCache = new Map<string, string>();
+import { CacheService } from '../lib/cache.ts';
 
 export const resolveTenant = async (
   req: Request,
@@ -16,8 +15,10 @@ export const resolveTenant = async (
     });
   }
 
-  if (tenantCache.has(subdomain)) {
-    req.tenantId = tenantCache.get(subdomain)!;
+  const tenantId = await CacheService.get(subdomain);
+
+  if (tenantId) {
+    req.tenantId = tenantId;
     return next();
   }
 
@@ -34,7 +35,7 @@ export const resolveTenant = async (
     });
   }
 
-  tenantCache.set(subdomain, institution.id);
+  await CacheService.set(subdomain, institution.id);
   req.tenantId = institution.id;
 
   next();
