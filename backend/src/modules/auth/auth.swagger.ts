@@ -10,7 +10,7 @@ import {
   refreshTokenRequestSchema,
   refreshTokenResponseSchema,
   registerResponseSchema,
-  registerSchema,
+  registerRequestSchema,
 } from './auth.schema.ts';
 
 const tenantSubdomainHeaderSchema = z
@@ -72,7 +72,7 @@ authRegistry.registerPath({
     body: {
       content: {
         'application/json': {
-          schema: registerSchema,
+            schema: registerRequestSchema,
         },
       },
     },

@@ -4,7 +4,18 @@ import { registerSchema as sharedRegisterSchema } from '@marker/shared';
 
 extendZodWithOpenApi(z);
 
-export const registerSchema = sharedRegisterSchema.openapi('RegisterRequest', {
+export const registerSchema = sharedRegisterSchema;
+
+export const registerRequestSchema = z
+  .object({
+    institutionName: sharedRegisterSchema.shape.institutionName,
+    subdomain: sharedRegisterSchema.shape.subdomain,
+    firstName: sharedRegisterSchema.shape.firstName,
+    lastName: sharedRegisterSchema.shape.lastName,
+    email: sharedRegisterSchema.shape.email,
+    password: sharedRegisterSchema.shape.password,
+  })
+  .openapi('RegisterRequest', {
   description: 'Payload for creating a new institution and admin account',
   example: {
     institutionName: 'Northwind Academy',
