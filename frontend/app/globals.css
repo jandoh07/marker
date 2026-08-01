@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  /* Whiteboard surface */
+  --paper: #fafaf6;
+  --ink: #1b2131;
+  --ink-soft: #565f78;
+  --rule-line: #e2e1d8;
+
+  /* Marker accents — one per role, red reserved for errors only */
+  --marker-blue: #2a5fe0;
+  --marker-blue-soft: #eaf0ff;
+  --marker-green: #1c9463;
+  --marker-green-soft: #e8f6ef;
+  --marker-amber: #e8a23b;
+  --marker-amber-soft: #fdf3e3;
+  --marker-red: #e14444;
+  --marker-red-soft: #fdeceb;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+}
+
+/*
+  Dark theme for the app shell (dashboards etc.) — NOT applied to the
+  public landing page. Toggle by adding className="dark" on <html> or
+  <body> once you build the authenticated app layout.
+*/
+.dark {
+  --background: #10131a;
+  --foreground: #ecedef;
+  --ink-soft: #9aa2b8;
+  --rule-line: #262b3a;
+
+  --marker-blue: #6f93ff;
+  --marker-blue-soft: #1b2540;
+  --marker-green: #3ecb92;
+  --marker-green-soft: #123527;
+  --marker-amber: #f4bc63;
+  --marker-amber-soft: #3a2c14;
+  --marker-red: #ff7a7a;
+  --marker-red-soft: #3a1e1e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule-line: var(--rule-line);
+
+  --color-marker-blue: var(--marker-blue);
+  --color-marker-blue-soft: var(--marker-blue-soft);
+  --color-marker-green: var(--marker-green);
+  --color-marker-green-soft: var(--marker-green-soft);
+  --color-marker-amber: var(--marker-amber);
+  --color-marker-amber-soft: var(--marker-amber-soft);
+  --color-marker-red: var(--marker-red);
+  --color-marker-red-soft: var(--marker-red-soft);
+
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
