@@ -3,35 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-
-// NOTE: this mirrors your backend's registerSchema. If you already export it
-// from a shared package/types folder, delete this and import it instead —
-// keeping one copy avoids the two drifting apart.
-const registerSchema = z.object({
-  institutionName: z
-    .string({ message: "Institution name is required." })
-    .min(2, "Institution name must be at least 2 characters."),
-  subdomain: z
-    .string({ message: "Subdomain is required." })
-    .min(2, "Subdomain must be at least 2 characters.")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Subdomain can only contain lowercase letters, numbers, and hyphens.",
-    ),
-  firstName: z
-    .string({ message: "First name is required." })
-    .min(1, "First name cannot be empty."),
-  lastName: z
-    .string({ message: "Last name is required." })
-    .min(1, "Last name cannot be empty."),
-  email: z.email("Invalid email address."),
-  password: z
-    .string({ message: "Password is required." })
-    .min(8, "Password must be at least 8 characters long."),
-});
-
-type RegisterValues = z.infer<typeof registerSchema>;
+import { RegisterInput, registerSchema } from "@marker/shared";
 
 function slugify(value: string) {
   return value
@@ -83,7 +55,7 @@ export function RegisterForm() {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<RegisterValues>({
+  } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
 
@@ -96,7 +68,7 @@ export function RegisterForm() {
     }
   }
 
-  async function onSubmit(values: RegisterValues) {
+  async function onSubmit(values: RegisterInput) {
     setSubmitting(true);
     setServerError(null);
     try {

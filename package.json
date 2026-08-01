@@ -1,0 +1,9 @@
+{
+  "name": "marker",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "packages/*"
+  ]
+}
