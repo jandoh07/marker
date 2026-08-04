@@ -1,0 +1,93 @@
+model Quiz {
+    id           String   @id @default(uuid())
+    title        String
+    description  String?
+    durationMins Int
+    dueDate      DateTime
+
+    courseOfferingId String
+    courseOffering   CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+
+    questions QuizQuestion[]
+    attempts  QuizAttempt[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+enum QuestionType {
+    MULTIPLE_CHOICE
+    SHORT_ANSWER
+}
+
+model QuizQuestion {
+    id     String @id @default(uuid())
+    quizId String
+    quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+    type         QuestionType @default(MULTIPLE_CHOICE)
+    questionText String
+    points       Float        @default(1.0)
+    order        Int          @default(0)
+
+    options   QuizOption[]
+    responses QuizResponse[]
+
+    createdAt DateTime @default(now())
+}
+
+model QuizResponse {
+    id        String      @id @default(uuid())
+    attemptId String
+    attempt   QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+    questionId String
+    question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+    selectedOptionId String?
+    selectedOption   QuizOption? @relation(fields: [selectedOptionId], references: [id])
+
+    writtenAnswer String?
+
+    pointsAwarded Float?
+    gradedAt      DateTime?
+    feedback      String?
+
+    @@unique([attemptId, questionId])
+}
+
+model QuizOption {
+    id         String @id @default(uuid())
+    questionId String
+    order      Int    @default(0)
+
+    question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+    optionText    String
+    isCorrect     Boolean        @default(false)
+    quizResponses QuizResponse[]
+}
+
+enum AttemptStatus {
+    SUBMITTED
+    GRADED
+}
+
+model QuizAttempt {
+    id     String @id @default(uuid())
+    quizId String
+    quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+    studentId String
+    student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+    status      AttemptStatus @default(SUBMITTED)
+    score       Float?
+    maxScore    Float
+    startedAt   DateTime      @default(now())
+    submittedAt DateTime      @default(now())
+
+    responses QuizResponse[]
+
+    @@index([studentId, quizId])
+}

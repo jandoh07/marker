@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
-import { registerSchema as sharedRegisterSchema } from '@marker/shared';
+import {
+  institutionSchema as sharedInstitutionSchema,
+  registerSchema as sharedRegisterSchema,
+  userSchema as sharedUserSchema,
+} from '@marker/shared';
 
 extendZodWithOpenApi(z);
 
@@ -16,16 +20,16 @@ export const registerRequestSchema = z
     password: sharedRegisterSchema.shape.password,
   })
   .openapi('RegisterRequest', {
-  description: 'Payload for creating a new institution and admin account',
-  example: {
-    institutionName: 'Northwind Academy',
-    subdomain: 'northwind',
-    firstName: 'Ada',
-    lastName: 'Lovelace',
-    email: 'admin@school.edu',
-    password: 'securepassword123',
-  },
-});
+    description: 'Payload for creating a new institution and admin account',
+    example: {
+      institutionName: 'Northwind Academy',
+      subdomain: 'northwind',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      email: 'admin@school.edu',
+      password: 'securepassword123',
+    },
+  });
 
 export const loginSchema = z
   .object({
@@ -44,40 +48,22 @@ export const loginSchema = z
     },
   });
 
-export const userSchema = z
-  .object({
-    id: z.uuid(),
-    email: z.email().nullable(),
-    schoolId: z.string().nullable(),
-    firstName: z.string(),
-    lastName: z.string(),
-    role: z.enum(['ADMIN', 'LECTURER', 'STUDENT']),
-    institutionId: z.uuid(),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime(),
-  })
-  .openapi('AuthUser', {
-    example: {
-      id: 'a3b6a8df-6e2a-4d7f-b8e8-3a4e1b3a9c2a',
-      email: 'admin@school.edu',
-      schoolId: null,
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      role: 'ADMIN',
-      institutionId: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
-      createdAt: '2026-07-29T12:00:00.000Z',
-      updatedAt: '2026-07-29T12:00:00.000Z',
-    },
-  });
+export const userSchema = z.object(sharedUserSchema.shape).openapi('AuthUser', {
+  example: {
+    id: 'a3b6a8df-6e2a-4d7f-b8e8-3a4e1b3a9c2a',
+    email: 'admin@school.edu',
+    schoolId: null,
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    role: 'ADMIN',
+    institutionId: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+    createdAt: '2026-07-29T12:00:00.000Z',
+    updatedAt: '2026-07-29T12:00:00.000Z',
+  },
+});
 
 export const institutionSchema = z
-  .object({
-    id: z.uuid(),
-    name: z.string(),
-    subdomain: z.string(),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime(),
-  })
+  .object(sharedInstitutionSchema.shape)
   .openapi('InstitutionSummary', {
     example: {
       id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
@@ -210,41 +196,6 @@ export const changePasswordResponseSchema = z
     },
   });
 
-// export const registerSchema = z
-//   .object({
-//     institutionName: z
-//       .string({ message: 'Institution name is required.' })
-//       .min(2, 'Institution name must be at least 2 characters.'),
-//     subdomain: z
-//       .string({ message: 'Subdomain is required.' })
-//       .min(2, 'Subdomain must be at least 2 characters.')
-//       .regex(
-//         /^[a-z0-9-]+$/,
-//         'Subdomain can only contain lowercase letters, numbers, and hyphens.',
-//       ),
-//     firstName: z
-//       .string({ message: 'First name is required.' })
-//       .min(1, 'First name cannot be empty.'),
-//     lastName: z
-//       .string({ message: 'Last name is required.' })
-//       .min(1, 'Last name cannot be empty.'),
-//     email: z.email('Invalid email address.'),
-//     password: z
-//       .string({ message: 'Password is required.' })
-//       .min(8, 'Password must be at least 8 characters long.'),
-//   })
-//   .openapi('RegisterRequest', {
-//     description: 'Payload for creating a new institution and admin account',
-//     example: {
-//       institutionName: 'Northwind Academy',
-//       subdomain: 'northwind',
-//       firstName: 'Ada',
-//       lastName: 'Lovelace',
-//       email: 'admin@school.edu',
-//       password: 'securepassword123',
-//     },
-//   });
-
 export const changePasswordSchema = z
   .object({
     currentPassword: z
@@ -261,7 +212,3 @@ export const changePasswordSchema = z
       newPassword: 'newsecurepassword123',
     },
   });
-
-export type LoginInput = z.infer<typeof loginSchema>;
-// export type RegisterInput = z.infer<typeof registerSchema>;
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
