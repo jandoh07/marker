@@ -101,46 +101,22 @@ export const loginResponseSchema = z
 export const registerResponseSchema = z
   .object({
     message: z.literal('Institution and admin account registered successfully'),
-    data: z.object({
-      institution: institutionSchema,
-      user: userSchema,
-      rawRefreshToken: z.string(),
-    }),
+    user: userSchema,
   })
   .openapi('RegisterResponse', {
     example: {
       message: 'Institution and admin account registered successfully',
-      data: {
-        institution: {
-          id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
-          name: 'Northwind Academy',
-          subdomain: 'northwind',
-          createdAt: '2026-07-29T12:00:00.000Z',
-          updatedAt: '2026-07-29T12:00:00.000Z',
-        },
-        user: {
-          id: 'a3b6a8df-6e2a-4d7f-b8e8-3a4e1b3a9c2a',
-          email: 'admin@school.edu',
-          schoolId: null,
-          firstName: 'Ada',
-          lastName: 'Lovelace',
-          role: 'ADMIN',
-          institutionId: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
-          createdAt: '2026-07-29T12:00:00.000Z',
-          updatedAt: '2026-07-29T12:00:00.000Z',
-        },
-        rawRefreshToken: '7c0e7e6b4d3b4cb7a8f1d6e0f4d8a5e6...',
+      user: {
+        id: 'a3b6a8df-6e2a-4d7f-b8e8-3a4e1b3a9c2a',
+        email: 'admin@school.edu',
+        schoolId: null,
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        role: 'ADMIN',
+        institutionId: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        createdAt: '2026-07-29T12:00:00.000Z',
+        updatedAt: '2026-07-29T12:00:00.000Z',
       },
-    },
-  });
-
-export const refreshTokenRequestSchema = z
-  .object({
-    refreshToken: z.string().min(1).optional(),
-  })
-  .openapi('RefreshTokenRequest', {
-    example: {
-      refreshToken: '7c0e7e6b4d3b4cb7a8f1d6e0f4d8a5e6...',
     },
   });
 

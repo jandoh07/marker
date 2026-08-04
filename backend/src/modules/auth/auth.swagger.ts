@@ -7,7 +7,6 @@ import {
   loginResponseSchema,
   loginSchema,
   logoutResponseSchema,
-  refreshTokenRequestSchema,
   refreshTokenResponseSchema,
   registerResponseSchema,
   registerRequestSchema,
@@ -72,7 +71,7 @@ authRegistry.registerPath({
     body: {
       content: {
         'application/json': {
-            schema: registerRequestSchema,
+          schema: registerRequestSchema,
         },
       },
     },
@@ -102,16 +101,6 @@ authRegistry.registerPath({
   description:
     'Rotate the refresh token using the refreshToken cookie or an optional JSON body field',
   summary: 'Refresh access token',
-  request: {
-    body: {
-      required: false,
-      content: {
-        'application/json': {
-          schema: refreshTokenRequestSchema,
-        },
-      },
-    },
-  },
   responses: {
     200: {
       description: 'Token refreshed successfully',

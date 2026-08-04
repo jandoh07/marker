@@ -82,14 +82,14 @@ export const registerController = async (
       return;
     }
 
-    const result = await authService.register({
+    const { rawRefreshToken, user } = await authService.register({
       ...validation.data,
       log: req.log,
       userAgent: req.headers['user-agent'] || 'Unknown',
       ipAddress: req.ip || 'Unknown',
     });
 
-    res.cookie('refreshToken', result.rawRefreshToken, {
+    res.cookie('refreshToken', rawRefreshToken, {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
@@ -100,7 +100,7 @@ export const registerController = async (
 
     res.status(201).json({
       message: 'Institution and admin account registered successfully',
-      data: result,
+      user,
     });
   } catch (error) {
     next(error);
@@ -113,7 +113,7 @@ export const refreshTokenController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const rawRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+    const rawRefreshToken = req.cookies?.refreshToken;
 
     if (!rawRefreshToken) {
       res.status(401).json({ error: 'Refresh token missing.' });

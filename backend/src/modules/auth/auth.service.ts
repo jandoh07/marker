@@ -154,7 +154,6 @@ export class AuthService {
     const { password: _, ...userWithoutPassword } = adminUser;
 
     return {
-      institution,
       user: userWithoutPassword,
       rawRefreshToken,
     };
