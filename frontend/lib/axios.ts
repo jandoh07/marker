@@ -1,24 +1,140 @@
-import axios from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import {
+  clearAuthSession,
+  getAccessToken,
+  getAuthSession,
+  setAuthSession,
+} from "./auth-session";
+
+const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api",
+  baseURL,
   withCredentials: true,
 });
 
+const refreshClient = axios.create({
+  baseURL,
+  withCredentials: true,
+});
+
+let refreshPromise: Promise<string> | null = null;
+
+function getApiErrorMessage(error: AxiosError) {
+  const responseData = error.response?.data as
+    | { error?: string; message?: string }
+    | string
+    | undefined;
+
+  if (typeof responseData === "string") {
+    return responseData;
+  }
+
+  return responseData?.error ?? responseData?.message ?? error.message;
+}
+
+function applyTenantSubdomainHeader(config: InternalAxiosRequestConfig) {
+  if (typeof window === "undefined") {
+    return config;
+  }
+
+  const hostname = window.location.hostname;
+  const rootDomain =
+    process.env.NEXT_PUBLIC_ROOT_DOMAIN?.split(":")[0] || "localhost";
+
+  const currentHost = hostname
+    .replace(`.${rootDomain}`, "")
+    .replace(`${rootDomain}`, "");
+
+  if (currentHost && currentHost !== "www") {
+    config.headers["x-tenant-subdomain"] = currentHost;
+  }
+
+  return config;
+}
+
+export async function refreshAccessToken(): Promise<string> {
+  if (!refreshPromise) {
+    refreshPromise = refreshClient
+      .post<{ message: string; accessToken: string }>("/auth/refresh")
+      .then(({ data }) => {
+        if (!data?.accessToken) {
+          throw new Error("Refresh response did not include an access token");
+        }
+
+        const currentSession = getAuthSession();
+
+        if (currentSession) {
+          setAuthSession({
+            ...currentSession,
+            accessToken: data.accessToken,
+          });
+        }
+
+        return data.accessToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
+
 api.interceptors.request.use((config) => {
-  if (typeof window !== "undefined") {
-    const hostname = window.location.hostname;
-    const rootDomain =
-      process.env.NEXT_PUBLIC_ROOT_DOMAIN?.split(":")[0] || "localhost";
+  applyTenantSubdomainHeader(config);
 
-    const currentHost = hostname
-      .replace(`.${rootDomain}`, "")
-      .replace(`${rootDomain}`, "");
+  const accessToken = getAccessToken();
 
-    if (currentHost && currentHost !== "www") {
-      config.headers["x-tenant-subdomain"] = currentHost;
-    }
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
   }
 
   return config;
 });
+
+refreshClient.interceptors.request.use((config) => {
+  return applyTenantSubdomainHeader(config);
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry
+    ) {
+      return Promise.reject(new Error(getApiErrorMessage(error)));
+    }
+
+    const requestUrl = originalRequest.url ?? "";
+    if (
+      requestUrl.includes("/auth/refresh") ||
+      requestUrl.includes("/auth/login")
+    ) {
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      const accessToken = await refreshAccessToken();
+
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+
+      return api(originalRequest);
+    } catch (refreshError) {
+      clearAuthSession();
+      return Promise.reject(
+        refreshError instanceof Error
+          ? refreshError
+          : new Error("Session refresh failed."),
+      );
+    }
+  },
+);
