@@ -4,12 +4,12 @@ import { RegisterForm } from "@/components/landing/register-form";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <Hero />
       <RoleCards />
       <RegisterForm />
 
-      <footer className="border-t border-rule-line px-6 py-8 text-sm text-ink-soft">
+      <footer className="border-t border-border px-6 py-8 text-sm text-muted-foreground">
         Marker — a learning management system built for one school at a time.
       </footer>
     </main>

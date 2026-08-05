@@ -22,9 +22,7 @@ let refreshPromise: Promise<string> | null = null;
 
 function getApiErrorMessage(error: AxiosError) {
   const responseData = error.response?.data as
-    | { error?: string; message?: string }
-    | string
-    | undefined;
+    { error?: string; message?: string } | string | undefined;
 
   if (typeof responseData === "string") {
     return responseData;
@@ -117,7 +115,7 @@ api.interceptors.response.use(
       requestUrl.includes("/auth/refresh") ||
       requestUrl.includes("/auth/login")
     ) {
-      return Promise.reject(error);
+      return Promise.reject(new Error(getApiErrorMessage(error)));
     }
 
     originalRequest._retry = true;

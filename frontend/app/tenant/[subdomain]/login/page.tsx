@@ -1,0 +1,144 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginInput } from "@marker/shared";
+
+import { useAuth } from "@/context/auth-context";
+import { api } from "@/lib/axios";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import type { AuthUser } from "@/lib/auth-session";
+
+const inputClass =
+  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { setSession } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  async function onSubmit(values: LoginInput) {
+    setSubmitting(true);
+    setServerError(null);
+
+    try {
+      const { data } = await api.post<{
+        message: string;
+        user: AuthUser;
+        accessToken: string;
+      }>("/auth/login", values);
+
+      setSession({
+        accessToken: data.accessToken,
+        user: data.user,
+      });
+
+      router.push("/");
+    } catch (error) {
+      setServerError(
+        error instanceof Error ? error.message : "Something went wrong.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden animated-gradient px-6 py-10">
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(27,33,49,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(27,33,49,0.1)_1px,transparent_1px)] bg-size-[34px_34px]" />
+
+      <Card className="relative z-10 w-full max-w-md border border-border/60 bg-white/90 shadow-[0_24px_80px_rgba(27,33,49,0.12)] backdrop-blur-sm">
+        <CardHeader className="">
+          <CardTitle className="font-display text-3xl font-semibold">
+            Welcome back
+          </CardTitle>
+          <CardDescription className="text-sm text-muted-foreground">
+            Sign in to continue to your school dashboard.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-5"
+            noValidate
+          >
+            <Field data-invalid={Boolean(errors.identifier)}>
+              <FieldContent>
+                <FieldLabel htmlFor="identifier">Email or ID</FieldLabel>
+                <Input
+                  id="identifier"
+                  autoComplete="username"
+                  placeholder="admin@school.edu"
+                  aria-invalid={Boolean(errors.identifier)}
+                  className={inputClass}
+                  {...register("identifier")}
+                />
+                <FieldError errors={[errors.identifier]} />
+              </FieldContent>
+            </Field>
+
+            <Field data-invalid={Boolean(errors.password)}>
+              <FieldContent>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Your password"
+                  aria-invalid={Boolean(errors.password)}
+                  className={inputClass}
+                  {...register("password")}
+                />
+                <FieldError errors={[errors.password]} />
+              </FieldContent>
+            </Field>
+
+            {serverError && (
+              <p className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {serverError}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              disabled={submitting}
+            >
+              {submitting ? "Signing in..." : "Sign in"}
+            </Button>
+          </form>
+        </CardContent>
+
+        <CardFooter className="justify-center pb-6 pt-0"></CardFooter>
+      </Card>
+    </div>
+  );
+}

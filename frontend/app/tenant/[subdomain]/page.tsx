@@ -1,9 +1,17 @@
 "use client";
-import { useParams } from "next/navigation";
 
-const TenantPage = () => {
-  const params = useParams();
-  return <div>TenantPage: {params.subdomain}</div>;
+import { useAuth } from "@/context/auth-context";
+
+const Dashboard = () => {
+  const { isAuthenticated, user } = useAuth();
+  return (
+    <div>
+      Dashboard{" "}
+      {isAuthenticated
+        ? `Authenticated as ${user?.firstName} ${user?.lastName} ${user?.email} ${user?.role} ${user?.institutionId} ${user?.createdAt} ${user?.updatedAt}`
+        : "Not Authenticated"}
+    </div>
+  );
 };
 
-export default TenantPage;
+export default Dashboard;

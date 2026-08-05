@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RegisterInput, registerSchema } from "@marker/shared";
+import { api } from "@/lib/axios";
 
 function slugify(value: string) {
   return value
@@ -15,7 +17,7 @@ function slugify(value: string) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-rule-line bg-white px-4 py-2.5 text-ink placeholder:text-ink-soft/60 focus:border-marker-blue focus:outline-none focus:ring-2 focus:ring-marker-blue-soft";
+  "w-full rounded-lg border border-border bg-white px-4 py-2.5 placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10";
 
 function Field({
   label,
@@ -30,41 +32,70 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium">{label}</span>
       {children}
       {hint && !error && (
-        <span className="mt-1 block font-mono text-xs text-ink-soft">
+        <span className="mt-1 block font-mono text-xs text-muted-foreground">
           {hint}
         </span>
       )}
       {error && (
-        <span className="mt-1 block text-xs text-marker-red">{error}</span>
+        <span className="mt-1 block text-xs text-destructive">{error}</span>
       )}
     </label>
   );
 }
 
 export function RegisterForm() {
+  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [subdomainTouched, setSubdomainTouched] = useState(false);
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
 
-  const institutionName = watch("institutionName");
+  const institutionName = useWatch({
+    control,
+    name: "institutionName",
+  });
+
+  const subdomain = useWatch({
+    control,
+    name: "subdomain",
+  });
+
+  const institutionNameField = register("institutionName");
+  const subdomainField = register("subdomain");
+
+  function buildTenantDashboardUrl(subdomain: string) {
+    const url = new URL(window.location.href);
+    url.host = `${subdomain}.${url.host}`;
+    url.pathname = "/dashboard";
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  }
 
   function handleInstitutionNameChange(value: string) {
-    setValue("institutionName", value);
+    setValue("institutionName", value, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
     if (!subdomainTouched) {
-      setValue("subdomain", slugify(value));
+      setValue("subdomain", slugify(value), {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
     }
   }
 
@@ -72,18 +103,8 @@ export function RegisterForm() {
     setSubmitting(true);
     setServerError(null);
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.message ?? "Registration failed. Try again.");
-      }
-
-      window.location.href = `https://${values.subdomain}.markerlms.app/dashboard`;
+      await api.post("/auth/register", values);
+      router.push(buildTenantDashboardUrl(values.subdomain));
     } catch (err) {
       setServerError(
         err instanceof Error ? err.message : "Something went wrong.",
@@ -96,10 +117,10 @@ export function RegisterForm() {
   return (
     <section id="register" className="px-6 py-16">
       <div className="mx-auto max-w-lg">
-        <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+        <h2 className="font-display text-2xl font-semibold sm:text-3xl">
           Register your institution
         </h2>
-        <p className="mt-2 text-ink-soft">
+        <p className="mt-2 text-muted-foreground">
           This creates your school&apos;s admin account and reserves its
           subdomain.
         </p>
@@ -114,8 +135,11 @@ export function RegisterForm() {
             error={errors.institutionName?.message}
           >
             <input
-              {...register("institutionName")}
-              onChange={(e) => handleInstitutionNameChange(e.target.value)}
+              {...institutionNameField}
+              onChange={(e) => {
+                institutionNameField.onChange(e);
+                handleInstitutionNameChange(e.target.value);
+              }}
               placeholder="Northwind Academy"
               className={inputClass}
             />
@@ -125,16 +149,21 @@ export function RegisterForm() {
             label="Subdomain"
             error={errors.subdomain?.message}
             hint={
-              institutionName
-                ? `${slugify(institutionName) || "yourschool"}.markerlms.app`
+              subdomain || institutionName
+                ? `${subdomain || slugify(institutionName) || "yourschool"}.markerlms.app`
                 : undefined
             }
           >
             <input
-              {...register("subdomain")}
+              {...subdomainField}
               onChange={(e) => {
+                subdomainField.onChange(e);
                 setSubdomainTouched(true);
-                setValue("subdomain", e.target.value);
+                setValue("subdomain", e.target.value, {
+                  shouldDirty: true,
+                  shouldTouch: true,
+                  shouldValidate: true,
+                });
               }}
               placeholder="northwind"
               className={inputClass}
@@ -169,7 +198,7 @@ export function RegisterForm() {
           </Field>
 
           {serverError && (
-            <p className="rounded-lg bg-marker-red-soft px-4 py-2 text-sm text-marker-red">
+            <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
               {serverError}
             </p>
           )}
@@ -177,7 +206,7 @@ export function RegisterForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-marker-blue px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+            className="w-full rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
           >
             {submitting
               ? "Creating your institution…"

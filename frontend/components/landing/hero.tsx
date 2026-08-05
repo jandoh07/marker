@@ -17,8 +17,10 @@ export function Hero() {
   const subdomain = slugify(institutionName) || "yourschool";
 
   return (
-    <section className="relative overflow-hidden bg-linear-to-r from-[#03045e] via-[#023e8a] to-[#03045e] border-b border-rule-line px-6 pb-20 min-h-screen">
-      <nav className="flex items-center justify-between border-b border-rule-line py-3">
+    <section className="relative overflow-hidden px-6 pb-20 min-h-screen animated-gradient">
+      {/* <div className="absolute inset-0 bg-[linear-gradient(rgba(27,33,49,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(27,33,49,0.1)_1px,transparent_1px)] bg-size-[34px_34px]" /> */}
+
+      <nav className="flex items-center justify-between border-b border-border py-3">
         <Image
           src="/marker-logo.png"
           alt="Marker logo"
@@ -26,10 +28,7 @@ export function Hero() {
           height={20}
           objectFit="contain"
         />
-        <a
-          href="#register"
-          className="text-sm font-medium text-ink-soft hover:text-ink"
-        >
+        <a href="#register" className="text-sm font-medium text-background">
           Sign in
         </a>
       </nav>
@@ -47,7 +46,7 @@ export function Hero() {
             >
               <path
                 d="M2 10.5C60 4 120 2 150 6C190 11 240 13 298 7"
-                stroke="var(--marker-blue)"
+                stroke="var(--primary)"
                 strokeWidth="7"
                 strokeLinecap="round"
               />
@@ -76,19 +75,17 @@ export function Hero() {
             value={institutionName}
             onChange={(e) => setInstitutionName(e.target.value)}
             placeholder="Northwind Academy"
-            className="mb-3 w-full rounded-lg border border-rule-line bg-white px-4 py-2.5 text-ink placeholder:text-ink-soft/60 focus:border-marker-blue focus:outline-none focus:ring-2 focus:ring-marker-blue-soft"
+            className="mb-3 w-full rounded-lg border border-border bg-white px-4 py-2.5 placeholder:text-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
           />
-          <div className="flex items-center gap-3 rounded-lg border border-rule-line bg-white px-4 py-3 font-mono text-sm text-ink-soft shadow-sm">
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-white px-4 py-3 font-mono text-sm text-foreground/60 shadow-sm">
             <span className="flex gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-marker-red" />
-              <span className="h-2.5 w-2.5 rounded-full bg-marker-amber" />
-              <span className="h-2.5 w-2.5 rounded-full bg-marker-green" />
+              <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
             </span>
             <span className="truncate">
               https://
-              <span className="font-semibold text-marker-blue">
-                {subdomain}
-              </span>
+              <span className="font-semibold text-primary">{subdomain}</span>
               .markerlms.app
             </span>
           </div>
@@ -97,7 +94,7 @@ export function Hero() {
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <a
             href="#register"
-            className="rounded-lg bg-marker-blue px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            className="rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
           >
             Register your institution
           </a>
