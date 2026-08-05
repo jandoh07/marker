@@ -1,2 +1,2 @@
-export * from "./schemas/register.ts";
+export * from "./schemas/institution.ts";
 export * from "./schemas/auth.ts";
