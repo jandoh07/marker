@@ -8,43 +8,24 @@ import { swaggerRouter } from './lib/swagger.ts';
 import { env } from './config/env.ts';
 import { prisma } from './lib/prisma.ts';
 import cookieParser from 'cookie-parser';
+import {
+  createAuthRateLimiter,
+  createCorsOptions,
+} from './middleware/security.ts';
 
 const app: Express = express();
 
+app.set('trust proxy', 1);
 app.use(requestLogger);
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) {
-        return callback(null, true);
-      }
-
-      try {
-        const url = new URL(origin);
-
-        const isDevelopmentOrigin =
-          url.hostname === 'localhost' || url.hostname === 'marker.test';
-
-        const isProductionOrigin =
-          url.protocol === 'https:' &&
-          (url.hostname === env.ROOT_DOMAIN ||
-            url.hostname.endsWith(`.${env.ROOT_DOMAIN}`));
-
-        if (isDevelopmentOrigin || isProductionOrigin) {
-          return callback(null, true);
-        }
-
-        return callback(new Error('Not allowed by CORS'));
-      } catch {
-        return callback(new Error('Invalid origin'));
-      }
-    },
-    credentials: true,
-  }),
+  cors(
+    createCorsOptions({ rootDomain: env.ROOT_DOMAIN, nodeEnv: env.NODE_ENV }),
+  ),
 );
 app.use(express.json());
 app.use(cookieParser());
 
+app.use('/api/auth', createAuthRateLimiter());
 app.use('/api/auth', authRouter);
 
 app.get('/api/health', (_req, res) => {
