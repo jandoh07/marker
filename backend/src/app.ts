@@ -15,18 +15,29 @@ app.use(requestLogger);
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-
-      const isRootDomain = origin === `https://${env.ROOT_DOMAIN}`;
-      const isSubdomain = origin.endsWith(`.${env.ROOT_DOMAIN}`);
-      const isLocalhost =
-        origin.includes('localhost') || origin.includes('marker.test');
-
-      if (isRootDomain || isSubdomain || isLocalhost) {
+      if (!origin) {
         return callback(null, true);
       }
 
-      return callback(new Error('Not allowed by CORS'));
+      try {
+        const url = new URL(origin);
+
+        const isDevelopmentOrigin =
+          url.hostname === 'localhost' || url.hostname === 'marker.test';
+
+        const isProductionOrigin =
+          url.protocol === 'https:' &&
+          (url.hostname === env.ROOT_DOMAIN ||
+            url.hostname.endsWith(`.${env.ROOT_DOMAIN}`));
+
+        if (isDevelopmentOrigin || isProductionOrigin) {
+          return callback(null, true);
+        }
+
+        return callback(new Error('Not allowed by CORS'));
+      } catch {
+        return callback(new Error('Invalid origin'));
+      }
     },
     credentials: true,
   }),
