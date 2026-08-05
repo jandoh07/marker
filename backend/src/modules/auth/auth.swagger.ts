@@ -5,7 +5,7 @@ import {
   changePasswordSchema,
   currentUserResponseSchema,
   loginResponseSchema,
-  loginSchema,
+  loginRequestSchema,
   logoutResponseSchema,
   refreshTokenResponseSchema,
   registerResponseSchema,
@@ -35,7 +35,7 @@ authRegistry.registerPath({
     body: {
       content: {
         'application/json': {
-          schema: loginSchema,
+          schema: loginRequestSchema,
         },
       },
     },

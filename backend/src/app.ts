@@ -19,7 +19,8 @@ app.use(
 
       const isRootDomain = origin === `https://${env.ROOT_DOMAIN}`;
       const isSubdomain = origin.endsWith(`.${env.ROOT_DOMAIN}`);
-      const isLocalhost = origin.includes('localhost');
+      const isLocalhost =
+        origin.includes('localhost') || origin.includes('marker.test');
 
       if (isRootDomain || isSubdomain || isLocalhost) {
         return callback(null, true);

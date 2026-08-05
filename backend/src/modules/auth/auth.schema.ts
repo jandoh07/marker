@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import {
   institutionSchema as sharedInstitutionSchema,
+  loginSchema as sharedLoginSchema,
   registerSchema as sharedRegisterSchema,
   userSchema as sharedUserSchema,
 } from '@marker/shared';
@@ -31,15 +32,10 @@ export const registerRequestSchema = z
     },
   });
 
-export const loginSchema = z
-  .object({
-    identifier: z
-      .string({ message: 'Identifier is required.' })
-      .min(1, 'Identifier cannot be empty.'),
-    password: z
-      .string({ message: 'Password is required.' })
-      .min(1, 'Password cannot be empty.'),
-  })
+export const loginSchema = sharedLoginSchema;
+
+export const loginRequestSchema = z
+  .object(sharedLoginSchema.shape)
   .openapi('LoginRequest', {
     description: 'Payload for user authentication',
     example: {
