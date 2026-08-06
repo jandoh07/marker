@@ -9,12 +9,13 @@ export class AuthRepository {
   async findUserByIdentifier(
     identifier: string,
     institutionId: string,
-  ): Promise<User | null> {
+  ): Promise<(User & { institution: Institution }) | null> {
     return prisma.user.findFirst({
       where: {
         institutionId,
         OR: [{ email: identifier }, { schoolId: identifier }],
       },
+      include: { institution: true },
     });
   }
 
@@ -113,9 +114,12 @@ export class AuthRepository {
     });
   }
 
-  async findUserById(userId: string): Promise<User | null> {
+  async findUserById(
+    userId: string,
+  ): Promise<(User & { institution: Institution }) | null> {
     return prisma.user.findUnique({
       where: { id: userId },
+      include: { institution: true },
     });
   }
 

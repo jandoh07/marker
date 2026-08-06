@@ -83,6 +83,7 @@ export class AuthService {
       user: userWithoutPassword,
       accessToken,
       rawRefreshToken,
+      institution: user.institution,
     };
   }
 
@@ -156,6 +157,7 @@ export class AuthService {
     return {
       user: userWithoutPassword,
       rawRefreshToken,
+      institution,
     };
   }
 

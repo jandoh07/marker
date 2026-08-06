@@ -58,6 +58,7 @@ export const loginController = async (
       message: 'Login successful',
       user: result.user,
       accessToken: result.accessToken,
+      institution: result.institution,
     });
   } catch (error) {
     next(error);
@@ -82,7 +83,7 @@ export const registerController = async (
       return;
     }
 
-    const { rawRefreshToken, user } = await authService.register({
+    const { rawRefreshToken, user, institution } = await authService.register({
       ...validation.data,
       log: req.log,
       userAgent: req.headers['user-agent'] || 'Unknown',
@@ -101,6 +102,7 @@ export const registerController = async (
     res.status(201).json({
       message: 'Institution and admin account registered successfully',
       user,
+      institution,
     });
   } catch (error) {
     next(error);
@@ -158,7 +160,14 @@ export const getCurrentUserController = async (
     }
 
     const user = await authService.getCurrentUser(req.userId);
-    res.status(200).json({ user });
+    const { institution, ...userWithoutInstitution } = user as typeof user & {
+      institution?: unknown;
+    };
+
+    res.status(200).json({
+      user: userWithoutInstitution,
+      institution,
+    });
   } catch (error) {
     next(error);
   }

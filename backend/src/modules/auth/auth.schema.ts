@@ -75,6 +75,7 @@ export const loginResponseSchema = z
     message: z.literal('Login successful'),
     user: userSchema,
     accessToken: z.string(),
+    institution: institutionSchema,
   })
   .openapi('LoginResponse', {
     example: {
@@ -91,6 +92,13 @@ export const loginResponseSchema = z
         updatedAt: '2026-07-29T12:00:00.000Z',
       },
       accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      institution: {
+        id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        createdAt: '2026-07-29T12:00:00.000Z',
+        updatedAt: '2026-07-29T12:00:00.000Z',
+      },
     },
   });
 
@@ -98,6 +106,7 @@ export const registerResponseSchema = z
   .object({
     message: z.literal('Institution and admin account registered successfully'),
     user: userSchema,
+    institution: institutionSchema,
   })
   .openapi('RegisterResponse', {
     example: {
@@ -110,6 +119,13 @@ export const registerResponseSchema = z
         lastName: 'Lovelace',
         role: 'ADMIN',
         institutionId: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        createdAt: '2026-07-29T12:00:00.000Z',
+        updatedAt: '2026-07-29T12:00:00.000Z',
+      },
+      institution: {
+        id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
         createdAt: '2026-07-29T12:00:00.000Z',
         updatedAt: '2026-07-29T12:00:00.000Z',
       },
@@ -131,6 +147,7 @@ export const refreshTokenResponseSchema = z
 export const currentUserResponseSchema = z
   .object({
     user: userSchema,
+    institution: institutionSchema,
   })
   .openapi('CurrentUserResponse', {
     example: {
@@ -142,6 +159,13 @@ export const currentUserResponseSchema = z
         lastName: 'Lovelace',
         role: 'ADMIN',
         institutionId: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        createdAt: '2026-07-29T12:00:00.000Z',
+        updatedAt: '2026-07-29T12:00:00.000Z',
+      },
+      institution: {
+        id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
         createdAt: '2026-07-29T12:00:00.000Z',
         updatedAt: '2026-07-29T12:00:00.000Z',
       },
