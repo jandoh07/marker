@@ -1,10 +1,11 @@
-import type { User } from "@marker/shared";
+import type { Institution, User } from "@marker/shared";
 
 export type AuthUser = User;
 
 export type AuthSession = {
   accessToken: string;
   user: AuthUser;
+  institution: Institution;
 };
 
 let inMemorySession: AuthSession | null = null;

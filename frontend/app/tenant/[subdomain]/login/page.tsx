@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema, type LoginInput } from "@marker/shared";
+import { Institution, loginSchema, type LoginInput } from "@marker/shared";
 
 import { useAuth } from "@/context/auth-context";
 import { api } from "@/lib/axios";
@@ -52,11 +52,13 @@ export default function LoginPage() {
         message: string;
         user: AuthUser;
         accessToken: string;
+        institution: Institution;
       }>("/auth/login", values);
 
       setSession({
         accessToken: data.accessToken,
         user: data.user,
+        institution: data.institution,
       });
 
       router.push("/");

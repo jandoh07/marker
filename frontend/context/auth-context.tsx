@@ -15,9 +15,11 @@ import {
   type AuthSession,
   type AuthUser,
 } from "@/lib/auth-session";
+import { Institution } from "@marker/shared";
 
 type AuthContextValue = {
   user: AuthUser | null;
+  institution: Institution | null;
   accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -27,6 +29,7 @@ type AuthContextValue = {
 
 const defaultAuthValue: AuthContextValue = {
   user: null,
+  institution: null,
   accessToken: null,
   isAuthenticated: false,
   isLoading: true,
@@ -68,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session?.user ?? null,
+      institution: session?.institution ?? null,
       accessToken: session?.accessToken ?? null,
       isAuthenticated: Boolean(session),
       isLoading,

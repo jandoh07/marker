@@ -4,12 +4,16 @@ import {
   type AuthSession,
   type AuthUser,
 } from "./auth-session";
+import { Institution } from "@marker/shared";
 
 export async function initializeSession(): Promise<AuthSession | null> {
   try {
     const accessToken = await refreshAccessToken();
 
-    const { data } = await api.get<{ user: AuthUser }>("/auth/me", {
+    const { data } = await api.get<{
+      user: AuthUser;
+      institution: Institution;
+    }>("/auth/me", {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
 
@@ -17,7 +21,11 @@ export async function initializeSession(): Promise<AuthSession | null> {
       return null;
     }
 
-    const session: AuthSession = { accessToken, user: data.user };
+    const session: AuthSession = {
+      accessToken,
+      user: data.user,
+      institution: data.institution,
+    };
     setAuthSession(session);
 
     return session;
