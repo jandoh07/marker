@@ -1,5 +1,5 @@
-import { getIsMobileFromUserAgent } from "@/lib/get-is-mobile-from-user-agent";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { isMobileServer } from "@/utils/is-mobile-server";
+import { DashboardLayout } from "@/components/dashboard-layout/dashboard-layout";
 
 export default async function TenantDashboardLayout({
   children,
@@ -7,7 +7,9 @@ export default async function TenantDashboardLayout({
   children: React.ReactNode;
   params: Promise<{ tenant: string }>;
 }) {
-  const isMobile = await getIsMobileFromUserAgent();
+  const isMobile = await isMobileServer();
 
-  return <DashboardShell initialIsMobile={isMobile}>{children}</DashboardShell>;
+  return (
+    <DashboardLayout initialIsMobile={isMobile}>{children}</DashboardLayout>
+  );
 }

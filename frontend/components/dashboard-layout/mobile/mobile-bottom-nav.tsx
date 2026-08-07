@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navItems } from "@/lib/nav-config";
+import { navItems } from "@/utils/nav-config";
 import { useAuth } from "@/context/auth-context";
 import { User } from "lucide-react";
 

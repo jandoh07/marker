@@ -17,20 +17,31 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { InstitutionBrand } from "./institution-brand";
-import { navItems, PLACEHOLDER_COURSES } from "@/lib/nav-config";
+import { navItems, PLACEHOLDER_COURSES } from "@/utils/nav-config";
 import { useAuth } from "@/context/auth-context";
 import { NavUser } from "./nav-user";
+import Image from "next/image";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { user, institution } = useAuth();
+  const logoUrl = "";
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         {/* TODO: Add institution logo */}
-        <InstitutionBrand name={institution?.name || ""} logoUrl={""} />
+        {logoUrl ? (
+          <Image
+            src={logoUrl}
+            alt={`${institution?.name || ""} logo`}
+            className="h-8 w-8 shrink-0 rounded-md object-contain"
+          />
+        ) : (
+          <div className="text-lg font-semibold truncate ml-2">
+            {institution?.name || ""}
+          </div>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
