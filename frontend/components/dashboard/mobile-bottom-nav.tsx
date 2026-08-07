@@ -11,7 +11,7 @@ export function MobileBottomNav() {
   const { user } = useAuth();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t border-rule-line bg-background">
+    <nav className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t border-sidebar-border bg-sidebar text-sidebar-foreground/70">
       {navItems.map((item) => {
         const isActive = pathname.startsWith(item.href);
         const isAccessible = user?.role ? item.role.includes(user.role) : false;
@@ -25,7 +25,7 @@ export function MobileBottomNav() {
             key={item.href}
             href={item.href}
             className={`flex flex-1 flex-col items-center justify-center gap-1 ${
-              isActive ? "text-primary" : "text-foreground"
+              isActive ? "text-sidebar-foreground" : ""
             }`}
           >
             <item.icon className="h-5 w-5" />
@@ -36,7 +36,7 @@ export function MobileBottomNav() {
       <Link
         href="/profile"
         className={`flex flex-1 flex-col items-center justify-center gap-1 ${
-          pathname.startsWith("/profile") ? "text-primary" : "text-foreground"
+          pathname.startsWith("/profile") ? "text-primary" : ""
         }`}
       >
         <User className="h-5 w-5" />
