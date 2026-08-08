@@ -8,7 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { initializeSession } from "@/lib/auth-init";
+import {
+  initializeSession,
+  buildSessionFromToken,
+  decodeJwtPayload,
+} from "@/lib/auth-init";
+import { refreshAccessToken } from "@/lib/axios";
 import {
   clearAuthSession,
   setAuthSession,
@@ -16,6 +21,8 @@ import {
   type AuthUser,
 } from "@/lib/auth-session";
 import { Institution } from "@marker/shared";
+
+const PROACTIVE_REFRESH_BUFFER_MS = 2 * 60 * 1000;
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -57,6 +64,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!session?.accessToken) return;
+
+    const payload = decodeJwtPayload(session.accessToken);
+    const msUntilExpiry = payload.exp * 1000 - Date.now();
+    const delay = Math.max(0, msUntilExpiry - PROACTIVE_REFRESH_BUFFER_MS);
+
+    const timerId = setTimeout(async () => {
+      try {
+        const newToken = await refreshAccessToken();
+        const newSession = buildSessionFromToken(newToken, true);
+        setSessionState(newSession);
+      } catch {
+        // Silent fail — the 401 interceptor in axios.ts will handle the next
+        // failed API call as a fallback.
+      }
+    }, delay);
+
+    return () => clearTimeout(timerId);
+  }, [session?.accessToken]);
 
   const setSession = (nextSession: AuthSession) => {
     setAuthSession(nextSession);
