@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: local_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: marker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d marker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/DockerFile
+    container_name: local_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/marker
+      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:-dev_jwt_secret_key}"
+      ROOT_DOMAIN: "${ROOT_DOMAIN:-marker.test}"
+      API_URL: "${API_URL:-http://api.marker.test:5000}"
+      LOG_LEVEL: debug
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+      - backend_node_modules:/app/node_modules
+    command: sh -c "npm run prisma:generate --workspace backend && npm run dev --workspace backend"
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
+  backend_node_modules:
