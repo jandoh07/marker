@@ -17,15 +17,63 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { navItems, PLACEHOLDER_COURSES } from "@/utils/nav-config";
 import { useAuth } from "@/context/auth-context";
 import { NavUser } from "./nav-user";
 import Image from "next/image";
 
+function AppSidebarSkeleton() {
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <Skeleton className="h-6 w-45 ml-2 my-1 bg-muted/70" />
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <SidebarMenuItem key={i}>
+                  <div className="flex items-center gap-3 px-2 py-1.5">
+                    <Skeleton className="h-6 w-6 shrink-0 rounded bg-muted/70" />
+                    <Skeleton className="h-6 w-full rounded bg-muted/70" />
+                  </div>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <div className="flex items-center gap-3 px-2 py-1.5">
+              <Skeleton className="h-8 w-8 shrink-0 rounded-lg bg-muted/70" />
+              <div className="flex flex-col gap-1.5 flex-1">
+                <Skeleton className="h-3 w-24 rounded bg-muted/70" />
+                <Skeleton className="h-3 w-32 rounded bg-muted/70" />
+              </div>
+            </div>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+
+      <SidebarRail />
+    </Sidebar>
+  );
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, institution } = useAuth();
+  const { user, institution, isLoading } = useAuth();
   const logoUrl = "";
+
+  if (isLoading) {
+    return <AppSidebarSkeleton />;
+  }
 
   return (
     <Sidebar collapsible="icon">

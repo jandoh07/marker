@@ -80,13 +80,13 @@ export class AuthRepository {
 
   async findSessionByTokenHash(
     tokenHash: string,
-  ): Promise<(Session & { user: User }) | null> {
+  ): Promise<(Session & { user: User & { institution: Institution } }) | null> {
     return prisma.session.findFirst({
       where: {
         OR: [{ tokenHash: tokenHash }, { previousTokenHash: tokenHash }],
       },
       include: {
-        user: true,
+        user: { include: { institution: true } },
       },
     });
   }

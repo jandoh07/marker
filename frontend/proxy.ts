@@ -20,6 +20,15 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
+  const isLoginPage = url.pathname === "/login";
+  const hasSession = req.cookies.has("hasSession");
+
+  if (!isLoginPage && !hasSession) {
+    const loginUrl = new URL("/login", req.url);
+    loginUrl.searchParams.set("redirect", url.pathname + url.search);
+    return NextResponse.redirect(loginUrl);
+  }
+
   return NextResponse.rewrite(
     new URL(`/tenant/${currentHost}${url.pathname}${url.search}`, req.url),
   );

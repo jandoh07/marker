@@ -20,6 +20,18 @@ const refreshClient = axios.create({
 
 let refreshPromise: Promise<string> | null = null;
 
+async function forceLogout() {
+  try {
+    await refreshClient.post("/auth/logout");
+  } catch {
+    // Ignore — proceed with client-side cleanup regardless.
+  }
+  clearAuthSession();
+  if (typeof window !== "undefined") {
+    window.location.href = "/login";
+  }
+}
+
 function getApiErrorMessage(error: AxiosError) {
   const responseData = error.response?.data as
     { error?: string; message?: string } | string | undefined;
@@ -102,6 +114,13 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
+    if (error.response?.status === 403) {
+      if (typeof window !== "undefined") {
+        window.location.href = "/login";
+      }
+      return Promise.reject(new Error(getApiErrorMessage(error)));
+    }
+
     if (
       error.response?.status !== 401 ||
       !originalRequest ||
@@ -127,7 +146,8 @@ api.interceptors.response.use(
 
       return api(originalRequest);
     } catch (refreshError) {
-      clearAuthSession();
+      await forceLogout();
+
       return Promise.reject(
         refreshError instanceof Error
           ? refreshError

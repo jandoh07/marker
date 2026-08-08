@@ -1,31 +1,56 @@
-import { api, refreshAccessToken } from "./axios";
+import { refreshAccessToken } from "./axios";
 import {
   setAuthSession,
   type AuthSession,
   type AuthUser,
 } from "./auth-session";
-import { Institution } from "@marker/shared";
+import type { Institution } from "@marker/shared";
+
+type AccessTokenPayload = {
+  userId: string;
+  role: AuthUser["role"];
+  institutionId: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  schoolId: string | null;
+  institutionName: string;
+  institutionLogo: string;
+};
+
+function decodeJwtPayload(token: string): AccessTokenPayload {
+  const base64Url = token.split(".")[1];
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(atob(base64)) as AccessTokenPayload;
+}
 
 export async function initializeSession(): Promise<AuthSession | null> {
   try {
     const accessToken = await refreshAccessToken();
 
-    const { data } = await api.get<{
-      user: AuthUser;
-      institution: Institution;
-    }>("/auth/me", {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
+    const payload = decodeJwtPayload(accessToken);
 
-    if (!data?.user) {
-      return null;
-    }
-
-    const session: AuthSession = {
-      accessToken,
-      user: data.user,
-      institution: data.institution,
+    const user: AuthUser = {
+      id: payload.userId,
+      role: payload.role,
+      institutionId: payload.institutionId,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      schoolId: payload.schoolId,
+      createdAt: "",
+      updatedAt: "",
     };
+
+    const institution: Institution = {
+      id: payload.institutionId,
+      name: payload.institutionName,
+      subdomain: "",
+      createdAt: "",
+      updatedAt: "",
+    };
+
+    const session: AuthSession = { accessToken, user, institution };
     setAuthSession(session);
 
     return session;

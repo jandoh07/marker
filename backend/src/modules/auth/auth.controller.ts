@@ -11,6 +11,19 @@ const authService = new AuthService();
 const isProduction = env.NODE_ENV === 'production';
 const REFRESH_TOKEN_PATH = '/api/auth/refresh';
 
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: 'lax' as const,
+  domain: env.ROOT_DOMAIN || undefined,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
+const hasSessionCookieOptions = {
+  ...refreshCookieOptions,
+  path: '/',
+};
+
 export const loginController = async (
   req: Request,
   res: Response,
@@ -46,13 +59,10 @@ export const loginController = async (
     });
 
     res.cookie('refreshToken', result.rawRefreshToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
+      ...refreshCookieOptions,
       path: REFRESH_TOKEN_PATH,
-      domain: env.ROOT_DOMAIN || undefined,
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
+    res.cookie('hasSession', 'true', hasSessionCookieOptions);
 
     res.status(200).json({
       message: 'Login successful',
@@ -91,13 +101,10 @@ export const registerController = async (
     });
 
     res.cookie('refreshToken', rawRefreshToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      domain: env.ROOT_DOMAIN || undefined,
+      ...refreshCookieOptions,
       path: REFRESH_TOKEN_PATH,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+    res.cookie('hasSession', 'true', hasSessionCookieOptions);
 
     res.status(201).json({
       message: 'Institution and admin account registered successfully',
@@ -131,13 +138,10 @@ export const refreshTokenController = async (
     });
 
     res.cookie('refreshToken', result.rawRefreshToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      domain: env.ROOT_DOMAIN || undefined,
+      ...refreshCookieOptions,
       path: REFRESH_TOKEN_PATH,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+    res.cookie('hasSession', 'true', hasSessionCookieOptions);
 
     res.status(200).json({
       message: 'Token refreshed successfully',
@@ -193,6 +197,7 @@ export const logoutController = async (
       domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
+    res.clearCookie('hasSession', { ...hasSessionCookieOptions, maxAge: undefined });
 
     res.status(200).json({ message: 'Logged out successfully' });
   } catch (error) {
@@ -239,6 +244,7 @@ export const changePasswordController = async (
       domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
+    res.clearCookie('hasSession', { ...hasSessionCookieOptions, maxAge: undefined });
 
     res.status(200).json({
       message: 'Password changed successfully. Please log in again.',
