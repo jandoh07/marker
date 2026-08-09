@@ -5,7 +5,6 @@ export default async function TenantDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
-  params: Promise<{ tenant: string }>;
 }) {
   const isMobile = await isMobileServer();
 

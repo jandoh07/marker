@@ -75,9 +75,9 @@ function LoginContent() {
 
   return (
     <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden animated-gradient px-6 py-10">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(27,33,49,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(27,33,49,0.1)_1px,transparent_1px)] bg-size-[34px_34px]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-size-[34px_34px]" />
 
-      <Card className="relative z-10 w-full max-w-md border border-border/60 bg-white/90 shadow-[0_24px_80px_rgba(27,33,49,0.12)] backdrop-blur-sm">
+      <Card className="relative z-10 w-full max-w-md border border-border/60 bg-white/90 shadow-primary/30 shadow-2xl backdrop-blur-2xl">
         <CardHeader className="">
           <CardTitle className="font-display text-3xl font-semibold">
             Welcome back

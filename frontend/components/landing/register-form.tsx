@@ -150,7 +150,18 @@ export function RegisterForm() {
             error={errors.subdomain?.message}
             hint={
               subdomain || institutionName
-                ? `${subdomain || slugify(institutionName) || "yourschool"}.markerlms.app`
+                ? (() => {
+                    const slug =
+                      subdomain || slugify(institutionName) || "yourschool";
+                    if (typeof window === "undefined")
+                      return `${slug}.markerlms.app`;
+                    const url = new URL(window.location.href);
+                    url.host = `${slug}.${url.host}`;
+                    url.pathname = "";
+                    url.search = "";
+                    url.hash = "";
+                    return url.toString();
+                  })()
                 : undefined
             }
           >
