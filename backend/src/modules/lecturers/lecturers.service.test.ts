@@ -1,6 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LecturersService } from './lecturers.service.ts';
 import type { LecturersRepository } from './lecturers.repository.ts';
+import type { Logger } from 'pino';
+
+type CreatedRecord = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email?: string | null;
+  schoolId?: string | null;
+  password?: string;
+};
+
+type UpdateRecord = {
+  id: string;
+  data: Record<string, unknown>;
+};
 
 describe('LecturersService - bulkUpload', () => {
   let mockRepo: Partial<LecturersRepository>;
@@ -10,24 +25,24 @@ describe('LecturersService - bulkUpload', () => {
     error: vi.fn(),
     warn: vi.fn(),
     debug: vi.fn(),
-  } as any;
+  } as unknown as Logger;
 
   const institutionId = 'inst-123';
 
   beforeEach(() => {
     mockRepo = {
       findExistingByEmailsOrSchoolIds: vi.fn().mockResolvedValue([]),
-      createMany: vi.fn().mockImplementation((records) =>
+      createMany: vi.fn().mockImplementation((records: Omit<CreatedRecord, 'id'>[]) =>
         Promise.resolve(
-          records.map((r: any, idx: number) => ({
+          records.map((r, idx) => ({
             id: `created-id-${idx + 1}`,
             ...r,
           })),
         ),
       ),
-      updateMany: vi.fn().mockImplementation((updates) =>
+      updateMany: vi.fn().mockImplementation((updates: UpdateRecord[]) =>
         Promise.resolve(
-          updates.map((u: any) => ({
+          updates.map((u) => ({
             id: u.id,
             ...u.data,
           })),
@@ -63,12 +78,13 @@ Jane,Smith,jane.smith@example.com`;
     expect(result.created).toHaveLength(2);
 
     expect(mockRepo.createMany).toHaveBeenCalledTimes(1);
-    const createdRecords = (mockRepo.createMany as any).mock.calls[0][0];
+    const createManyMock = vi.mocked(mockRepo.createMany);
+    const createdRecords = createManyMock?.mock.calls[0][0];
 
     const currentYearPrefix = new Date().getFullYear().toString().slice(-2);
-    expect(createdRecords[0].schoolId).toBe(`${currentYearPrefix}0001`);
-    expect(createdRecords[1].schoolId).toBe(`${currentYearPrefix}0002`);
-    expect(createdRecords[0].email).toBe('john.doe@example.com');
+    expect(createdRecords?.[0].schoolId).toBe(`${currentYearPrefix}0001`);
+    expect(createdRecords?.[1].schoolId).toBe(`${currentYearPrefix}0002`);
+    expect(createdRecords?.[0].email).toBe('john.doe@example.com');
   });
 
   it('should capture row validation errors for invalid rows and process valid ones', async () => {
@@ -98,7 +114,7 @@ Jane,Smith,jane.smith@example.com`;
   });
 
   it('should report duplicates when overrideDuplicates is false', async () => {
-    (mockRepo.findExistingByEmailsOrSchoolIds as any).mockResolvedValueOnce([
+    vi.mocked(mockRepo.findExistingByEmailsOrSchoolIds)?.mockResolvedValueOnce([
       {
         id: 'existing-id-1',
         email: 'john.doe@example.com',
@@ -134,7 +150,7 @@ John,Doe,john.doe@example.com,260001`;
   });
 
   it('should update existing records when overrideDuplicates is true', async () => {
-    (mockRepo.findExistingByEmailsOrSchoolIds as any).mockResolvedValueOnce([
+    vi.mocked(mockRepo.findExistingByEmailsOrSchoolIds)?.mockResolvedValueOnce([
       {
         id: 'existing-id-1',
         email: 'john.doe@example.com',
@@ -179,7 +195,7 @@ John,Updated,john.doe@example.com,260001`;
   });
 
   it('should correctly handle case-insensitive email matching for duplicates', async () => {
-    (mockRepo.findExistingByEmailsOrSchoolIds as any).mockResolvedValueOnce([
+    vi.mocked(mockRepo.findExistingByEmailsOrSchoolIds)?.mockResolvedValueOnce([
       {
         id: 'existing-id-1',
         email: 'john.doe@example.com',
@@ -231,9 +247,10 @@ Alice,Walker,alice@example.com,269999`;
     );
 
     expect(mockRepo.createMany).toHaveBeenCalledTimes(1);
-    const createdRecords = (mockRepo.createMany as any).mock.calls[0][0];
-    expect(createdRecords[0].password).toBeDefined();
-    expect(typeof createdRecords[0].password).toBe('string');
+    const createManyMock = vi.mocked(mockRepo.createMany);
+    const createdRecords = createManyMock?.mock.calls[0][0];
+    expect(createdRecords?.[0].password).toBeDefined();
+    expect(typeof createdRecords?.[0].password).toBe('string');
   });
 
   it('should support custom schoolIdPattern formatting', async () => {
@@ -257,9 +274,10 @@ John,Doe,john.doe@example.com`;
       mockLogger,
     );
 
-    const createdRecords = (mockRepo.createMany as any).mock.calls[0][0];
+    const createManyMock = vi.mocked(mockRepo.createMany);
+    const createdRecords = createManyMock?.mock.calls[0][0];
     const currentYearPrefix = new Date().getFullYear().toString().slice(-2);
-    expect(createdRecords[0].schoolId).toBe(`LEC-${currentYearPrefix}-0001`);
+    expect(createdRecords?.[0].schoolId).toBe(`LEC-${currentYearPrefix}-0001`);
   });
 
   it('should leave schoolId null if generateSchoolId is false and passwordPattern does not require schoolId', async () => {
@@ -282,8 +300,9 @@ John,Doe,john.doe@example.com`;
       mockLogger,
     );
 
-    const createdRecords = (mockRepo.createMany as any).mock.calls[0][0];
-    expect(createdRecords[0].schoolId).toBeNull();
+    const createManyMock = vi.mocked(mockRepo.createMany);
+    const createdRecords = createManyMock?.mock.calls[0][0];
+    expect(createdRecords?.[0].schoolId).toBeNull();
   });
 
   it('should use explicit password from CSV if provided instead of passwordPattern', async () => {
@@ -306,8 +325,9 @@ John,Doe,john.doe@example.com,ExplicitPass123!`;
       mockLogger,
     );
 
-    const createdRecords = (mockRepo.createMany as any).mock.calls[0][0];
+    const createManyMock = vi.mocked(mockRepo.createMany);
+    const createdRecords = createManyMock?.mock.calls[0][0];
     expect(createdRecords).toHaveLength(1);
-    expect(createdRecords[0].password).toBeDefined();
+    expect(createdRecords?.[0].password).toBeDefined();
   });
 });

@@ -9,6 +9,7 @@ export const createStudentSchema = z.object({
     .min(1, "Last name cannot be empty."),
   email: z.email("Invalid email address.").optional().nullable(),
   schoolId: z.string().optional().nullable(),
+  password: z.string(),
 });
 
 export const updateStudentSchema = createStudentSchema.partial();
