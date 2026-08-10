@@ -115,10 +115,16 @@ api.interceptors.response.use(
     };
 
     if (error.response?.status === 403) {
-      if (typeof window !== "undefined") {
-        window.location.href = "/login";
+      const errorMessage = getApiErrorMessage(error);
+      const isTenantMismatch =
+        typeof errorMessage === "string" &&
+        errorMessage.toLowerCase().includes("do not have access to this institution");
+
+      if (isTenantMismatch) {
+        await forceLogout();
       }
-      return Promise.reject(new Error(getApiErrorMessage(error)));
+
+      return Promise.reject(new Error(errorMessage));
     }
 
     if (
