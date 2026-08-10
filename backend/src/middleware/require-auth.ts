@@ -30,6 +30,7 @@ export const requireAuth = (
 
     req.userId = decoded.userId;
     req.tenantId = decoded.institutionId;
+    req.role = decoded.role;
 
     next();
   } catch (err) {

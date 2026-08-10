@@ -4,6 +4,9 @@ import { requestLogger } from './middleware/request-logger.ts';
 import { errorHandler } from './middleware/error-handler.ts';
 import { logger } from './lib/logger.ts';
 import { authRouter } from './modules/auth/auth.routes.ts';
+import { studentsRouter } from './modules/students/students.routes.ts';
+import { lecturersRouter } from './modules/lecturers/lecturers.routes.ts';
+import { coursesRouter } from './modules/courses/courses.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
 import { env } from './config/env.ts';
 import { prisma } from './lib/prisma.ts';
@@ -27,6 +30,7 @@ app.use(cookieParser());
 
 app.use('/api/auth', createAuthRateLimiter());
 app.use('/api/auth', authRouter);
+app.use('/api/lecturers', lecturersRouter);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });

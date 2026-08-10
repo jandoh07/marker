@@ -5,6 +5,7 @@ import {
 import swaggerUi from 'swagger-ui-express';
 import { Router } from 'express';
 import { authRegistry } from '../modules/auth/auth.swagger.ts';
+import { lecturersRegistry } from '../modules/lecturers/lecturers.swagger.ts';
 import { env } from '../config/env.ts';
 import { z } from 'zod';
 
@@ -57,6 +58,7 @@ export const swaggerRouter = Router();
 const generator = new OpenApiGeneratorV3([
   ...healthRegistry.definitions,
   ...authRegistry.definitions,
+  ...lecturersRegistry.definitions,
 ]);
 const openApiDocument = generator.generateDocument({
   openapi: '3.0.0',
