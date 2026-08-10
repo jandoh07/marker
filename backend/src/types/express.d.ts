@@ -3,6 +3,7 @@ declare global {
     interface Request {
       tenantId?: string;
       userId?: string;
+      role?: string;
     }
   }
 }

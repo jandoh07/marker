@@ -7,6 +7,8 @@ import { Router } from 'express';
 import { authRegistry } from '../modules/auth/auth.swagger.ts';
 import { studentsRegistry } from '../modules/students/students.swagger.ts';
 import { lecturersRegistry } from '../modules/lecturers/lecturers.swagger.ts';
+import { coursesRegistry } from '../modules/courses/courses.swagger.ts';
+import { academicTermsRegistry } from '../modules/academic-terms/academic-terms.swagger.ts';
 import { env } from '../config/env.ts';
 import { z } from 'zod';
 
@@ -61,6 +63,8 @@ const generator = new OpenApiGeneratorV3([
   ...authRegistry.definitions,
   ...studentsRegistry.definitions,
   ...lecturersRegistry.definitions,
+  ...coursesRegistry.definitions,
+  ...academicTermsRegistry.definitions,
 ]);
 const openApiDocument = generator.generateDocument({
   openapi: '3.0.0',

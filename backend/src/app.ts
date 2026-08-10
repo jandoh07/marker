@@ -6,6 +6,8 @@ import { logger } from './lib/logger.ts';
 import { authRouter } from './modules/auth/auth.routes.ts';
 import { studentsRouter } from './modules/students/students.routes.ts';
 import { lecturersRouter } from './modules/lecturers/lecturers.routes.ts';
+import { coursesRouter } from './modules/courses/courses.routes.ts';
+import { academicTermsRouter } from './modules/academic-terms/academic-terms.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
 import { env } from './config/env.ts';
 import { prisma } from './lib/prisma.ts';
@@ -31,6 +33,8 @@ app.use('/api/auth', createAuthRateLimiter());
 app.use('/api/auth', authRouter);
 app.use('/api/students', studentsRouter);
 app.use('/api/lecturers', lecturersRouter);
+app.use('/api/courses', coursesRouter);
+app.use('/api/academic-terms', academicTermsRouter);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
