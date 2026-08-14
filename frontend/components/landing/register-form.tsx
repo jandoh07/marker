@@ -78,7 +78,7 @@ export function RegisterForm() {
   function buildTenantDashboardUrl(subdomain: string) {
     const url = new URL(window.location.href);
     url.host = `${subdomain}.${url.host}`;
-    url.pathname = "/dashboard";
+    url.pathname = "";
     url.search = "";
     url.hash = "";
     return url.toString();

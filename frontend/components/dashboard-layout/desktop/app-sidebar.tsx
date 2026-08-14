@@ -18,7 +18,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { navItems, PLACEHOLDER_COURSES } from "@/utils/nav-config";
+import { navItems, PLACEHOLDER_COURSES, isNavItemActive } from "@/utils/nav-config";
 import { useAuth } from "@/context/auth-context";
 import { NavUser } from "./nav-user";
 import Image from "next/image";
@@ -101,7 +101,7 @@ export function AppSidebar() {
                 const isAccessible = user?.role
                   ? item.role.includes(user.role)
                   : false;
-                const isActive = pathname.startsWith(item.href);
+                const isActive = isNavItemActive(pathname, item.href);
 
                 if (!isAccessible) {
                   return null;

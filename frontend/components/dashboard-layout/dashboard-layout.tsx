@@ -26,7 +26,7 @@ export function DashboardLayout({
     return (
       <div className="min-h-screen bg-sidebar/10">
         <MobileHeader />
-        <main className="px-4 pb-20 pt-4">{children}</main>
+        <main className="px-2 pb-20 pt-4">{children}</main>
         <MobileBottomNav />
       </div>
     );

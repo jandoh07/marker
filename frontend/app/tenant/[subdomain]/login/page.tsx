@@ -13,7 +13,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -77,12 +76,12 @@ function LoginContent() {
     <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden animated-gradient px-6 py-10">
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-size-[34px_34px]" />
 
-      <Card className="relative z-10 w-full max-w-md border border-border/60 bg-white/90 shadow-primary/30 shadow-2xl backdrop-blur-2xl">
+      <Card className="relative z-10 w-full max-w-md border border-border/60 bg-background/75 text-foreground shadow-primary/30 shadow-2xl backdrop-blur-2xl pb-5">
         <CardHeader className="">
-          <CardTitle className="font-display text-3xl font-semibold">
+          <CardTitle className="font-display text-3xl font-semibold ">
             Welcome back
           </CardTitle>
-          <CardDescription className="text-sm text-muted-foreground">
+          <CardDescription className="text-sm text-foreground/60">
             Sign in to continue to your school dashboard.
           </CardDescription>
         </CardHeader>
@@ -140,8 +139,6 @@ function LoginContent() {
             </Button>
           </form>
         </CardContent>
-
-        <CardFooter className="justify-center pb-6 pt-0"></CardFooter>
       </Card>
     </div>
   );

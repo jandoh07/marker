@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navItems } from "@/utils/nav-config";
+import { navItems, isNavItemActive } from "@/utils/nav-config";
 import { useAuth } from "@/context/auth-context";
 import { User } from "lucide-react";
 
@@ -13,7 +13,7 @@ export function MobileBottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t border-sidebar-border bg-sidebar text-sidebar-foreground/70">
       {navItems.map((item) => {
-        const isActive = pathname.startsWith(item.href);
+        const isActive = isNavItemActive(pathname, item.href);
         const isAccessible = user?.role ? item.role.includes(user.role) : false;
 
         if (!isAccessible) {
@@ -36,7 +36,7 @@ export function MobileBottomNav() {
       <Link
         href="/profile"
         className={`flex flex-1 flex-col items-center justify-center gap-1 ${
-          pathname.startsWith("/profile") ? "text-primary" : ""
+          isNavItemActive(pathname, "/profile") ? "text-primary" : ""
         }`}
       >
         <User className="h-5 w-5" />

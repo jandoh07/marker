@@ -16,7 +16,7 @@ export function MobileHeader() {
             className="h-8 w-8 shrink-0 rounded-md object-contain"
           />
         ) : (
-          <div className="flex shrink-0 items-center justify-center rounded-md text-lg font-semibold truncate">
+          <div className="text-lg font-semibold truncate">
             {institution?.name || ""}
           </div>
         )}
