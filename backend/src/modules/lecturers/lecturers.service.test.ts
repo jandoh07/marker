@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LecturersService } from './lecturers.service.ts';
 import type { LecturersRepository } from './lecturers.repository.ts';
+import { bulkUploadOptionsSchema } from '@marker/shared';
 import type { Logger } from 'pino';
 
 type CreatedRecord = {
@@ -59,12 +60,12 @@ John,Doe,john.doe@example.com
 Jane,Smith,jane.smith@example.com`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass_{schoolId}',
       overrideDuplicates: false,
-    };
+    });
 
     const result = await lecturersService.bulkUpload(
       csvBuffer,
@@ -93,12 +94,12 @@ John,Doe,invalid-email-address
 Jane,Smith,jane.smith@example.com`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass_{schoolId}',
       overrideDuplicates: false,
-    };
+    });
 
     const result = await lecturersService.bulkUpload(
       csvBuffer,
@@ -128,12 +129,12 @@ Jane,Smith,jane.smith@example.com`;
 John,Doe,john.doe@example.com,260001`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass_{schoolId}',
       overrideDuplicates: false,
-    };
+    });
 
     const result = await lecturersService.bulkUpload(
       csvBuffer,
@@ -164,12 +165,12 @@ John,Doe,john.doe@example.com,260001`;
 John,Updated,john.doe@example.com,260001`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass_{schoolId}',
       overrideDuplicates: true,
-    };
+    });
 
     const result = await lecturersService.bulkUpload(
       csvBuffer,
@@ -209,12 +210,12 @@ John,Updated,john.doe@example.com,260001`;
 John,Doe,JOHN.DOE@EXAMPLE.COM,260001`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass_{schoolId}',
       overrideDuplicates: false,
-    };
+    });
 
     const result = await lecturersService.bulkUpload(
       csvBuffer,
@@ -232,12 +233,12 @@ John,Doe,JOHN.DOE@EXAMPLE.COM,260001`;
 Alice,Walker,alice@example.com,269999`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Welcome_{firstName}_{schoolId}_{index}',
       overrideDuplicates: false,
-    };
+    });
 
     await lecturersService.bulkUpload(
       csvBuffer,
@@ -258,14 +259,14 @@ Alice,Walker,alice@example.com,269999`;
 John,Doe,john.doe@example.com`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       generateSchoolId: true,
       schoolIdPattern: 'LEC-{yearPrefix}-{seq}',
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass1234!',
       overrideDuplicates: false,
-    };
+    });
 
     await lecturersService.bulkUpload(
       csvBuffer,
@@ -285,13 +286,13 @@ John,Doe,john.doe@example.com`;
 John,Doe,john.doe@example.com`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       generateSchoolId: false,
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'Pass_{index}',
       overrideDuplicates: false,
-    };
+    });
 
     await lecturersService.bulkUpload(
       csvBuffer,
@@ -310,13 +311,13 @@ John,Doe,john.doe@example.com`;
 John,Doe,john.doe@example.com,ExplicitPass123!`;
 
     const csvBuffer = Buffer.from(csvContent);
-    const options = {
+    const options = bulkUploadOptionsSchema.parse({
       generateSchoolId: true,
       startNumber: 1,
       zeroPad: 4,
       passwordPattern: 'PatternPass_{index}',
       overrideDuplicates: false,
-    };
+    });
 
     await lecturersService.bulkUpload(
       csvBuffer,

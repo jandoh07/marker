@@ -2,7 +2,7 @@ import { LecturersRepository } from './lecturers.repository.ts';
 import { AppError } from '../../lib/error.ts';
 import { parse } from 'csv-parse/sync';
 import bcrypt from 'bcrypt';
-import { createLecturerSchema } from '@marker/shared';
+import { createLecturerSchema, type BulkUploadOptions } from '@marker/shared';
 import type { Logger } from 'pino';
 
 type LecturerRow = {
@@ -11,15 +11,6 @@ type LecturerRow = {
   email?: string | null;
   schoolId?: string | null;
   password?: string | null;
-};
-
-type BulkUploadOptions = {
-  generateSchoolId?: boolean;
-  schoolIdPattern?: string;
-  startNumber: number;
-  zeroPad: number;
-  passwordPattern: string;
-  overrideDuplicates: boolean;
 };
 
 export class LecturersService {
@@ -117,8 +108,11 @@ export class LecturersService {
     }[] = [];
 
     const validRows: { index: number; data: LecturerRow }[] = [];
-    const passwordRequiresSchoolId = (options.passwordPattern || '').includes('{schoolId}');
-    const shouldGenerateSchoolId = (options.generateSchoolId ?? true) || passwordRequiresSchoolId;
+    const passwordRequiresSchoolId = (options.passwordPattern || '').includes(
+      '{schoolId}',
+    );
+    const shouldGenerateSchoolId =
+      (options.generateSchoolId ?? true) || passwordRequiresSchoolId;
 
     for (let i = 0; i < records.length; i++) {
       const raw = records[i];
@@ -150,9 +144,10 @@ export class LecturersService {
 
       if (!rowData.schoolId && shouldGenerateSchoolId) {
         const seqNum = options.startNumber + validRows.length;
-        const seq = options.zeroPad > 0
-          ? seqNum.toString().padStart(options.zeroPad, '0')
-          : seqNum.toString();
+        const seq =
+          options.zeroPad > 0
+            ? seqNum.toString().padStart(options.zeroPad, '0')
+            : seqNum.toString();
 
         const pattern = options.schoolIdPattern || '{yearPrefix}{seq}';
         rowData.schoolId = pattern

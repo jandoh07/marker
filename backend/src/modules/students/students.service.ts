@@ -2,7 +2,7 @@ import { StudentsRepository } from './students.repository.ts';
 import { AppError } from '../../lib/error.ts';
 import { parse } from 'csv-parse/sync';
 import bcrypt from 'bcrypt';
-import { createStudentSchema } from '@marker/shared';
+import { createStudentSchema, type BulkUploadOptions } from '@marker/shared';
 import type { Logger } from 'pino';
 
 type StudentRow = {
@@ -13,15 +13,6 @@ type StudentRow = {
   password?: string | null;
 };
 
-type BulkUploadOptions = {
-  generateSchoolId?: boolean;
-  schoolIdPattern?: string;
-  startNumber: number;
-  zeroPad: number;
-  passwordPattern: string;
-  overrideDuplicates: boolean;
-};
-
 export class StudentsService {
   private studentsRepository: StudentsRepository;
 
@@ -29,8 +20,14 @@ export class StudentsService {
     this.studentsRepository = studentsRepository;
   }
 
-  async list(institutionId: string, pagination: { page: number; limit: number }) {
-    return this.studentsRepository.findAllByInstitution(institutionId, pagination);
+  async list(
+    institutionId: string,
+    pagination: { page: number; limit: number },
+  ) {
+    return this.studentsRepository.findAllByInstitution(
+      institutionId,
+      pagination,
+    );
   }
 
   async getById(id: string, institutionId: string) {
@@ -42,7 +39,13 @@ export class StudentsService {
   }
 
   async create(
-    data: { firstName: string; lastName: string; email?: string | null; schoolId?: string | null; password: string },
+    data: {
+      firstName: string;
+      lastName: string;
+      email?: string | null;
+      schoolId?: string | null;
+      password: string;
+    },
     institutionId: string,
   ) {
     const passwordHash = await bcrypt.hash(data.password, 10);
@@ -56,7 +59,12 @@ export class StudentsService {
   async update(
     id: string,
     institutionId: string,
-    data: { firstName?: string; lastName?: string; email?: string | null; schoolId?: string | null },
+    data: {
+      firstName?: string;
+      lastName?: string;
+      email?: string | null;
+      schoolId?: string | null;
+    },
   ) {
     const existing = await this.studentsRepository.findById(id, institutionId);
     if (!existing) {
@@ -100,8 +108,11 @@ export class StudentsService {
     }[] = [];
 
     const validRows: { index: number; data: StudentRow }[] = [];
-    const passwordRequiresSchoolId = (options.passwordPattern || '').includes('{schoolId}');
-    const shouldGenerateSchoolId = (options.generateSchoolId ?? true) || passwordRequiresSchoolId;
+    const passwordRequiresSchoolId = (options.passwordPattern || '').includes(
+      '{schoolId}',
+    );
+    const shouldGenerateSchoolId =
+      (options.generateSchoolId ?? true) || passwordRequiresSchoolId;
 
     for (let i = 0; i < records.length; i++) {
       const raw = records[i];
@@ -133,9 +144,10 @@ export class StudentsService {
 
       if (!rowData.schoolId && shouldGenerateSchoolId) {
         const seqNum = options.startNumber + validRows.length;
-        const seq = options.zeroPad > 0
-          ? seqNum.toString().padStart(options.zeroPad, '0')
-          : seqNum.toString();
+        const seq =
+          options.zeroPad > 0
+            ? seqNum.toString().padStart(options.zeroPad, '0')
+            : seqNum.toString();
 
         const pattern = options.schoolIdPattern || '{yearPrefix}{seq}';
         rowData.schoolId = pattern
@@ -167,9 +179,7 @@ export class StudentsService {
         .map((r) => [r.email!.toLowerCase(), r]),
     );
     const existingSchoolIdMap = new Map(
-      existingRecords
-        .filter((r) => r.schoolId)
-        .map((r) => [r.schoolId!, r]),
+      existingRecords.filter((r) => r.schoolId).map((r) => [r.schoolId!, r]),
     );
 
     const toCreate: StudentRow[] = [];
@@ -238,7 +248,9 @@ export class StudentsService {
           firstName: data.firstName,
           lastName: data.lastName,
           ...(data.email !== undefined ? { email: data.email || null } : {}),
-          ...(data.schoolId !== undefined ? { schoolId: data.schoolId || null } : {}),
+          ...(data.schoolId !== undefined
+            ? { schoolId: data.schoolId || null }
+            : {}),
         },
       }));
       const updatedRecords = await this.studentsRepository.updateMany(updates);

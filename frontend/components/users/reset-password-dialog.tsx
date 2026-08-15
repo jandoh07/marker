@@ -1,6 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  resetPasswordSchema,
+  type ResetPasswordInput,
+} from "@marker/shared";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -27,20 +32,19 @@ export function ResetPasswordDialog({
   user,
   onSave,
 }: ResetPasswordDialogProps) {
-  const [newPassword, setNewPassword] = useState("");
-
-  // Reset password field when dialog opens
-  useEffect(() => {
-    if (open) {
-      setNewPassword("");
-    }
-  }, [open]);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ResetPasswordInput>({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: { password: "" },
+  });
 
   if (!user) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSave(newPassword);
+  const onSubmit = (data: ResetPasswordInput) => {
+    onSave(data.password);
   };
 
   return (
@@ -60,19 +64,23 @@ export function ResetPasswordDialog({
           </div>
         </ResponsiveDialogHeader>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-4 pb-4 px-2 md:px-0 mt-4">
             <div>
               <label className="text-xs font-medium block mb-1">
                 New Password *
               </label>
               <Input
-                required
+                {...register("password")}
                 type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter strong new password..."
+                aria-invalid={!!errors.password}
               />
+              {errors.password && (
+                <p className="mt-1 text-xs text-destructive">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
           </div>
 
@@ -86,7 +94,7 @@ export function ResetPasswordDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm">
+            <Button type="submit" size="sm" disabled={isSubmitting}>
               Update Password
             </Button>
           </ResponsiveDialogFooter>

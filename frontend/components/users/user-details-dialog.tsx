@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -64,7 +63,6 @@ export function UserDetailsDialog({
             </div>
           </div>
 
-          {/* User details */}
           <div className="space-y-3 text-sm text-popover-foreground px-4">
             <div className="flex items-center gap-3">
               <IdCard className="h-4 w-4 text-popover-foreground shrink-0" />

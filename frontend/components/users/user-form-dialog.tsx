@@ -1,6 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { createUserSchema } from "@marker/shared";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -13,13 +16,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { UserItem } from "./user-management-view";
 
-export interface UserFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  schoolId: string;
-  password: string;
-}
+const userFormSchema = createUserSchema.extend({
+  password: z.string().optional(),
+});
+
+export type UserFormData = z.infer<typeof userFormSchema>;
 
 interface UserFormDialogProps {
   open: boolean;
@@ -38,41 +39,29 @@ export function UserFormDialog({
   roleSingle,
   onSave,
 }: UserFormDialogProps) {
-  const [formData, setFormData] = useState<UserFormData>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    schoolId: "",
-    password: "",
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<UserFormData>({
+    resolver: zodResolver(userFormSchema),
+    defaultValues:
+      editMode && user
+        ? {
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email ?? "",
+            schoolId: user.schoolId ?? "",
+            password: "",
+          }
+        : {
+            firstName: "",
+            lastName: "",
+            email: "",
+            schoolId: "",
+            password: "",
+          },
   });
-
-  // Reset form when dialog opens or user/editMode changes
-  useEffect(() => {
-    if (open) {
-      if (editMode && user) {
-        setFormData({
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          schoolId: user.schoolId || "",
-          password: "",
-        });
-      } else {
-        setFormData({
-          firstName: "",
-          lastName: "",
-          email: "",
-          schoolId: "",
-          password: "",
-        });
-      }
-    }
-  }, [open, editMode, user]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSave(formData);
-  };
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
@@ -86,7 +75,7 @@ export function UserFormDialog({
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
-        <form onSubmit={handleSubmit} className="">
+        <form onSubmit={handleSubmit(onSave)}>
           <div className="space-y-4 pt-4 px-2">
             <div className="flex flex-col md:grid grid-cols-2 gap-4">
               <div>
@@ -94,26 +83,30 @@ export function UserFormDialog({
                   First Name *
                 </label>
                 <Input
-                  required
-                  value={formData.firstName}
-                  onChange={(e) =>
-                    setFormData({ ...formData, firstName: e.target.value })
-                  }
+                  {...register("firstName")}
                   placeholder="e.g. Jane"
+                  aria-invalid={!!errors.firstName}
                 />
+                {errors.firstName && (
+                  <p className="mt-1 text-xs text-destructive">
+                    {errors.firstName.message}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="text-xs font-medium block mb-1">
                   Last Name *
                 </label>
                 <Input
-                  required
-                  value={formData.lastName}
-                  onChange={(e) =>
-                    setFormData({ ...formData, lastName: e.target.value })
-                  }
+                  {...register("lastName")}
                   placeholder="e.g. Doe"
+                  aria-invalid={!!errors.lastName}
                 />
+                {errors.lastName && (
+                  <p className="mt-1 text-xs text-destructive">
+                    {errors.lastName.message}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -122,14 +115,16 @@ export function UserFormDialog({
                 Email Address *
               </label>
               <Input
-                required
+                {...register("email")}
                 type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
                 placeholder="e.g. jane.doe@university.edu"
+                aria-invalid={!!errors.email}
               />
+              {errors.email && (
+                <p className="mt-1 text-xs text-destructive">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
 
             <div>
@@ -137,10 +132,7 @@ export function UserFormDialog({
                 School ID (Optional)
               </label>
               <Input
-                value={formData.schoolId}
-                onChange={(e) =>
-                  setFormData({ ...formData, schoolId: e.target.value })
-                }
+                {...register("schoolId")}
                 placeholder="e.g. 260001 (Leave blank to auto-generate)"
               />
             </div>
@@ -151,11 +143,8 @@ export function UserFormDialog({
                   Initial Password (Optional)
                 </label>
                 <Input
+                  {...register("password")}
                   type="password"
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
                   placeholder="Leave blank to use default institution pattern"
                 />
               </div>
@@ -168,11 +157,11 @@ export function UserFormDialog({
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className={"text-foreground"}
+              className="text-foreground"
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm">
+            <Button type="submit" size="sm" disabled={isSubmitting}>
               {editMode ? "Save Changes" : `Create ${roleSingle}`}
             </Button>
           </ResponsiveDialogFooter>

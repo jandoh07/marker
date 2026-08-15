@@ -382,6 +382,7 @@ export function UserManagementView({
       />
 
       <UserFormDialog
+        key={`${editMode}-${selectedUser?.id ?? "new"}`}
         open={isAddEditOpen}
         onOpenChange={setIsAddEditOpen}
         user={selectedUser}
@@ -391,6 +392,7 @@ export function UserManagementView({
       />
 
       <ResetPasswordDialog
+        key={selectedUser?.id ?? "no-user"}
         open={isResetPasswordOpen}
         onOpenChange={setIsResetPasswordOpen}
         user={selectedUser}
