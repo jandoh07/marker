@@ -159,8 +159,34 @@ describe('UsersService - Shared Logic', () => {
           lastName: 'Brown',
           email: 'charlie@example.com',
           role: 'STUDENT',
+          schoolId: `${new Date().getFullYear().toString().slice(-2)}0001`,
         }),
       ]),
     );
+  });
+
+  it('should use zeroPad from institutionSettings when not overridden in options', async () => {
+    const csvContent = 'firstName,lastName,email\nDavid,Miller,david@example.com';
+    const csvBuffer = Buffer.from(csvContent);
+    const options = bulkUploadOptionsSchema.parse({});
+
+    const result = await usersService.bulkUpload(
+      'STUDENT',
+      csvBuffer,
+      options,
+      institutionId,
+      mockLogger,
+    );
+
+    const yearPrefix = new Date().getFullYear().toString().slice(-2);
+    expect(result.created).toHaveLength(1);
+    expect(mockRepo.createMany).toHaveBeenCalledWith([
+      expect.objectContaining({
+        firstName: 'David',
+        lastName: 'Miller',
+        email: 'david@example.com',
+        schoolId: `${yearPrefix}0001`,
+      }),
+    ]);
   });
 });

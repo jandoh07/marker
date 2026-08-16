@@ -49,14 +49,11 @@ export const resetPasswordSchema = z.object({
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const bulkUploadOptionsSchema = z.object({
-  generateSchoolId: z.boolean().default(true),
-  schoolIdPattern: z.string().default("{yearPrefix}{seq}"),
-  startNumber: z.coerce.number().int().min(1).default(1),
-  zeroPad: z.coerce.number().int().min(0).max(10).default(0),
-  passwordPattern: z
-    .string()
-    .min(1, "Password pattern is required.")
-    .default("Welcome@{schoolId}"),
+  generateSchoolId: z.boolean().optional(),
+  schoolIdPattern: z.string().optional(),
+  startNumber: z.coerce.number().int().min(1).optional(),
+  zeroPad: z.coerce.number().int().min(0).max(10).optional(),
+  passwordPattern: z.string().min(1, "Password pattern is required.").optional(),
   overrideDuplicates: z.boolean().default(false),
 });
 
