@@ -1,11 +1,9 @@
 "use client";
+import { useState } from "react";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  resetPasswordSchema,
-  type ResetPasswordInput,
-} from "@marker/shared";
+import { resetPasswordSchema, type ResetPasswordInput } from "@marker/shared";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -16,14 +14,14 @@ import {
 } from "@/components/ui/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { KeyRound } from "lucide-react";
-import type { UserItem } from "./user-management-view";
+import { KeyRound, Eye, EyeOff } from "lucide-react";
+import type { UserResponse } from "@marker/shared";
 
 interface ResetPasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user: UserItem | null;
-  onSave: (newPassword: string) => void;
+  user: UserResponse | null;
+  onSave: (newPassword: string) => Promise<void> | void;
 }
 
 export function ResetPasswordDialog({
@@ -32,6 +30,7 @@ export function ResetPasswordDialog({
   user,
   onSave,
 }: ResetPasswordDialogProps) {
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -70,12 +69,25 @@ export function ResetPasswordDialog({
               <label className="text-xs font-medium block mb-1">
                 New Password *
               </label>
-              <Input
-                {...register("password")}
-                type="password"
-                placeholder="Enter strong new password..."
-                aria-invalid={!!errors.password}
-              />
+              <div className="relative">
+                <Input
+                  {...register("password")}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter strong new password..."
+                  aria-invalid={!!errors.password}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 hover:text-popover-foreground/70 transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               {errors.password && (
                 <p className="mt-1 text-xs text-destructive">
                   {errors.password.message}

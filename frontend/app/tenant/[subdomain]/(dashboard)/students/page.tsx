@@ -1,69 +1,94 @@
-import React from "react";
-import { UserManagementView, UserItem } from "@/components/users/user-management-view";
+"use client";
 
-const MOCK_STUDENTS: UserItem[] = [
-  {
-    id: "stu-1",
-    firstName: "Alexander",
-    lastName: "Wright",
-    email: "alexander.wright@student.edu",
-    schoolId: "STU-26-0001",
-    createdAt: "2026-08-01T10:00:00.000Z",
-    updatedAt: "2026-08-01T10:00:00.000Z",
-  },
-  {
-    id: "stu-2",
-    firstName: "Emily",
-    lastName: "Taylor",
-    email: "emily.taylor@student.edu",
-    schoolId: "STU-26-0002",
-    createdAt: "2026-08-01T10:05:00.000Z",
-    updatedAt: "2026-08-01T10:05:00.000Z",
-  },
-  {
-    id: "stu-3",
-    firstName: "David",
-    lastName: "Kowalski",
-    email: "david.kowalski@student.edu",
-    schoolId: "STU-26-0003",
-    createdAt: "2026-08-02T11:20:00.000Z",
-    updatedAt: "2026-08-02T11:20:00.000Z",
-  },
-  {
-    id: "stu-4",
-    firstName: "Sophia",
-    lastName: "Garcia",
-    email: "sophia.garcia@student.edu",
-    schoolId: "STU-26-0004",
-    createdAt: "2026-08-03T14:10:00.000Z",
-    updatedAt: "2026-08-03T14:10:00.000Z",
-  },
-  {
-    id: "stu-5",
-    firstName: "Liam",
-    lastName: "Nakamura",
-    email: "liam.nakamura@student.edu",
-    schoolId: "STU-26-0005",
-    createdAt: "2026-08-04T09:30:00.000Z",
-    updatedAt: "2026-08-04T09:30:00.000Z",
-  },
-  {
-    id: "stu-6",
-    firstName: "Olivia",
-    lastName: "Brown",
-    email: "olivia.brown@student.edu",
-    schoolId: "STU-26-0006",
-    createdAt: "2026-08-05T16:45:00.000Z",
-    updatedAt: "2026-08-05T16:45:00.000Z",
-  },
-];
+import { useState } from "react";
+import { UserManagementView } from "@/components/users/user-management-view";
+import {
+  useStudents,
+  useCreateStudent,
+  useUpdateStudent,
+  useDeleteStudent,
+  useResetStudentPassword,
+  useBulkUploadStudents,
+} from "@/hooks/use-students";
+import type { UserFormData } from "@/components/users/user-form-dialog";
 
 export default function StudentsPage() {
+  const [page, setPage] = useState(1);
+  const limit = 10;
+
+  const { data: response, isLoading } = useStudents(page, limit);
+
+  const createStudentMutation = useCreateStudent();
+  const updateStudentMutation = useUpdateStudent();
+  const deleteStudentMutation = useDeleteStudent();
+  const resetPasswordMutation = useResetStudentPassword();
+  const bulkUploadMutation = useBulkUploadStudents();
+
+  const handleCreateUser = async (formData: UserFormData) => {
+    await createStudentMutation.mutateAsync({
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      email: formData.email,
+      schoolId: formData.schoolId || undefined,
+      password: formData.password || undefined,
+    });
+  };
+
+  const handleUpdateUser = async (
+    id: string,
+    formData: Partial<UserFormData>,
+  ) => {
+    await updateStudentMutation.mutateAsync({
+      id,
+      data: {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        schoolId: formData.schoolId || null,
+      },
+    });
+  };
+
+  const handleDeleteUser = async (id: string) => {
+    await deleteStudentMutation.mutateAsync(id);
+  };
+
+  const handleResetPassword = async (id: string, newPassword: string) => {
+    await resetPasswordMutation.mutateAsync({
+      id,
+      password: newPassword,
+    });
+  };
+
+  const handleBulkImport = async (file: File) => {
+    return await bulkUploadMutation.mutateAsync({ file });
+  };
+
+  const handleSearch = (query: string) => {
+    // TODO: Implement database search query
+  };
+
   return (
     <UserManagementView
       roleTitle="Students"
       roleSingle="Student"
-      initialUsers={MOCK_STUDENTS}
+      data={response?.data || []}
+      pagination={
+        response?.pagination || {
+          page: 1,
+          limit: 10,
+          total: 0,
+          totalPages: 1,
+        }
+      }
+      isLoading={isLoading}
+      onPageChange={setPage}
+      onSearch={handleSearch}
+      onCreateUser={handleCreateUser}
+      onUpdateUser={handleUpdateUser}
+      onDeleteUser={handleDeleteUser}
+      onResetPassword={handleResetPassword}
+      onBulkImport={handleBulkImport}
     />
   );
 }

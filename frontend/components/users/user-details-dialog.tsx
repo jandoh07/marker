@@ -8,15 +8,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { UserCheck, Mail, Calendar, IdCard, Pencil } from "lucide-react";
-import type { UserItem } from "./user-management-view";
+import type { UserResponse } from "@marker/shared";
 
 interface UserDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user: UserItem | null;
+  user: UserResponse | null;
   roleSingle: "Lecturer" | "Student";
-  onEdit: (user: UserItem) => void;
+  onEdit: (user: UserResponse) => void;
 }
+
+
 
 function getInitials(first: string, last: string) {
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();

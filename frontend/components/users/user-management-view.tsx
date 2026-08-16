@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   Table,
   TableHeader,
@@ -29,131 +29,181 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
+  ShieldAlert,
+  Loader2,
 } from "lucide-react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { UserDetailsDialog } from "./user-details-dialog";
 import { UserFormDialog, type UserFormData } from "./user-form-dialog";
 import { ResetPasswordDialog } from "./reset-password-dialog";
 import { BulkImportDialog } from "./bulk-import-dialog";
 import { MobileSpeedDial } from "./mobile-speed-dial";
-
-export type UserItem = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  schoolId?: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+import { useAuth } from "@/context/auth-context";
+import { toast } from "@/components/ui/toast";
+import type { Pagination, UserResponse, BulkUploadResult } from "@marker/shared";
 
 interface UserManagementViewProps {
   roleTitle: "Lecturers" | "Students";
   roleSingle: "Lecturer" | "Student";
-  initialUsers: UserItem[];
+  data: UserResponse[];
+  pagination: Pagination;
+  isLoading?: boolean;
+  onPageChange?: (page: number) => void;
+  onSearch?: (query: string) => void;
+  onCreateUser?: (data: UserFormData) => Promise<void> | void;
+  onUpdateUser?: (
+    id: string,
+    data: Partial<UserFormData>,
+  ) => Promise<void> | void;
+  onDeleteUser?: (id: string) => Promise<void> | void;
+  onResetPassword?: (id: string, newPassword: string) => Promise<void> | void;
+  onBulkImport?: (
+    file: File,
+  ) =>
+    | Promise<BulkUploadResult | { data: BulkUploadResult } | void>
+    | BulkUploadResult
+    | void;
 }
 
 export function UserManagementView({
   roleTitle,
   roleSingle,
-  initialUsers,
+  data = [],
+  pagination,
+  isLoading = false,
+  onPageChange,
+  onSearch,
+  onCreateUser,
+  onUpdateUser,
+  onDeleteUser,
+  onResetPassword,
+  onBulkImport,
 }: UserManagementViewProps) {
-  const [users, setUsers] = useState<UserItem[]>(initialUsers);
+  const { user: currentUser, isLoading: isAuthLoading } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
-
-  // Dialog states
-  const [selectedUser, setSelectedUser] = useState<UserItem | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserResponse | null>(null);
+  const [userToDelete, setUserToDelete] = useState<UserResponse | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isAddEditOpen, setIsAddEditOpen] = useState(false);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
   const [isBulkUploadOpen, setIsBulkUploadOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  const [formSession, setFormSession] = useState(0);
+  const [resetPasswordSession, setResetPasswordSession] = useState(100);
 
-  // Filtered users
-  const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      const fullName = `${u.firstName} ${u.lastName}`.toLowerCase();
-      const query = searchQuery.toLowerCase();
-      return (
-        fullName.includes(query) ||
-        u.email.toLowerCase().includes(query) ||
-        (u.schoolId && u.schoolId.toLowerCase().includes(query))
-      );
-    });
-  }, [users, searchQuery]);
+  if (isAuthLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-100">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
-  // Paginated users
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage) || 1;
-  const paginatedUsers = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredUsers.slice(start, start + itemsPerPage);
-  }, [filteredUsers, currentPage]);
+  if (currentUser?.role !== "ADMIN") {
+    return (
+      <div className="flex flex-col items-center justify-center h-full min-h-112.5 p-6 text-center max-w-md mx-auto">
+        <div className="p-4 rounded-full bg-destructive/10 text-destructive mb-4">
+          <ShieldAlert className="h-10 w-10" />
+        </div>
+        <h2 className="text-xl font-bold tracking-tight">Access Denied</h2>
+        <p className="text-sm text-muted-foreground mt-2">
+          You do not have permission to view or manage {roleTitle.toLowerCase()}
+          . Only administrators have access to this page.
+        </p>
+      </div>
+    );
+  }
 
-  // Dialog handlers
   const handleOpenAdd = () => {
     setEditMode(false);
     setSelectedUser(null);
+    setFormSession((s) => s + 1);
     setIsAddEditOpen(true);
   };
 
-  const handleOpenEdit = (user: UserItem) => {
+  const handleOpenEdit = (user: UserResponse) => {
     setSelectedUser(user);
     setEditMode(true);
+    setFormSession((s) => s + 1);
     setIsAddEditOpen(true);
   };
 
-  const handleOpenDetails = (user: UserItem) => {
+  const handleOpenDetails = (user: UserResponse) => {
     setSelectedUser(user);
     setIsDetailsOpen(true);
   };
 
-  const handleOpenResetPassword = (user: UserItem) => {
+  const handleOpenResetPassword = (user: UserResponse) => {
     setSelectedUser(user);
+    setResetPasswordSession((s) => s + 1);
     setIsResetPasswordOpen(true);
   };
 
-  const handleDeleteUser = (id: string) => {
-    setUsers((prev) => prev.filter((u) => u.id !== id));
-  };
-
-  const handleSaveUser = (formData: UserFormData) => {
+  const handleSaveUser = async (formData: UserFormData) => {
     if (editMode && selectedUser) {
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === selectedUser.id
-            ? {
-                ...u,
-                firstName: formData.firstName,
-                lastName: formData.lastName,
-                email: formData.email,
-                schoolId: formData.schoolId || null,
-                updatedAt: new Date().toISOString(),
-              }
-            : u,
-        ),
-      );
+      if (onUpdateUser) {
+        await onUpdateUser(selectedUser.id, formData);
+      }
     } else {
-      const newUser: UserItem = {
-        id: `user-${Date.now()}`,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        schoolId: formData.schoolId || null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      setUsers((prev) => [newUser, ...prev]);
+      if (onCreateUser) {
+        await onCreateUser(formData);
+      }
     }
     setIsAddEditOpen(false);
+    toast.add({
+      title: "User saved successfully",
+      type: "success",
+    });
   };
 
-  const handleSaveNewPassword = (newPassword: string) => {
+  const handleOpenDelete = (user: UserResponse) => {
+    setUserToDelete(user);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!userToDelete) return;
+    try {
+      setIsDeleting(true);
+      if (onDeleteUser) {
+        await onDeleteUser(userToDelete.id);
+      }
+      setIsDeleteDialogOpen(false);
+      setUserToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchQuery(value);
+    onSearch?.(value);
+  };
+
+  const handleSaveNewPassword = async (newPassword: string) => {
+    if (selectedUser && onResetPassword) {
+      await onResetPassword(selectedUser.id, newPassword);
+    }
     setIsResetPasswordOpen(false);
-    alert(
-      `Password reset successfully for ${selectedUser?.firstName} ${selectedUser?.lastName}`,
-    );
+  };
+
+  const handleBulkImport = async (file: File) => {
+    if (onBulkImport) {
+      return await onBulkImport(file);
+    }
   };
 
   const formatDate = (dateStr: string) => {
@@ -168,11 +218,15 @@ export function UserManagementView({
     }
   };
 
+  const currentPage = pagination?.page ?? 1;
+  const totalPages = pagination?.totalPages ?? 1;
+  const totalItems = pagination?.total ?? data.length;
+  const itemsPerPage = pagination?.limit ?? 10;
+
   return (
     <div className="flex flex-col gap-2 md:gap-6 p-1 md:p-8 max-w-7xl mx-auto w-full">
-      {/* Page Header */}
       <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="">
+        <div>
           <h1 className="text-2xl font-bold tracking-tight text-sidebar">
             {roleTitle}
           </h1>
@@ -196,31 +250,24 @@ export function UserManagementView({
           </Button>
         </div>
       </div>
-
-      {/* Filter and Search Bar */}
       <div className="flex items-center justify-between gap-4 bg-sidebar sm:p-2 md:p-4 rounded-xl">
         <div className="relative flex-1 sm:w-full md:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-sidebar-foreground" />
           <Input
-            placeholder={`Search by name, email, or school ID...`}
+            placeholder="Search by name, email, or school ID..."
             value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:border-none focus-visible:ring-0"
+            onChange={handleSearchChange}
+            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground"
           />
         </div>
         <div className="text-xs text-sidebar-foreground hidden sm:block">
           Total:{" "}
           <span className="font-semibold text-sidebar-foreground">
-            {filteredUsers.length}
+            {totalItems}
           </span>{" "}
           {roleTitle.toLowerCase()}
         </div>
       </div>
-
-      {/* Main Table */}
       <div className="bg-card rounded-xl border border-border shadow-xs overflow-hidden">
         <Table>
           <TableHeader>
@@ -233,19 +280,29 @@ export function UserManagementView({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedUsers.length === 0 ? (
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={5} className="h-32 text-center">
+                  <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span>Loading {roleTitle.toLowerCase()}...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : data.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={5}
                   className="h-32 text-center text-sidebar-foreground/70"
                 >
-                  No {roleTitle.toLowerCase()} found matching your query.
+                  {searchQuery
+                    ? `No ${roleTitle.toLowerCase()} found matching your search.`
+                    : `No ${roleTitle.toLowerCase()} added yet.`}
                 </TableCell>
               </TableRow>
             ) : (
-              paginatedUsers.map((user) => (
+              data.map((user) => (
                 <TableRow key={user.id} className="group">
-                  {/* Name column */}
                   <TableCell className="font-medium md:pl-4">
                     <button
                       onClick={() => handleOpenDetails(user)}
@@ -256,8 +313,6 @@ export function UserManagementView({
                       </span>
                     </button>
                   </TableCell>
-
-                  {/* School ID column */}
                   <TableCell>
                     {user.schoolId ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium">
@@ -269,18 +324,12 @@ export function UserManagementView({
                       </span>
                     )}
                   </TableCell>
-
-                  {/* Email column */}
                   <TableCell className="font-mono text-xs">
-                    {user.email}
+                    {user.email || "N/A"}
                   </TableCell>
-
-                  {/* Date Added column */}
                   <TableCell className="text-xs">
                     {formatDate(user.createdAt)}
                   </TableCell>
-
-                  {/* Actions column */}
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger
@@ -315,7 +364,7 @@ export function UserManagementView({
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           variant="destructive"
-                          onClick={() => handleDeleteUser(user.id)}
+                          onClick={() => handleOpenDelete(user)}
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
                           Delete
@@ -329,42 +378,38 @@ export function UserManagementView({
           </TableBody>
         </Table>
 
-        {/* Pagination Footer */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-sidebar-foreground/40 bg-sidebar text-xs text-sidebar-foreground">
           <div>
             Showing{" "}
             <span className="font-medium">
-              {filteredUsers.length === 0
-                ? 0
-                : (currentPage - 1) * itemsPerPage + 1}
+              {totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
             </span>{" "}
             to{" "}
             <span className="font-medium">
-              {Math.min(currentPage * itemsPerPage, filteredUsers.length)}
+              {Math.min(currentPage * itemsPerPage, totalItems)}
             </span>{" "}
-            of <span className="font-medium">{filteredUsers.length}</span>{" "}
-            results
+            of <span className="font-medium">{totalItems}</span> results
           </div>
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
               size="sm"
               className="h-8 w-8 p-0 bg-sidebar"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage <= 1 || isLoading}
+              onClick={() => onPageChange?.(Math.max(currentPage - 1, 1))}
             >
               <ChevronLeft className="size-4 text-sidebar-foreground" />
             </Button>
             <span className="px-2 font-medium">
-              {currentPage} / {totalPages}
+              {currentPage} / {totalPages || 1}
             </span>
             <Button
               variant="outline"
               size="sm"
               className="h-8 w-8 p-0 bg-sidebar"
-              disabled={currentPage >= totalPages}
+              disabled={currentPage >= totalPages || isLoading}
               onClick={() =>
-                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                onPageChange?.(Math.min(currentPage + 1, totalPages))
               }
             >
               <ChevronRight className="size-4" />
@@ -372,6 +417,50 @@ export function UserManagementView({
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {roleSingle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-popover-foreground">
+                {userToDelete
+                  ? `${userToDelete.firstName} ${userToDelete.lastName}`
+                  : `this ${roleSingle.toLowerCase()}`}
+              </span>
+              ? This action cannot be undone and will permanently remove their
+              account and associated data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="text-foreground"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+              className="bg-destructive text-white"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <UserDetailsDialog
         open={isDetailsOpen}
@@ -382,7 +471,7 @@ export function UserManagementView({
       />
 
       <UserFormDialog
-        key={`${editMode}-${selectedUser?.id ?? "new"}`}
+        key={formSession}
         open={isAddEditOpen}
         onOpenChange={setIsAddEditOpen}
         user={selectedUser}
@@ -392,7 +481,7 @@ export function UserManagementView({
       />
 
       <ResetPasswordDialog
-        key={selectedUser?.id ?? "no-user"}
+        key={resetPasswordSession}
         open={isResetPasswordOpen}
         onOpenChange={setIsResetPasswordOpen}
         user={selectedUser}
@@ -403,7 +492,7 @@ export function UserManagementView({
         open={isBulkUploadOpen}
         onOpenChange={setIsBulkUploadOpen}
         roleTitle={roleTitle}
-        onImport={() => {}}
+        onImport={handleBulkImport}
       />
 
       <MobileSpeedDial
