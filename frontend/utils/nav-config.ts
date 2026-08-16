@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   NotebookPen,
   NotebookText,
+  Settings,
   Users,
 } from "lucide-react";
 
@@ -76,7 +77,14 @@ export const navItems = [
     icon: NotebookPen,
     role: ["LECTURER", "STUDENT"],
   },
+  {
+    title: "Settings",
+    href: "/settings",
+    icon: Settings,
+    role: ["ADMIN"],
+  },
 ];
+
 
 export function isNavItemActive(pathname: string, href: string): boolean {
   if (href === "/") {
