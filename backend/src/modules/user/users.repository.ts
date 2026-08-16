@@ -18,20 +18,37 @@ export class UsersRepository {
     institutionId: string,
     role: Role,
     pagination: { page: number; limit: number },
+    search?: string,
   ) {
     const { page, limit } = pagination;
     const skip = (page - 1) * limit;
 
+    const trimmedSearch = search?.trim();
+    const where: any = {
+      institutionId,
+      role,
+      ...(trimmedSearch
+        ? {
+            OR: [
+              { firstName: { contains: trimmedSearch, mode: 'insensitive' } },
+              { lastName: { contains: trimmedSearch, mode: 'insensitive' } },
+              { email: { contains: trimmedSearch, mode: 'insensitive' } },
+              { schoolId: { contains: trimmedSearch, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
     const [users, total] = await Promise.all([
       prisma.user.findMany({
-        where: { institutionId, role },
+        where,
         select: userSelectFields,
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
       prisma.user.count({
-        where: { institutionId, role },
+        where,
       }),
     ]);
 

@@ -22,11 +22,13 @@ export class LecturersService {
   async list(
     institutionId: string,
     pagination: { page: number; limit: number },
+    search?: string,
   ) {
     const result = await this.usersService.list(
       'LECTURER',
       institutionId,
       pagination,
+      search,
     );
     return {
       lecturers: result.users,

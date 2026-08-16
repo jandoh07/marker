@@ -31,11 +31,13 @@ export class UsersService {
     role: Role,
     institutionId: string,
     pagination: { page: number; limit: number },
+    search?: string,
   ) {
     return this.usersRepository.findAllByInstitution(
       institutionId,
       role,
       pagination,
+      search,
     );
   }
 

@@ -10,13 +10,20 @@ import {
   useResetLecturerPassword,
   useBulkUploadLecturers,
 } from "@/hooks/use-lecturers";
+import { useDebounce } from "@/hooks/use-debounce";
 import type { UserFormData } from "@/components/users/user-form-dialog";
 
 export default function LecturersPage() {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const limit = 10;
 
-  const { data: response, isLoading } = useLecturers(page, limit);
+  const { data: response, isLoading } = useLecturers(
+    page,
+    limit,
+    debouncedSearch,
+  );
 
   const createLecturerMutation = useCreateLecturer();
   const updateLecturerMutation = useUpdateLecturer();
@@ -65,7 +72,8 @@ export default function LecturersPage() {
   };
 
   const handleSearch = (query: string) => {
-    // TODO: Implement database search query
+    setSearch(query);
+    setPage(1);
   };
 
   return (

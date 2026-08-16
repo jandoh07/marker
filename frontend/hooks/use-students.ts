@@ -10,15 +10,20 @@ import type {
 } from "@marker/shared";
 import { useAuth } from "@/context/auth-context";
 
-export const useStudents = (page: number = 1, limit: number = 10) => {
+export const useStudents = (
+  page: number = 1,
+  limit: number = 10,
+  search: string = "",
+) => {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["students", page, limit],
+    queryKey: ["students", page, limit, search],
     enabled: user?.role === "ADMIN",
     queryFn: async () => {
+      const searchParam = search ? `&search=${encodeURIComponent(search)}` : "";
       const res = await api.get<StudentListResponse>(
-        `/students?page=${page}&limit=${limit}`,
+        `/students?page=${page}&limit=${limit}${searchParam}`,
       );
       return res.data;
     },

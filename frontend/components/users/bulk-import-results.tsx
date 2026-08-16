@@ -167,7 +167,7 @@ export function BulkImportResults({
                 <button
                   type="button"
                   onClick={() => setActiveTab("duplicates")}
-                  className="text-primary hover:underline text-xs cursor-pointer"
+                  className="text-amber-400 hover:underline text-xs cursor-pointer"
                 >
                   View all
                 </button>
@@ -179,10 +179,10 @@ export function BulkImportResults({
                     className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <span className="font-medium text-foreground">
+                      <span className="font-medium">
                         {dup.data.firstName} {dup.data.lastName}
                       </span>
-                      <span className="text-muted-foreground ml-2">
+                      <span className="text-popover-foreground/70 ml-2">
                         (
                         {dup.data.email || dup.data.schoolId || "No identifier"}
                         )

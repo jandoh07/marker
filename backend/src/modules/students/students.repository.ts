@@ -10,12 +10,14 @@ export class StudentsRepository {
   async findAllByInstitution(
     institutionId: string,
     pagination: { page: number; limit: number },
+    search?: string,
   ) {
     const { users, total, page, limit } =
       await this.usersRepo.findAllByInstitution(
         institutionId,
         'STUDENT',
         pagination,
+        search,
       );
     return { students: users, total, page, limit };
   }

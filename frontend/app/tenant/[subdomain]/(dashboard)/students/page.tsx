@@ -10,13 +10,20 @@ import {
   useResetStudentPassword,
   useBulkUploadStudents,
 } from "@/hooks/use-students";
+import { useDebounce } from "@/hooks/use-debounce";
 import type { UserFormData } from "@/components/users/user-form-dialog";
 
 export default function StudentsPage() {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const limit = 10;
 
-  const { data: response, isLoading } = useStudents(page, limit);
+  const { data: response, isLoading } = useStudents(
+    page,
+    limit,
+    debouncedSearch,
+  );
 
   const createStudentMutation = useCreateStudent();
   const updateStudentMutation = useUpdateStudent();
@@ -65,7 +72,8 @@ export default function StudentsPage() {
   };
 
   const handleSearch = (query: string) => {
-    // TODO: Implement database search query
+    setSearch(query);
+    setPage(1);
   };
 
   return (

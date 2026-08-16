@@ -93,12 +93,13 @@ describe('UsersService - Shared Logic', () => {
     vi.clearAllMocks();
   });
 
-  it('should list users for any given role', async () => {
-    await usersService.list('STUDENT', institutionId, { page: 1, limit: 10 });
+  it('should list users for any given role with optional search query', async () => {
+    await usersService.list('STUDENT', institutionId, { page: 1, limit: 10 }, 'john');
     expect(mockRepo.findAllByInstitution).toHaveBeenCalledWith(
       institutionId,
       'STUDENT',
       { page: 1, limit: 10 },
+      'john',
     );
   });
 

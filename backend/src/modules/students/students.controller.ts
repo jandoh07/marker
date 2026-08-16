@@ -12,6 +12,7 @@ const studentsService = new StudentsService();
 const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+  search: z.string().optional(),
 });
 
 export const listStudentsController = async (
@@ -20,8 +21,12 @@ export const listStudentsController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const pagination = paginationSchema.parse(req.query);
-    const result = await studentsService.list(req.tenantId!, pagination);
+    const { page, limit, search } = paginationSchema.parse(req.query);
+    const result = await studentsService.list(
+      req.tenantId!,
+      { page, limit },
+      search,
+    );
 
     res.status(200).json({
       data: result.students,
