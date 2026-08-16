@@ -9,7 +9,7 @@ export const createUserSchema = z.object({
     .min(1, "Last name cannot be empty."),
   email: z.email("Invalid email address."),
   schoolId: z.string().optional().nullable(),
-  password: z.string(),
+  password: z.string().optional().nullable(),
 });
 
 export const updateUserSchema = createUserSchema.partial();
@@ -30,6 +30,15 @@ export const userResponseSchema = z.object({
 });
 
 export type UserResponse = z.infer<typeof userResponseSchema>;
+
+export const paginationSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  total: z.number(),
+  totalPages: z.number(),
+});
+
+export type Pagination = z.infer<typeof paginationSchema>;
 
 export const resetPasswordSchema = z.object({
   password: z
@@ -78,5 +87,3 @@ export const bulkUploadResultSchema = z.object({
 });
 
 export type BulkUploadResult = z.infer<typeof bulkUploadResultSchema>;
-
-

@@ -6,6 +6,24 @@ model Institution {
     users         User[]
     academicTerms AcademicTerm[]
     courses       Course[]
+    settings      InstitutionSettings?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model InstitutionSettings {
+    id            String @id @default(uuid())
+    institutionId String @unique
+
+    generateSchoolId Boolean @default(true)
+    schoolIdPattern  String  @default("{yearPrefix}{seq}")
+    schoolIdSequence Int     @default(0)
+    schoolIdZeroPad  Int     @default(4)
+
+    passwordPattern String @default("ChangeMe123!")
+
+    institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
