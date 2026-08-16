@@ -1,58 +1,27 @@
-import type { User } from '../../generated/prisma/client.ts';
-import { prisma } from '../../lib/prisma.ts';
+import { UsersRepository, usersRepository as defaultUsersRepo } from '../user/users.repository.ts';
 
 export class StudentsRepository {
+  private usersRepo: UsersRepository;
+
+  constructor(usersRepo: UsersRepository = defaultUsersRepo) {
+    this.usersRepo = usersRepo;
+  }
+
   async findAllByInstitution(
     institutionId: string,
     pagination: { page: number; limit: number },
   ) {
-    const { page, limit } = pagination;
-    const skip = (page - 1) * limit;
-
-    const [students, total] = await Promise.all([
-      prisma.user.findMany({
-        where: { institutionId, role: 'STUDENT' },
-        select: {
-          id: true,
-          email: true,
-          schoolId: true,
-          firstName: true,
-          lastName: true,
-          role: true,
-          institutionId: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-      }),
-      prisma.user.count({
-        where: { institutionId, role: 'STUDENT' },
-      }),
-    ]);
-
-    return { students, total, page, limit };
+    const { users, total, page, limit } =
+      await this.usersRepo.findAllByInstitution(
+        institutionId,
+        'STUDENT',
+        pagination,
+      );
+    return { students: users, total, page, limit };
   }
 
-  async findById(
-    id: string,
-    institutionId: string,
-  ) {
-    return prisma.user.findFirst({
-      where: { id, institutionId, role: 'STUDENT' },
-      select: {
-        id: true,
-        email: true,
-        schoolId: true,
-        firstName: true,
-        lastName: true,
-        role: true,
-        institutionId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+  async findById(id: string, institutionId: string) {
+    return this.usersRepo.findById(id, institutionId, 'STUDENT');
   }
 
   async create(data: {
@@ -63,28 +32,7 @@ export class StudentsRepository {
     password: string;
     institutionId: string;
   }) {
-    return prisma.user.create({
-      data: {
-        firstName: data.firstName,
-        lastName: data.lastName,
-        email: data.email || null,
-        schoolId: data.schoolId || null,
-        password: data.password,
-        role: 'STUDENT',
-        institutionId: data.institutionId,
-      },
-      select: {
-        id: true,
-        email: true,
-        schoolId: true,
-        firstName: true,
-        lastName: true,
-        role: true,
-        institutionId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    return this.usersRepo.create({ ...data, role: 'STUDENT' });
   }
 
   async createMany(
@@ -97,31 +45,8 @@ export class StudentsRepository {
       institutionId: string;
     }[],
   ) {
-    return prisma.$transaction(
-      records.map((data) =>
-        prisma.user.create({
-          data: {
-            firstName: data.firstName,
-            lastName: data.lastName,
-            email: data.email || null,
-            schoolId: data.schoolId || null,
-            password: data.password,
-            role: 'STUDENT',
-            institutionId: data.institutionId,
-          },
-          select: {
-            id: true,
-            email: true,
-            schoolId: true,
-            firstName: true,
-            lastName: true,
-            role: true,
-            institutionId: true,
-            createdAt: true,
-            updatedAt: true,
-          },
-        }),
-      ),
+    return this.usersRepo.createMany(
+      records.map((r) => ({ ...r, role: 'STUDENT' as const })),
     );
   }
 
@@ -133,55 +58,18 @@ export class StudentsRepository {
       lastName?: string;
       email?: string | null;
       schoolId?: string | null;
+      password?: string | null;
     },
   ) {
-    return prisma.user.update({
-      where: { id },
-      data: {
-        ...data,
-        ...(data.email === undefined ? {} : { email: data.email || null }),
-        ...(data.schoolId === undefined ? {} : { schoolId: data.schoolId || null }),
-      },
-      select: {
-        id: true,
-        email: true,
-        schoolId: true,
-        firstName: true,
-        lastName: true,
-        role: true,
-        institutionId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    return this.usersRepo.update(id, institutionId, data, 'STUDENT');
   }
 
-  async updateMany(
-    updates: { id: string; data: Record<string, unknown> }[],
-  ) {
-    return prisma.$transaction(
-      updates.map(({ id, data }) =>
-        prisma.user.update({
-          where: { id },
-          data,
-          select: {
-            id: true,
-            email: true,
-            schoolId: true,
-            firstName: true,
-            lastName: true,
-            role: true,
-            institutionId: true,
-            createdAt: true,
-            updatedAt: true,
-          },
-        }),
-      ),
-    );
+  async updateMany(updates: { id: string; data: Record<string, unknown> }[]) {
+    return this.usersRepo.updateMany(updates);
   }
 
-  async delete(id: string): Promise<User> {
-    return prisma.user.delete({ where: { id } });
+  async delete(id: string) {
+    return this.usersRepo.delete(id);
   }
 
   async findExistingByEmailsOrSchoolIds(
@@ -189,25 +77,12 @@ export class StudentsRepository {
     schoolIds: string[],
     institutionId: string,
   ) {
-    const conditions = [];
-    if (emails.length > 0) {
-      conditions.push({ email: { in: emails }, institutionId });
-    }
-    if (schoolIds.length > 0) {
-      conditions.push({ schoolId: { in: schoolIds }, institutionId });
-    }
-
-    if (conditions.length === 0) return [];
-
-    return prisma.user.findMany({
-      where: { OR: conditions },
-      select: {
-        id: true,
-        email: true,
-        schoolId: true,
-        firstName: true,
-        lastName: true,
-      },
-    });
+    return this.usersRepo.findExistingByEmailsOrSchoolIds(
+      emails,
+      schoolIds,
+      institutionId,
+    );
   }
 }
+
+export const studentsRepository = new StudentsRepository();

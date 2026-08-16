@@ -18,6 +18,25 @@ type UpdateRecord = {
   data: Record<string, unknown>;
 };
 
+import { institutionsService } from '../institutions/institutions.service.js';
+let seq = 1;
+
+vi.mock('../institutions/institutions.service.js', () => ({
+  institutionsService: {
+    getSettings: vi.fn().mockResolvedValue({
+      generateSchoolId: true,
+      schoolIdPattern: '{yearPrefix}{seq}',
+      schoolIdSequence: 1,
+      schoolIdZeroPad: 4,
+      passwordPattern: 'ChangeMe123!',
+    }),
+    incrementSchoolIdSequence: vi.fn().mockImplementation(() => {
+      return Promise.resolve({ schoolIdSequence: seq++ });
+    }),
+    resolvePasswordPattern: vi.fn().mockResolvedValue('ChangeMe123!'),
+  },
+}));
+
 describe('StudentsService - bulkUpload', () => {
   let mockRepo: Partial<StudentsRepository>;
   let studentsService: StudentsService;
@@ -31,6 +50,7 @@ describe('StudentsService - bulkUpload', () => {
   const institutionId = 'inst-123';
 
   beforeEach(() => {
+    seq = 1;
     mockRepo = {
       findExistingByEmailsOrSchoolIds: vi.fn().mockResolvedValue([]),
       createMany: vi.fn().mockImplementation((records: Omit<CreatedRecord, 'id'>[]) =>
@@ -268,6 +288,19 @@ John,Doe,john.doe@example.com`;
       overrideDuplicates: false,
     });
 
+    vi.mocked(institutionsService.getSettings).mockResolvedValueOnce({
+      id: '1',
+      institutionId: institutionId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      generateSchoolId: true,
+      schoolIdPattern: 'STU-{yearPrefix}-{seq}',
+      schoolIdSequence: 1,
+      schoolIdZeroPad: 4,
+      passwordPattern: 'Pass1234!',
+    });
+
+
     await studentsService.bulkUpload(
       csvBuffer,
       options,
@@ -293,6 +326,19 @@ John,Doe,john.doe@example.com`;
       passwordPattern: 'Pass_{index}',
       overrideDuplicates: false,
     });
+
+    vi.mocked(institutionsService.getSettings).mockResolvedValueOnce({
+      id: '1',
+      institutionId: institutionId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      generateSchoolId: false,
+      schoolIdPattern: '{yearPrefix}{seq}',
+      schoolIdSequence: 1,
+      schoolIdZeroPad: 4,
+      passwordPattern: 'Pass_{index}',
+    });
+
 
     await studentsService.bulkUpload(
       csvBuffer,

@@ -4,6 +4,8 @@ import {
   createStudentSchema as sharedCreateStudentSchema,
   updateStudentSchema as sharedUpdateStudentSchema,
   studentSchema as sharedStudentSchema,
+  studentListResponseSchema as sharedStudentListResponseSchema,
+  studentSingleResponseSchema as sharedStudentSingleResponseSchema,
   bulkUploadOptionsSchema as sharedBulkUploadOptionsSchema,
   bulkUploadResultSchema as sharedBulkUploadResultSchema,
 } from '@marker/shared';
@@ -53,23 +55,11 @@ export const studentResponseSchema = z
   });
 
 export const studentListResponseSchema = z
-  .object({
-    message: z.string(),
-    data: z.array(studentResponseSchema),
-    pagination: z.object({
-      page: z.number(),
-      limit: z.number(),
-      total: z.number(),
-      totalPages: z.number(),
-    }),
-  })
+  .object(sharedStudentListResponseSchema.shape)
   .openapi('StudentListResponse');
 
 export const studentSingleResponseSchema = z
-  .object({
-    message: z.string(),
-    data: studentResponseSchema,
-  })
+  .object(sharedStudentSingleResponseSchema.shape)
   .openapi('StudentSingleResponse');
 
 export const bulkUploadOptionsRequestSchema = z

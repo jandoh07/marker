@@ -4,6 +4,8 @@ import {
   createLecturerSchema as sharedCreateLecturerSchema,
   updateLecturerSchema as sharedUpdateLecturerSchema,
   lecturerSchema as sharedLecturerSchema,
+  lecturerListResponseSchema as sharedLecturerListResponseSchema,
+  lecturerSingleResponseSchema as sharedLecturerSingleResponseSchema,
 } from '@marker/shared';
 import {
   bulkUploadOptionsSchema as sharedBulkUploadOptionsSchema,
@@ -55,23 +57,11 @@ export const lecturerResponseSchema = z
   });
 
 export const lecturerListResponseSchema = z
-  .object({
-    message: z.string(),
-    data: z.array(lecturerResponseSchema),
-    pagination: z.object({
-      page: z.number(),
-      limit: z.number(),
-      total: z.number(),
-      totalPages: z.number(),
-    }),
-  })
+  .object(sharedLecturerListResponseSchema.shape)
   .openapi('LecturerListResponse');
 
 export const lecturerSingleResponseSchema = z
-  .object({
-    message: z.string(),
-    data: lecturerResponseSchema,
-  })
+  .object(sharedLecturerSingleResponseSchema.shape)
   .openapi('LecturerSingleResponse');
 
 export const lecturerBulkUploadOptionsRequestSchema = z
