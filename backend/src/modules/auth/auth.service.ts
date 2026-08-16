@@ -83,10 +83,14 @@ export class AuthService {
       expiresAt,
     });
 
-    const { password: _, ...userWithoutPassword } = user;
+    const {
+      password: _,
+      institution,
+      ...userWithoutPasswordAndInstitution
+    } = user;
 
     return {
-      user: userWithoutPassword,
+      user: userWithoutPasswordAndInstitution,
       accessToken,
       rawRefreshToken,
       institution: user.institution,

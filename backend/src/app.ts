@@ -8,7 +8,9 @@ import { studentsRouter } from './modules/students/students.routes.ts';
 import { lecturersRouter } from './modules/lecturers/lecturers.routes.ts';
 import { coursesRouter } from './modules/courses/courses.routes.ts';
 import { academicTermsRouter } from './modules/academic-terms/academic-terms.routes.ts';
+import { institutionsRouter } from './modules/institutions/institutions.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
+
 import { env } from './config/env.ts';
 import { prisma } from './lib/prisma.ts';
 import cookieParser from 'cookie-parser';
@@ -35,6 +37,8 @@ app.use('/api/students', studentsRouter);
 app.use('/api/lecturers', lecturersRouter);
 app.use('/api/courses', coursesRouter);
 app.use('/api/academic-terms', academicTermsRouter);
+app.use('/api/institutions', institutionsRouter);
+
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });

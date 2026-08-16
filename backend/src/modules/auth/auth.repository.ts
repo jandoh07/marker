@@ -40,6 +40,9 @@ export class AuthRepository {
         data: {
           name: data.institutionName,
           subdomain: data.subdomain,
+          settings: {
+            create: {},
+          },
         },
       });
 
