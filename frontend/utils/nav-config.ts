@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
+  CalendarDays,
+  ClipboardList,
   GraduationCap,
   LayoutDashboard,
   NotebookPen,
@@ -15,6 +17,8 @@ export type NavItem = {
   title: string;
   href: string;
   icon: LucideIcon;
+  role: Role[];
+  mobilePosition?: "bottom" | "hamburger";
 };
 
 export type CourseNavItem = {
@@ -45,7 +49,7 @@ export const PLACEHOLDER_COURSES: CourseNavItem[] = [
   },
 ];
 
-export const navItems = [
+export const navItems: NavItem[] = [
   {
     title: "Dashboard",
     href: "/",
@@ -53,10 +57,24 @@ export const navItems = [
     role: ["ADMIN"],
   },
   {
+    title: "Academic Terms",
+    href: "/academic-terms",
+    icon: CalendarDays,
+    role: ["ADMIN"],
+    mobilePosition: "hamburger",
+  },
+  {
     title: "Courses",
     href: "/courses",
     icon: BookOpen,
     role: ["ADMIN", "LECTURER", "STUDENT"],
+  },
+  {
+    title: "Enrollments",
+    href: "/enrollments",
+    icon: ClipboardList,
+    role: ["ADMIN"],
+    mobilePosition: "hamburger",
   },
   {
     title: "Lecturers",
@@ -82,6 +100,7 @@ export const navItems = [
     href: "/settings",
     icon: Settings,
     role: ["ADMIN"],
+    mobilePosition: "hamburger",
   },
 ];
 

@@ -61,7 +61,11 @@ function LoginContent() {
         institution: data.institution,
       });
 
-      const redirectTo = searchParams.get("redirect") || "/";
+      let redirectTo = searchParams.get("redirect");
+      if (!redirectTo || redirectTo === "/") {
+        redirectTo = data.user.role === "ADMIN" ? "/" : "/courses";
+      }
+      
       router.push(redirectTo);
     } catch (error) {
       setServerError(

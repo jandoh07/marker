@@ -16,7 +16,7 @@ export function MobileBottomNav() {
         const isActive = isNavItemActive(pathname, item.href);
         const isAccessible = user?.role ? item.role.includes(user.role) : false;
 
-        if (!isAccessible) {
+        if (!isAccessible || item.mobilePosition === "hamburger") {
           return null;
         }
 
