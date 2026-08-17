@@ -21,12 +21,22 @@ export function proxy(req: NextRequest) {
   }
 
   const isLoginPage = url.pathname === "/login";
-  const hasSession = req.cookies.has("hasSession");
+  const sessionRole = req.cookies.get("sessionRole")?.value;
 
-  if (!isLoginPage && !hasSession) {
+  if (!isLoginPage && !sessionRole) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("redirect", url.pathname + url.search);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (url.pathname === "/") {
+    if (sessionRole === "ADMIN") {
+      const redirectUrl = new URL(`/academic-terms`, req.url);
+      return NextResponse.redirect(redirectUrl);
+    } else if (sessionRole === "LECTURER" || sessionRole === "STUDENT") {
+      const redirectUrl = new URL(`/courses`, req.url);
+      return NextResponse.redirect(redirectUrl);
+    }
   }
 
   return NextResponse.rewrite(

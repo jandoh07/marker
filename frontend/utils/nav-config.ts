@@ -51,17 +51,10 @@ export const PLACEHOLDER_COURSES: CourseNavItem[] = [
 
 export const navItems: NavItem[] = [
   {
-    title: "Dashboard",
-    href: "/",
-    icon: LayoutDashboard,
-    role: ["ADMIN"],
-  },
-  {
     title: "Academic Terms",
     href: "/academic-terms",
     icon: CalendarDays,
     role: ["ADMIN"],
-    mobilePosition: "hamburger",
   },
   {
     title: "Courses",

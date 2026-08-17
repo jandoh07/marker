@@ -19,7 +19,7 @@ const refreshCookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
-const hasSessionCookieOptions = {
+const sessionRoleCookieOptions = {
   ...refreshCookieOptions,
   path: '/',
 };
@@ -62,7 +62,7 @@ export const loginController = async (
       ...refreshCookieOptions,
       path: REFRESH_TOKEN_PATH,
     });
-    res.cookie('hasSession', 'true', hasSessionCookieOptions);
+    res.cookie('sessionRole', result.user.role, sessionRoleCookieOptions);
 
     res.status(200).json({
       message: 'Login successful',
@@ -104,7 +104,7 @@ export const registerController = async (
       ...refreshCookieOptions,
       path: REFRESH_TOKEN_PATH,
     });
-    res.cookie('hasSession', 'true', hasSessionCookieOptions);
+    res.cookie('sessionRole', user.role, sessionRoleCookieOptions);
 
     res.status(201).json({
       message: 'Institution and admin account registered successfully',
@@ -141,7 +141,7 @@ export const refreshTokenController = async (
       ...refreshCookieOptions,
       path: REFRESH_TOKEN_PATH,
     });
-    res.cookie('hasSession', 'true', hasSessionCookieOptions);
+    res.cookie('sessionRole', result.role, sessionRoleCookieOptions);
 
     res.status(200).json({
       message: 'Token refreshed successfully',
@@ -197,7 +197,7 @@ export const logoutController = async (
       domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
-    res.clearCookie('hasSession', { ...hasSessionCookieOptions, maxAge: undefined });
+    res.clearCookie('sessionRole', { ...sessionRoleCookieOptions, maxAge: undefined });
 
     res.status(200).json({ message: 'Logged out successfully' });
   } catch (error) {
@@ -244,7 +244,7 @@ export const changePasswordController = async (
       domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
-    res.clearCookie('hasSession', { ...hasSessionCookieOptions, maxAge: undefined });
+    res.clearCookie('sessionRole', { ...sessionRoleCookieOptions, maxAge: undefined });
 
     res.status(200).json({
       message: 'Password changed successfully. Please log in again.',

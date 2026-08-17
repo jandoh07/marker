@@ -63,7 +63,7 @@ function LoginContent() {
 
       let redirectTo = searchParams.get("redirect");
       if (!redirectTo || redirectTo === "/") {
-        redirectTo = data.user.role === "ADMIN" ? "/" : "/courses";
+        redirectTo = data.user.role === "ADMIN" ? "/academic-terms" : "/courses";
       }
       
       router.push(redirectTo);

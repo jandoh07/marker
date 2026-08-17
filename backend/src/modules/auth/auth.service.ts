@@ -256,6 +256,7 @@ export class AuthService {
     return {
       accessToken,
       rawRefreshToken: newRawRefreshToken,
+      role: session.user.role,
     };
   }
 
