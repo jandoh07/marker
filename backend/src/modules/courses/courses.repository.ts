@@ -5,13 +5,27 @@ export class CoursesRepository {
   async findAllByInstitution(
     institutionId: string,
     pagination: { page: number; limit: number },
+    search?: string,
   ) {
     const { page, limit } = pagination;
     const skip = (page - 1) * limit;
 
+    const where: any = {
+      institutionId,
+      ...(search?.trim()
+        ? {
+            OR: [
+              { name: { contains: search.trim(), mode: 'insensitive' } },
+              { code: { contains: search.trim(), mode: 'insensitive' } },
+              { description: { contains: search.trim(), mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
     const [courses, total] = await Promise.all([
       prisma.course.findMany({
-        where: { institutionId },
+        where,
         select: {
           id: true,
           name: true,
@@ -26,7 +40,7 @@ export class CoursesRepository {
         orderBy: { createdAt: 'desc' },
       }),
       prisma.course.count({
-        where: { institutionId },
+        where,
       }),
     ]);
 

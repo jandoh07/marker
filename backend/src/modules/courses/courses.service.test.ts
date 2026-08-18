@@ -117,10 +117,33 @@ describe('CoursesService', () => {
     );
 
     expect(result.courses).toHaveLength(1);
-    expect(mockRepo.findAllByInstitution).toHaveBeenCalledWith(institutionId, {
-      page: 1,
-      limit: 20,
-    });
+    expect(mockRepo.findAllByInstitution).toHaveBeenCalledWith(
+      institutionId,
+      {
+        page: 1,
+        limit: 20,
+      },
+      undefined,
+    );
+  });
+
+  it('should pass search parameter to repository when listing as ADMIN', async () => {
+    await coursesService.list(
+      institutionId,
+      { userId: 'admin-1', role: 'ADMIN' },
+      { page: 1, limit: 10 },
+      undefined,
+      'CS101',
+    );
+
+    expect(mockRepo.findAllByInstitution).toHaveBeenCalledWith(
+      institutionId,
+      {
+        page: 1,
+        limit: 10,
+      },
+      'CS101',
+    );
   });
 
   it('should list enrolled courses when user role is STUDENT', async () => {

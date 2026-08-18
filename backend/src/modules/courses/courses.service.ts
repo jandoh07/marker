@@ -22,6 +22,7 @@ export class CoursesService {
     userContext: { userId: string; role: string },
     pagination: { page: number; limit: number },
     termId?: string,
+    search?: string,
   ) {
     if (userContext.role === 'STUDENT') {
       const result = await this.coursesRepository.findStudentCourses(
@@ -53,10 +54,10 @@ export class CoursesService {
       };
     }
 
-    // Default for ADMIN or master catalog view
     return this.coursesRepository.findAllByInstitution(
       institutionId,
       pagination,
+      search,
     );
   }
 

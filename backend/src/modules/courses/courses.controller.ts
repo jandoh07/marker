@@ -9,6 +9,7 @@ const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   termId: z.string().optional(),
+  search: z.string().optional(),
 });
 
 export const listCoursesController = async (
@@ -17,13 +18,14 @@ export const listCoursesController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { page, limit, termId } = paginationSchema.parse(req.query);
+    const { page, limit, termId, search } = paginationSchema.parse(req.query);
 
     const result = await coursesService.list(
       req.tenantId!,
       { userId: req.userId!, role: req.role! },
       { page, limit },
       termId,
+      search,
     );
 
     res.status(200).json({
