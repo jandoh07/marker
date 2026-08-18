@@ -45,9 +45,26 @@ export const courseBulkUploadResultSchema = z.object({
   ),
 });
 
+export const courseListResponseSchema = z.object({
+  data: z.array(courseSchema),
+  pagination: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
+});
+
+export const courseSingleResponseSchema = z.object({
+  message: z.string(),
+  data: courseSchema,
+});
+
 export type CreateCourseInput = z.infer<typeof createCourseSchema>;
 export type UpdateCourseInput = z.infer<typeof updateCourseSchema>;
 export type Course = z.infer<typeof courseSchema>;
+export type CourseListResponse = z.infer<typeof courseListResponseSchema>;
+export type CourseSingleResponse = z.infer<typeof courseSingleResponseSchema>;
 export type CourseBulkUploadResult = z.infer<
   typeof courseBulkUploadResultSchema
 >;
