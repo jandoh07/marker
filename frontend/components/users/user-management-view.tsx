@@ -50,7 +50,11 @@ import { BulkImportDialog } from "./bulk-import-dialog";
 import { MobileSpeedDial } from "./mobile-speed-dial";
 import { useAuth } from "@/context/auth-context";
 import { toast } from "@/components/ui/toast";
-import type { Pagination, UserResponse, BulkUploadResult } from "@marker/shared";
+import type {
+  Pagination,
+  UserResponse,
+  BulkUploadResult,
+} from "@marker/shared";
 
 interface UserManagementViewProps {
   roleTitle: "Lecturers" | "Students";
@@ -254,10 +258,15 @@ export function UserManagementView({
         <div className="relative flex-1 sm:w-full md:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-sidebar-foreground" />
           <Input
-            placeholder="Search by name, email, or school ID..."
+            placeholder={
+              !isLoading && totalItems === 0 && !searchQuery
+                ? `No ${roleTitle.toLowerCase()} to search...`
+                : "Search by name, email, or school ID..."
+            }
             value={searchQuery}
             onChange={handleSearchChange}
-            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground"
+            disabled={!isLoading && totalItems === 0 && !searchQuery}
+            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground disabled:bg-transparent disabled:cursor-not-allowed"
           />
         </div>
         <div className="text-xs text-sidebar-foreground hidden sm:block">

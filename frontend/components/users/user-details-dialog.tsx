@@ -18,8 +18,6 @@ interface UserDetailsDialogProps {
   onEdit: (user: UserResponse) => void;
 }
 
-
-
 function getInitials(first: string, last: string) {
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }

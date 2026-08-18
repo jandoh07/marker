@@ -72,6 +72,9 @@ export default function StudentsPage() {
   };
 
   const handleSearch = (query: string) => {
+    if (response?.pagination.total === 0 && !search && query.trim()) {
+      return;
+    }
     setSearch(query);
     setPage(1);
   };
