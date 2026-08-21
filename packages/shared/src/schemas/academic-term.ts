@@ -24,6 +24,34 @@ export const academicTermSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
+export const academicTermListResponseSchema = z.object({
+  data: z.array(academicTermSchema),
+  pagination: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
+});
+
+export const academicTermSingleResponseSchema = z.object({
+  message: z.string().optional(),
+  data: academicTermSchema,
+});
+
+export const deleteAcademicTermResponseSchema = z.object({
+  message: z.literal("Academic term deleted successfully"),
+});
+
 export type CreateAcademicTermInput = z.infer<typeof createAcademicTermSchema>;
 export type UpdateAcademicTermInput = z.infer<typeof updateAcademicTermSchema>;
 export type AcademicTerm = z.infer<typeof academicTermSchema>;
+export type AcademicTermListResponse = z.infer<
+  typeof academicTermListResponseSchema
+>;
+export type AcademicTermSingleResponse = z.infer<
+  typeof academicTermSingleResponseSchema
+>;
+export type DeleteAcademicTermResponse = z.infer<
+  typeof deleteAcademicTermResponseSchema
+>;
