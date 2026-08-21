@@ -8,6 +8,7 @@ import { studentsRouter } from './modules/students/students.routes.ts';
 import { lecturersRouter } from './modules/lecturers/lecturers.routes.ts';
 import { coursesRouter } from './modules/courses/courses.routes.ts';
 import { academicTermsRouter } from './modules/academic-terms/academic-terms.routes.ts';
+import { courseOfferingsRouter } from './modules/course-offerings/course-offerings.routes.ts';
 import { institutionsRouter } from './modules/institutions/institutions.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
 
@@ -37,6 +38,7 @@ app.use('/api/students', studentsRouter);
 app.use('/api/lecturers', lecturersRouter);
 app.use('/api/courses', coursesRouter);
 app.use('/api/academic-terms', academicTermsRouter);
+app.use('/api/course-offerings', courseOfferingsRouter);
 app.use('/api/institutions', institutionsRouter);
 
 

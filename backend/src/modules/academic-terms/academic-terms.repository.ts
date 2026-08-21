@@ -35,7 +35,6 @@ export class AcademicTermsRepository {
   async findCurrentTerm(institutionId: string) {
     const now = new Date();
 
-    // 1. Try finding term active right now
     const current = await prisma.academicTerm.findFirst({
       where: {
         institutionId,
@@ -56,7 +55,6 @@ export class AcademicTermsRepository {
 
     if (current) return current;
 
-    // 2. Fallback to latest starting term for institution
     return prisma.academicTerm.findFirst({
       where: { institutionId },
       select: {

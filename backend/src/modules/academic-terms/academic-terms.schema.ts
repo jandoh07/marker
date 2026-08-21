@@ -4,6 +4,9 @@ import {
   createAcademicTermSchema as sharedCreateAcademicTermSchema,
   updateAcademicTermSchema as sharedUpdateAcademicTermSchema,
   academicTermSchema as sharedAcademicTermSchema,
+  academicTermListResponseSchema as sharedAcademicTermListResponseSchema,
+  academicTermSingleResponseSchema as sharedAcademicTermSingleResponseSchema,
+  deleteAcademicTermResponseSchema as sharedDeleteAcademicTermResponseSchema,
 } from '@marker/shared';
 
 extendZodWithOpenApi(z);
@@ -44,25 +47,13 @@ export const academicTermResponseSchema = z
   });
 
 export const academicTermListResponseSchema = z
-  .object({
-    data: z.array(academicTermResponseSchema),
-    pagination: z.object({
-      page: z.number(),
-      limit: z.number(),
-      total: z.number(),
-      totalPages: z.number(),
-    }),
-  })
+  .object(sharedAcademicTermListResponseSchema.shape)
   .openapi('AcademicTermListResponse');
 
 export const academicTermSingleResponseSchema = z
-  .object({
-    data: academicTermResponseSchema,
-  })
+  .object(sharedAcademicTermSingleResponseSchema.shape)
   .openapi('AcademicTermSingleResponse');
 
 export const deleteAcademicTermResponseSchema = z
-  .object({
-    message: z.literal('Academic term deleted successfully'),
-  })
+  .object(sharedDeleteAcademicTermResponseSchema.shape)
   .openapi('DeleteAcademicTermResponse');
