@@ -9,6 +9,7 @@ import {
   updateCourseOfferingController,
   deleteCourseOfferingController,
 } from './course-offerings.controller.ts';
+import { enrollmentsRouter } from '../enrollments/enrollments.routes.ts';
 
 export const courseOfferingsRouter = Router();
 
@@ -28,3 +29,5 @@ courseOfferingsRouter.delete(
   requireAdmin,
   deleteCourseOfferingController,
 );
+
+courseOfferingsRouter.use('/:offeringId/enrollments', enrollmentsRouter);
