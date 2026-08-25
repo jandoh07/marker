@@ -8,12 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import {
   initializeSession,
   buildSessionFromToken,
   decodeJwtPayload,
 } from "@/lib/auth-init";
-import { refreshAccessToken } from "@/lib/axios";
+import { api, refreshAccessToken } from "@/lib/axios";
 import {
   clearAuthSession,
   setAuthSession,
@@ -31,7 +32,7 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   isLoading: boolean;
   setSession: (session: AuthSession) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const defaultAuthValue: AuthContextValue = {
@@ -41,12 +42,13 @@ const defaultAuthValue: AuthContextValue = {
   isAuthenticated: false,
   isLoading: true,
   setSession: () => {},
-  logout: () => {},
+  logout: async () => {},
 };
 
 const AuthContext = createContext<AuthContextValue>(defaultAuthValue);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [session, setSessionState] = useState<AuthSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -91,9 +93,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionState(nextSession);
   };
 
-  const logout = () => {
-    clearAuthSession();
-    setSessionState(null);
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Ignore — proceed with client-side cleanup regardless.
+    } finally {
+      clearAuthSession();
+      setSessionState(null);
+      router.push("/login");
+    }
   };
 
   const value = useMemo<AuthContextValue>(

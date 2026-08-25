@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useAuth } from "@/context/auth-context";
 import { CircleUserRound, EllipsisVertical, LogOut } from "lucide-react";
 
 export function NavUser({
@@ -29,6 +30,7 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
+  const { logout } = useAuth();
   const name = user.firstName + " " + user.lastName;
   const initials = user.firstName.charAt(0) + user.lastName.charAt(0);
 
@@ -80,17 +82,9 @@ export function NavUser({
                   <CircleUserRound />
                   Account
                 </DropdownMenuItem>
-                {/* <DropdownMenuItem>
-                  <CreditCard />
-                  Billing
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Bell />
-                  Notifications
-                </DropdownMenuItem> */}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={logout}>
                 <LogOut />
                 Log out
               </DropdownMenuItem>
