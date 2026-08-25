@@ -32,16 +32,7 @@ import {
   Loader2,
 } from "lucide-react";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { DeleteDialog } from "@/components/ui/delete-dialog";
 import { CourseDetailsDialog } from "./course-details-dialog";
 import { CourseFormDialog, type CourseFormData } from "./course-form-dialog";
 import { CourseBulkImportDialog } from "./course-bulk-import-dialog";
@@ -90,7 +81,6 @@ export function AdminCoursesView({
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isAddEditOpen, setIsAddEditOpen] = useState(false);
   const [isBulkUploadOpen, setIsBulkUploadOpen] = useState(false);
@@ -162,17 +152,10 @@ export function AdminCoursesView({
   };
 
   const handleConfirmDelete = async () => {
-    if (!courseToDelete) return;
-    try {
-      setIsDeleting(true);
-      if (onDeleteCourse) {
-        await onDeleteCourse(courseToDelete.id);
-      }
-      setIsDeleteDialogOpen(false);
-      setCourseToDelete(null);
-    } finally {
-      setIsDeleting(false);
-    }
+    if (!courseToDelete || !onDeleteCourse) return;
+    await onDeleteCourse(courseToDelete.id);
+    setIsDeleteDialogOpen(false);
+    setCourseToDelete(null);
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -402,49 +385,25 @@ export function AdminCoursesView({
         </div>
       </div>
 
-      <AlertDialog
+      <DeleteDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Course</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete{" "}
-              <span className="font-semibold text-popover-foreground">
-                {courseToDelete
-                  ? `${courseToDelete.code} - ${courseToDelete.name}`
-                  : "this course"}
-              </span>
-              ? This action cannot be undone and will remove the course and its
-              related offerings.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              disabled={isDeleting}
-              className="text-foreground"
-            >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={handleConfirmDelete}
-              disabled={isDeleting}
-              className="bg-destructive text-white"
-            >
-              {isDeleting ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                "Delete Course"
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title="Delete Course"
+        confirmLabel="Delete Course"
+        description={
+          <>
+            Are you sure you want to delete{" "}
+            <span className="font-semibold text-popover-foreground">
+              {courseToDelete
+                ? `${courseToDelete.code} - ${courseToDelete.name}`
+                : "this course"}
+            </span>
+            ? This action cannot be undone and will remove the course and its
+            related offerings.
+          </>
+        }
+        onConfirm={handleConfirmDelete}
+      />
 
       <CourseDetailsDialog
         open={isDetailsOpen}

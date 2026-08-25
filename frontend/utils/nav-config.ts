@@ -2,9 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
   CalendarDays,
-  ClipboardList,
   GraduationCap,
-  LayoutDashboard,
   NotebookPen,
   NotebookText,
   Settings,
@@ -63,13 +61,6 @@ export const navItems: NavItem[] = [
     role: ["ADMIN", "LECTURER", "STUDENT"],
   },
   {
-    title: "Enrollments",
-    href: "/enrollments",
-    icon: ClipboardList,
-    role: ["ADMIN"],
-    mobilePosition: "hamburger",
-  },
-  {
     title: "Lecturers",
     href: "/lecturers",
     icon: GraduationCap,
@@ -96,7 +87,6 @@ export const navItems: NavItem[] = [
     mobilePosition: "hamburger",
   },
 ];
-
 
 export function isNavItemActive(pathname: string, href: string): boolean {
   if (href === "/") {

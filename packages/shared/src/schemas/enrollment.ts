@@ -82,3 +82,6 @@ export type EnrollSingleStudentInput = z.infer<
   typeof enrollSingleStudentSchema
 >;
 export type EnrollBulkStudentsInput = z.infer<typeof enrollBulkStudentsSchema>;
+export type EnrollSingleResponse = z.infer<typeof enrollSingleResponseSchema>;
+export type EnrollBulkResponse = z.infer<typeof enrollBulkResponseSchema>;
+export type UnenrollResponse = z.infer<typeof unenrollResponseSchema>;
