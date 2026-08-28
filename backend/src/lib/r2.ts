@@ -6,13 +6,17 @@ import {
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { env } from '../config/env.ts';
 
+const endpoint =
+  env.S3_ENDPOINT || `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
+
 export const r2Client = new S3Client({
   region: 'auto',
-  endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  endpoint,
   credentials: {
     accessKeyId: env.R2_ACCESS_KEY_ID,
     secretAccessKey: env.R2_SECRET_ACCESS_KEY,
   },
+  forcePathStyle: !!env.S3_ENDPOINT, // Required for MinIO
 });
 
 const R2_BUCKET = env.R2_BUCKET_NAME;
@@ -75,6 +79,12 @@ export function getR2Url(key: string): string {
   if (env.R2_PUBLIC_URL) {
     return `${env.R2_PUBLIC_URL}/${key}`;
   }
+  
+  if (env.S3_ENDPOINT) {
+    // MinIO local style: http://localhost:9000/bucket/key
+    return `${env.S3_ENDPOINT}/${R2_BUCKET}/${key}`;
+  }
+
   return `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/${key}`;
 }
 
@@ -87,7 +97,10 @@ export function extractR2Key(fileUrl: string): string | null {
     return fileUrl.slice(env.R2_PUBLIC_URL.length + 1); // +1 for the "/"
   }
 
-  const endpointPrefix = `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/`;
+  const endpointPrefix = env.S3_ENDPOINT 
+    ? `${env.S3_ENDPOINT}/${R2_BUCKET}/`
+    : `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/`;
+
   if (fileUrl.startsWith(endpointPrefix)) {
     return fileUrl.slice(endpointPrefix.length);
   }

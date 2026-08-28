@@ -32,6 +32,12 @@ services:
       ROOT_DOMAIN: "${ROOT_DOMAIN:-marker.test}"
       API_URL: "${API_URL:-http://api.marker.test:5000}"
       LOG_LEVEL: debug
+      R2_ACCOUNT_ID: "${R2_ACCOUNT_ID:-local_minio}"
+      R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:-minio}"
+      R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:-password}"
+      R2_BUCKET_NAME: "${R2_BUCKET_NAME:-marker-resources}"
+      R2_PUBLIC_URL: "${R2_PUBLIC_URL:-}"
+      S3_ENDPOINT: "${S3_ENDPOINT:-http://minio:9000}"
     ports:
       - "5000:5000"
     volumes:
@@ -42,6 +48,33 @@ services:
     stdin_open: true
     tty: true
 
+  minio:
+    image: minio/minio
+    container_name: local_minio
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: password
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  createbuckets:
+    image: minio/mc
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 minio password;
+      /usr/bin/mc rm -r --force myminio/marker-resources || true;
+      /usr/bin/mc mb myminio/marker-resources;
+      /usr/bin/mc anonymous set public myminio/marker-resources;
+      exit 0;
+      "
+
 volumes:
   postgres_data:
   backend_node_modules:
+  minio_data:

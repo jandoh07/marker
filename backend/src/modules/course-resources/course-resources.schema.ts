@@ -7,6 +7,8 @@ import {
   resourceListResponseSchema as sharedResourceListResponseSchema,
   resourceSingleResponseSchema as sharedResourceSingleResponseSchema,
   deleteResourceResponseSchema as sharedDeleteResourceResponseSchema,
+  generatePresignedUrlRequestSchema as sharedGeneratePresignedUrlRequestSchema,
+  generatePresignedUrlResponseSchema as sharedGeneratePresignedUrlResponseSchema,
 } from '@marker/shared';
 
 extendZodWithOpenApi(z);
@@ -44,3 +46,15 @@ export const resourceSingleResponseSchema = z
 export const deleteResourceResponseSchema = z
   .object(sharedDeleteResourceResponseSchema.shape)
   .openapi('DeleteResourceResponse');
+
+export const generatePresignedUrlRequestSchema = z
+  .object(sharedGeneratePresignedUrlRequestSchema.shape)
+  .openapi('GeneratePresignedUrlRequest', {
+    description: 'Payload for generating a presigned URL',
+  });
+
+export const generatePresignedUrlResponseSchema = z
+  .object(sharedGeneratePresignedUrlResponseSchema.shape)
+  .openapi('GeneratePresignedUrlResponse', {
+    description: 'Response containing the presigned URL and fields',
+  });
