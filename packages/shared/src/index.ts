@@ -7,3 +7,4 @@ export * from "./schemas/course.ts";
 export * from "./schemas/academic-term.ts";
 export * from "./schemas/course-offering.ts";
 export * from "./schemas/enrollment.ts";
+export * from "./schemas/course-resource.ts";
