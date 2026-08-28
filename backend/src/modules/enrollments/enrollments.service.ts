@@ -1,30 +1,17 @@
 import { EnrollmentsRepository } from './enrollments.repository.ts';
-import { CourseOfferingsRepository } from '../course-offerings/course-offerings.repository.ts';
 import { UsersRepository } from '../user/users.repository.ts';
 import { AppError } from '../../lib/error.ts';
 
 export class EnrollmentsService {
   private enrollmentsRepository: EnrollmentsRepository;
-  private courseOfferingsRepository: CourseOfferingsRepository;
   private usersRepository: UsersRepository;
 
   constructor(
     enrollmentsRepository = new EnrollmentsRepository(),
-    courseOfferingsRepository = new CourseOfferingsRepository(),
     usersRepository = new UsersRepository(),
   ) {
     this.enrollmentsRepository = enrollmentsRepository;
-    this.courseOfferingsRepository = courseOfferingsRepository;
     this.usersRepository = usersRepository;
-  }
-
-  private async requireOffering(offeringId: string, institutionId: string) {
-    const offering = await this.courseOfferingsRepository.findById(
-      offeringId,
-      institutionId,
-    );
-    if (!offering) throw new AppError(404, 'Course offering not found.');
-    return offering;
   }
 
   async list(
@@ -33,7 +20,6 @@ export class EnrollmentsService {
     pagination: { page: number; limit: number },
     search?: string,
   ) {
-    await this.requireOffering(offeringId, institutionId);
     const result = await this.enrollmentsRepository.findByOffering(
       offeringId,
       pagination,
@@ -48,7 +34,6 @@ export class EnrollmentsService {
     pagination: { page: number; limit: number },
     search?: string,
   ) {
-    await this.requireOffering(offeringId, institutionId);
     return this.enrollmentsRepository.findEligibleStudents(
       offeringId,
       institutionId,
@@ -58,8 +43,6 @@ export class EnrollmentsService {
   }
 
   async enroll(offeringId: string, studentId: string, institutionId: string) {
-    await this.requireOffering(offeringId, institutionId);
-
     const student = await this.usersRepository.findById(
       studentId,
       institutionId,
@@ -93,8 +76,6 @@ export class EnrollmentsService {
     studentIds: string[],
     institutionId: string,
   ) {
-    await this.requireOffering(offeringId, institutionId);
-
     const students = await Promise.all(
       studentIds.map((id) => this.usersRepository.findById(id, institutionId)),
     );
@@ -129,13 +110,7 @@ export class EnrollmentsService {
     return { enrolled: toEnroll.length, skipped };
   }
 
-  async unenroll(
-    enrollmentId: string,
-    offeringId: string,
-    institutionId: string,
-  ) {
-    await this.requireOffering(offeringId, institutionId);
-
+  async unenroll(enrollmentId: string, offeringId: string) {
     const enrollment = await this.enrollmentsRepository.findById(enrollmentId);
     if (!enrollment || enrollment.courseOfferingId !== offeringId) {
       throw new AppError(404, 'Enrollment not found.');

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/require-auth.ts';
 import { requireAdmin } from '../../middleware/require-admin.ts';
+import { requireOffering } from '../../middleware/require-offering.ts';
 import {
   listEnrollmentsController,
   listEligibleStudentsController,
@@ -12,6 +13,7 @@ import {
 export const enrollmentsRouter = Router({ mergeParams: true });
 
 enrollmentsRouter.use(requireAuth);
+enrollmentsRouter.use(requireOffering);
 
 enrollmentsRouter.get('/', listEnrollmentsController);
 enrollmentsRouter.get('/eligible', listEligibleStudentsController);

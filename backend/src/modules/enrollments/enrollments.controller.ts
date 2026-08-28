@@ -146,7 +146,6 @@ export const unenrollStudentController = async (
     await enrollmentsService.unenroll(
       req.params.id as string,
       req.params.offeringId as string,
-      req.tenantId!,
     );
 
     res.status(200).json({ message: 'Student unenrolled successfully' });
