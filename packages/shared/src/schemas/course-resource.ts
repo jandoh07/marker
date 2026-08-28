@@ -42,6 +42,19 @@ export const deleteResourceResponseSchema = z.object({
   message: z.string(),
 });
 
+export const generatePresignedUrlRequestSchema = z.object({
+  fileType: z.string().min(1),
+  fileExt: z.string().min(1),
+});
+
+export const generatePresignedUrlResponseSchema = z.object({
+  data: z.object({
+    url: z.string().url(),
+    fields: z.record(z.string(), z.string()),
+    key: z.string(),
+  }),
+});
+
 export type CreateResourceInput = z.infer<typeof createResourceSchema>;
 export type UpdateResourceInput = z.infer<typeof updateResourceSchema>;
 export type CourseResource = z.infer<typeof courseResourceSchema>;
@@ -51,4 +64,10 @@ export type ResourceSingleResponse = z.infer<
 >;
 export type DeleteResourceResponse = z.infer<
   typeof deleteResourceResponseSchema
+>;
+export type GeneratePresignedUrlRequest = z.infer<
+  typeof generatePresignedUrlRequestSchema
+>;
+export type GeneratePresignedUrlResponse = z.infer<
+  typeof generatePresignedUrlResponseSchema
 >;
