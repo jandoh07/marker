@@ -1,4 +1,5 @@
 import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
+import { z } from 'zod';
 import {
   createAssignmentSchema,
   updateAssignmentSchema,
@@ -21,13 +22,9 @@ assignmentsRegistry.registerPath({
   summary: 'Create an assignment (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+    }),
     body: {
       content: {
         'application/json': {
@@ -55,13 +52,9 @@ assignmentsRegistry.registerPath({
   summary: 'List assignments for a course offering',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+    }),
   },
   responses: {
     200: {
@@ -82,18 +75,10 @@ assignmentsRegistry.registerPath({
   summary: 'Get a specific assignment',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+    }),
   },
   responses: {
     200: {
@@ -114,18 +99,10 @@ assignmentsRegistry.registerPath({
   summary: 'Update an assignment (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+    }),
     body: {
       content: {
         'application/json': {
@@ -153,18 +130,10 @@ assignmentsRegistry.registerPath({
   summary: 'Delete an assignment (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+    }),
   },
   responses: {
     200: {
@@ -180,13 +149,9 @@ assignmentsRegistry.registerPath({
   summary: 'Generate presigned URL for assignment attachments (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+    }),
     body: {
       content: {
         'application/json': {
@@ -214,18 +179,10 @@ assignmentsRegistry.registerPath({
   summary: 'List submissions for an assignment (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+    }),
   },
   responses: {
     200: {
@@ -246,18 +203,10 @@ assignmentsRegistry.registerPath({
   summary: 'Submit an assignment (Student)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+    }),
     body: {
       content: {
         'application/json': {
@@ -285,18 +234,10 @@ assignmentsRegistry.registerPath({
   summary: 'Generate presigned URL for submission attachments (Student)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+    }),
     body: {
       content: {
         'application/json': {
@@ -324,23 +265,11 @@ assignmentsRegistry.registerPath({
   summary: 'Grade a submission (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
-    params: {
-      offeringId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      assignmentId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-      submissionId: {
-        schema: { type: 'string', format: 'uuid' },
-        in: 'path',
-        required: true,
-      },
-    } as any,
+    params: z.object({
+      offeringId: z.uuid(),
+      assignmentId: z.uuid(),
+      submissionId: z.uuid(),
+    }),
     body: {
       content: {
         'application/json': {
