@@ -1,7 +1,8 @@
 model Assignment {
     id          String   @id @default(uuid())
     title       String
-    description String
+    description String?
+    attachments Json?
     maxScore    Float    @default(100.0)
     dueDate     DateTime
 
@@ -22,7 +23,8 @@ model AssignmentSubmission {
     studentId String
     student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-    fileUrl     String
+    description String?
+    attachments Json?
     submittedAt DateTime @default(now())
 
     grade    Float?
