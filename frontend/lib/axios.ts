@@ -124,7 +124,8 @@ api.interceptors.response.use(
         await forceLogout();
       }
 
-      return Promise.reject(new Error(errorMessage));
+      error.message = errorMessage;
+      return Promise.reject(error);
     }
 
     if (
@@ -132,7 +133,8 @@ api.interceptors.response.use(
       !originalRequest ||
       originalRequest._retry
     ) {
-      return Promise.reject(new Error(getApiErrorMessage(error)));
+      error.message = getApiErrorMessage(error);
+      return Promise.reject(error);
     }
 
     const requestUrl = originalRequest.url ?? "";
@@ -140,7 +142,8 @@ api.interceptors.response.use(
       requestUrl.includes("/auth/refresh") ||
       requestUrl.includes("/auth/login")
     ) {
-      return Promise.reject(new Error(getApiErrorMessage(error)));
+      error.message = getApiErrorMessage(error);
+      return Promise.reject(error);
     }
 
     originalRequest._retry = true;

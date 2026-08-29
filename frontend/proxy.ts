@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt).*)"],
+  matcher: ["/((?!api|s3-proxy|_next/static|_next/image|favicon.ico|robots.txt).*)"],
 };
 
 export function proxy(req: NextRequest) {

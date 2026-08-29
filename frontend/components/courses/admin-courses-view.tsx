@@ -39,45 +39,44 @@ import { CourseBulkImportDialog } from "./course-bulk-import-dialog";
 import { CourseMobileSpeedDial } from "./course-mobile-speed-dial";
 import { useAuth } from "@/context/auth-context";
 import { toast } from "@/components/ui/toast";
-import type {
-  Course,
-  Pagination,
-  CourseBulkUploadResult,
-} from "@marker/shared";
+import type { Course } from "@marker/shared";
 
-interface AdminCoursesViewProps {
-  data: Course[];
-  pagination: Pagination;
-  isLoading?: boolean;
-  onPageChange?: (page: number) => void;
-  onSearch?: (query: string) => void;
-  onCreateCourse?: (data: CourseFormData) => Promise<void> | void;
-  onUpdateCourse?: (
-    id: string,
-    data: Partial<CourseFormData>,
-  ) => Promise<void> | void;
-  onDeleteCourse?: (id: string) => Promise<void> | void;
-  onBulkImport?: (
-    file: File,
-  ) =>
-    | Promise<CourseBulkUploadResult | { data: CourseBulkUploadResult } | void>
-    | CourseBulkUploadResult
-    | void;
-}
+import {
+  useCourses,
+  useCreateCourse,
+  useUpdateCourse,
+  useDeleteCourse,
+  useBulkUploadCourses,
+} from "@/hooks/use-courses";
+import { useDebounce } from "@/hooks/use-debounce";
 
-export function AdminCoursesView({
-  data = [],
-  pagination,
-  isLoading = false,
-  onPageChange,
-  onSearch,
-  onCreateCourse,
-  onUpdateCourse,
-  onDeleteCourse,
-  onBulkImport,
-}: AdminCoursesViewProps) {
+export function AdminCoursesView() {
   const { user: currentUser, isLoading: isAuthLoading } = useAuth();
+  const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 300);
+  const limit = 10;
+
+  const { data: response, isLoading: isCoursesLoading } = useCourses(
+    page,
+    limit,
+    debouncedSearch,
+  );
+
+  const data = response?.data || [];
+  const pagination = response?.pagination || {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  };
+  const isLoading = isCoursesLoading;
+
+  const createCourseMutation = useCreateCourse();
+  const updateCourseMutation = useUpdateCourse();
+  const deleteCourseMutation = useDeleteCourse();
+  const bulkUploadMutation = useBulkUploadCourses();
+
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -131,13 +130,23 @@ export function AdminCoursesView({
 
   const handleSaveCourse = async (formData: CourseFormData) => {
     if (editMode && selectedCourse) {
-      if (onUpdateCourse) {
-        await onUpdateCourse(selectedCourse.id, formData);
-      }
+      await updateCourseMutation.mutateAsync({
+        id: selectedCourse.id,
+        data: {
+          name: formData.name,
+          code: formData.code,
+          description:
+            formData.description !== undefined
+              ? formData.description
+              : undefined,
+        },
+      });
     } else {
-      if (onCreateCourse) {
-        await onCreateCourse(formData);
-      }
+      await createCourseMutation.mutateAsync({
+        name: formData.name,
+        code: formData.code,
+        description: formData.description || undefined,
+      });
     }
     setIsAddEditOpen(false);
     toast.add({
@@ -152,22 +161,24 @@ export function AdminCoursesView({
   };
 
   const handleConfirmDelete = async () => {
-    if (!courseToDelete || !onDeleteCourse) return;
-    await onDeleteCourse(courseToDelete.id);
+    if (!courseToDelete) return;
+    await deleteCourseMutation.mutateAsync(courseToDelete.id);
     setIsDeleteDialogOpen(false);
     setCourseToDelete(null);
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    if (pagination.total === 0 && !searchQuery && value.trim()) {
+      return;
+    }
     setSearchQuery(value);
-    onSearch?.(value);
+    setPage(1);
   };
 
   const handleBulkImport = async (file: File) => {
-    if (onBulkImport) {
-      return await onBulkImport(file);
-    }
+    const res = await bulkUploadMutation.mutateAsync({ file });
+    return res.data;
   };
 
   const formatDate = (dateStr: string) => {
@@ -363,7 +374,7 @@ export function AdminCoursesView({
               size="sm"
               className="h-8 w-8 p-0 bg-sidebar"
               disabled={currentPage <= 1 || isLoading}
-              onClick={() => onPageChange?.(Math.max(currentPage - 1, 1))}
+              onClick={() => setPage(Math.max(currentPage - 1, 1))}
             >
               <ChevronLeft className="size-4 text-sidebar-foreground" />
             </Button>
@@ -375,9 +386,7 @@ export function AdminCoursesView({
               size="sm"
               className="h-8 w-8 p-0 bg-sidebar"
               disabled={currentPage >= totalPages || isLoading}
-              onClick={() =>
-                onPageChange?.(Math.min(currentPage + 1, totalPages))
-              }
+              onClick={() => setPage(Math.min(currentPage + 1, totalPages))}
             >
               <ChevronRight className="size-4" />
             </Button>

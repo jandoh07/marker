@@ -19,34 +19,6 @@ export type NavItem = {
   mobilePosition?: "bottom" | "hamburger";
 };
 
-export type CourseNavItem = {
-  id: string;
-  name: string;
-  code: string;
-  colorClass: string;
-};
-
-export const PLACEHOLDER_COURSES: CourseNavItem[] = [
-  {
-    id: "1",
-    name: "Introduction to Databases",
-    code: "CS201",
-    colorClass: "bg-blue-500",
-  },
-  {
-    id: "2",
-    name: "Data Structures & Algorithms",
-    code: "CS210",
-    colorClass: "bg-green-500",
-  },
-  {
-    id: "3",
-    name: "Computer Networks",
-    code: "CS305",
-    colorClass: "bg-amber-500",
-  },
-];
-
 export const navItems: NavItem[] = [
   {
     title: "Academic Terms",

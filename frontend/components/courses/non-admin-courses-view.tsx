@@ -1,184 +1,256 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/auth-context";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { BookOpen, Search, Users, FileText, ArrowRight, Clock, GraduationCap } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  Check,
+  FileText,
+  CheckSquare,
+  HelpCircle,
+  GraduationCap,
+  ArrowRight,
+} from "lucide-react";
 
-export interface StudentLecturerCourse {
-  id: string;
-  name: string;
-  code: string;
-  description?: string;
-  term: string;
-  lecturerName?: string;
-  enrolledStudentsCount?: number;
-  resourcesCount?: number;
-  assignmentsCount?: number;
-  colorClass: string;
-}
-
-const HARDCODED_ENROLLED_COURSES: StudentLecturerCourse[] = [
-  {
-    id: "1",
-    name: "Introduction to Databases",
-    code: "CS201",
-    description: "Learn relational database design, SQL querying, transaction management, and indexing.",
-    term: "First Semester 2025/2026",
-    lecturerName: "Dr. Kwame Mensah",
-    enrolledStudentsCount: 64,
-    resourcesCount: 12,
-    assignmentsCount: 3,
-    colorClass: "from-blue-500/20 to-indigo-500/20 border-blue-500/30 text-blue-500",
-  },
-  {
-    id: "2",
-    name: "Data Structures & Algorithms",
-    code: "CS210",
-    description: "Comprehensive study of abstract data structures, trees, graphs, sorting, and algorithmic complexity.",
-    term: "First Semester 2025/2026",
-    lecturerName: "Prof. Sarah Jenkins",
-    enrolledStudentsCount: 82,
-    resourcesCount: 18,
-    assignmentsCount: 4,
-    colorClass: "from-emerald-500/20 to-teal-500/20 border-emerald-500/30 text-emerald-500",
-  },
-  {
-    id: "3",
-    name: "Computer Networks & Security",
-    code: "CS305",
-    description: "Deep dive into OSI layers, TCP/UDP sockets, routing algorithms, and network packet analysis.",
-    term: "First Semester 2025/2026",
-    lecturerName: "Dr. Alan Turing",
-    enrolledStudentsCount: 45,
-    resourcesCount: 8,
-    assignmentsCount: 2,
-    colorClass: "from-amber-500/20 to-orange-500/20 border-amber-500/30 text-amber-500",
-  },
-  {
-    id: "4",
-    name: "Software Engineering & Architecture",
-    code: "SWE401",
-    description: "Design patterns, agile development, CI/CD pipelines, clean architecture, and team collaboration.",
-    term: "First Semester 2025/2026",
-    lecturerName: "Dr. Kwame Mensah",
-    enrolledStudentsCount: 50,
-    resourcesCount: 15,
-    assignmentsCount: 5,
-    colorClass: "from-purple-500/20 to-pink-500/20 border-purple-500/30 text-purple-500",
-  },
-];
+import { useEffect } from "react";
+import { useAcademicTerms, useCurrentAcademicTerm } from "@/hooks/use-academic-terms";
+import { useCourseOfferings } from "@/hooks/use-course-offerings";
+import { Loader2 } from "lucide-react";
 
 export function NonAdminCoursesView() {
   const { user } = useAuth();
-  const [searchQuery, setSearchQuery] = useState("");
   const isLecturer = user?.role === "LECTURER";
+  const { data: termsData } = useAcademicTerms(1, 100);
+  const terms = termsData?.data || [];
+  
+  const { data: currentTerm } = useCurrentAcademicTerm();
+  
+  const [selectedTermId, setSelectedTermId] = useState<string | null>(null);
 
-  const filteredCourses = HARDCODED_ENROLLED_COURSES.filter(
-    (c) =>
-      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (c.description && c.description.toLowerCase().includes(searchQuery.toLowerCase())),
-  );
+  useEffect(() => {
+    if (!selectedTermId) {
+      if (currentTerm) {
+        setSelectedTermId(currentTerm.id);
+      } else if (terms.length > 0) {
+        setSelectedTermId(terms[0].id);
+      }
+    }
+  }, [currentTerm, terms, selectedTermId]);
+
+  const { data: offeringsData, isLoading } = useCourseOfferings(selectedTermId);
+  const coursesInSelectedTerm = offeringsData?.data || [];
+
+  const activeTermObj = terms.find((t) => t.id === selectedTermId);
+  const isCurrentTerm = activeTermObj?.id === currentTerm?.id;
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-sidebar">
-            {isLecturer ? "Teaching Courses" : "My Enrolled Courses"}
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+            My Courses
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-sm text-foreground/70 mt-1">
             {isLecturer
-              ? "Access your assigned course offerings, upload lecture resources, and manage student assessments."
+              ? "Access your assigned course offerings, assessments, and teaching materials."
               : "Access your active coursework, lecture materials, assignments, and quizzes."}
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search courses..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 h-10"
-          />
+        {/* Academic Term Switcher */}
+        <div className="flex items-center gap-2 shrink-0">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="outline"
+                  className="h-10 px-3.5 gap-2 font-medium bg-card text-card-foreground hover:bg-card/80 aria-expanded:bg-card shadow-xs border-border/80 cursor-pointer"
+                >
+                  <Calendar className="h-4 w-4 text-primary shrink-0" />
+                  <span className="truncate max-w-50 sm:max-w-none text-sm text-card-foreground">
+                    {activeTermObj?.name || "Select Term"}
+                  </span>
+                  {isCurrentTerm && (
+                    <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary uppercase tracking-wide">
+                      Active
+                    </span>
+                  )}
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60 ml-1 shrink-0" />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-64">
+              <div className="px-2 py-1.5 text-xs font-semibold text-popover-foreground/70 uppercase tracking-wider">
+                Switch Academic Term
+              </div>
+              <DropdownMenuSeparator />
+              {terms.map((term) => {
+                const isSelected = selectedTermId === term.id;
+                const isCurrent = term.id === currentTerm?.id;
+                return (
+                  <DropdownMenuItem
+                    key={term.id}
+                    onClick={() => setSelectedTermId(term.id)}
+                    className="flex items-center justify-between py-2 cursor-pointer text-popover-foreground"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <span
+                        className={`text-sm ${
+                          isSelected
+                            ? "font-semibold text-primary"
+                            : "font-normal text-popover-foreground"
+                        }`}
+                      >
+                        {term.name}
+                      </span>
+                      {isCurrent && (
+                        <span className="text-[11px] text-popover-foreground/60">
+                          Current Academic Period
+                        </span>
+                      )}
+                    </div>
+                    {isSelected && (
+                      <Check className="h-4 w-4 text-primary shrink-0 ml-2" />
+                    )}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
       {/* Courses Cards Grid */}
-      {filteredCourses.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border bg-card/50">
-          <BookOpen className="h-10 w-10 text-muted-foreground/60 mb-3" />
-          <h3 className="text-base font-semibold">No courses found</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {searchQuery
-              ? "No courses matched your search criteria."
-              : "You are not currently enrolled or assigned to any courses."}
+      {isLoading ? (
+        <div className="flex justify-center items-center py-24">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : coursesInSelectedTerm.length === 0 ? (
+        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border bg-card/60 my-6">
+          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+            <BookOpen className="h-6 w-6 text-primary" />
+          </div>
+          <h3 className="text-base font-semibold text-card-foreground">
+            No courses found
+          </h3>
+          <p className="text-sm text-card-foreground/70 mt-1 max-w-sm">
+            You do not have any courses assigned or enrolled for{" "}
+            <span className="font-medium text-card-foreground">
+              {activeTermObj?.name || "this term"}
+            </span>
+            .
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCourses.map((course) => (
-            <Card
-              key={course.id}
-              className="flex flex-col justify-between border-border/70 hover:border-primary/40 hover:shadow-lg transition-all duration-200 group bg-card overflow-hidden"
+          {coursesInSelectedTerm.map((offering) => (
+            <div
+              key={offering.id}
+              className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card hover:border-primary/40 hover:shadow-md transition-all duration-200 overflow-hidden relative"
             >
-              <div>
-                <div
-                  className={`p-4 border-b bg-gradient-to-r ${course.colorClass} flex items-center justify-between`}
-                >
-                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-background/80 backdrop-blur-xs shadow-xs">
-                    {course.code}
+              {/* Card Main Content */}
+              <div className="p-5 flex flex-col flex-1">
+                {/* Top Badge & Lecturer Row */}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-flex items-center font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/20">
+                    {offering.course.code}
                   </span>
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-foreground/80">
-                    <Clock className="h-3.5 w-3.5" />
-                    <span>Active Term</span>
+                  <div className="flex items-center gap-1.5 text-xs text-card-foreground/70 font-medium">
+                    <GraduationCap className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span className="truncate max-w-37.5">
+                      {offering.lecturer
+                        ? `Dr. ${offering.lecturer.firstName} ${offering.lecturer.lastName}`
+                        : "Assigned Lecturer"}
+                    </span>
                   </div>
                 </div>
 
-                <CardHeader className="pt-4 pb-2">
-                  <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
-                    {course.name}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-2 text-xs leading-relaxed mt-1">
-                    {course.description || "No description provided."}
-                  </CardDescription>
-                </CardHeader>
+                {/* Course Title & Description */}
+                <Link
+                  href={`/courses/${offering.id}`}
+                  className="block group/title focus:outline-none"
+                >
+                  <h3 className="text-lg font-bold text-card-foreground group-hover/title:text-primary transition-colors leading-snug">
+                    {offering.course.name}
+                  </h3>
+                </Link>
 
-                <CardContent className="space-y-3 pt-2 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-primary shrink-0" />
-                    <span>{course.lecturerName || "Assigned Lecturer"}</span>
-                  </div>
+                <p className="text-xs text-card-foreground/70 line-clamp-2 mt-2 leading-relaxed flex-1">
+                  {offering.course.description ||
+                    "No description provided for this course."}
+                </p>
 
-                  <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                    <div className="flex items-center gap-1.5">
-                      <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span>{course.resourcesCount} Resources</span>
+                {/* Quick Action Navigation Buttons (Resources, Assignments, Quizzes) */}
+                <div className="grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-border/60">
+                  <Link
+                    href={`/courses/${offering.id}?tab=resources`}
+                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-primary/10 text-card-foreground hover:text-primary border border-border/60 hover:border-primary/30 transition-colors text-center group/btn"
+                  >
+                    <div className="flex items-center gap-1 text-xs font-semibold">
+                      <FileText className="h-3.5 w-3.5 text-card-foreground/70 group-hover/btn:text-primary transition-colors" />
+                      <span>0</span>
                     </div>
+                    <span className="text-[10px] text-card-foreground/60 group-hover/btn:text-primary mt-0.5">
+                      Resources
+                    </span>
+                  </Link>
 
-                    <div className="flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span>{course.enrolledStudentsCount} Students</span>
+                  <Link
+                    href={`/courses/${offering.id}?tab=assignments`}
+                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-primary/10 text-card-foreground hover:text-primary border border-border/60 hover:border-primary/30 transition-colors text-center group/btn"
+                  >
+                    <div className="flex items-center gap-1 text-xs font-semibold">
+                      <CheckSquare className="h-3.5 w-3.5 text-card-foreground/70 group-hover/btn:text-primary transition-colors" />
+                      <span>0</span>
                     </div>
-                  </div>
-                </CardContent>
+                    <span className="text-[10px] text-card-foreground/60 group-hover/btn:text-primary mt-0.5">
+                      Assignments
+                    </span>
+                  </Link>
+
+                  <Link
+                    href={`/courses/${offering.id}?tab=quizzes`}
+                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-primary/10 text-card-foreground hover:text-primary border border-border/60 hover:border-primary/30 transition-colors text-center group/btn"
+                  >
+                    <div className="flex items-center gap-1 text-xs font-semibold">
+                      <HelpCircle className="h-3.5 w-3.5 text-card-foreground/70 group-hover/btn:text-primary transition-colors" />
+                      <span>0</span>
+                    </div>
+                    <span className="text-[10px] text-card-foreground/60 group-hover/btn:text-primary mt-0.5">
+                      Quizzes
+                    </span>
+                  </Link>
+                </div>
               </div>
 
-              <CardFooter className="pt-2 pb-4">
-                <Button
-                  className="w-full justify-between group/btn cursor-pointer"
-                  variant="outline"
+              {/* Bottom Enter Course Footer */}
+              <div className="px-5 py-3 border-t border-border/60 bg-card-foreground/2 flex items-center justify-between text-xs font-medium">
+                <span className="text-card-foreground/60">
+                  {isLecturer
+                    ? `${offering.enrollmentsCount ?? 0} Students enrolled`
+                    : "Course overview"}
+                </span>
+                <Link
+                  href={`/courses/${offering.id}`}
+                  className="inline-flex items-center gap-1 text-primary hover:text-primary/80 font-semibold group/link"
                 >
                   <span>Enter Course</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-                </Button>
-              </CardFooter>
-            </Card>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" />
+                </Link>
+              </div>
+            </div>
           ))}
         </div>
       )}

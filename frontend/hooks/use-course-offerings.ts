@@ -18,12 +18,12 @@ export const useCourseOfferings = (
 
   return useQuery({
     queryKey: ["course-offerings", termId, page, limit, search],
-    enabled: !!user && !!termId,
+    enabled: !!user,
     queryFn: async () => {
-      if (!termId) return { data: [], pagination: { page: 1, limit: 50, total: 0, totalPages: 0 } };
       const searchParam = search ? `&search=${encodeURIComponent(search)}` : "";
+      const termParam = termId ? `termId=${termId}&` : "";
       const res = await api.get<CourseOfferingListResponse>(
-        `/course-offerings?termId=${termId}&page=${page}&limit=${limit}${searchParam}`,
+        `/course-offerings?${termParam}page=${page}&limit=${limit}${searchParam}`,
       );
       return res.data;
     },
@@ -31,9 +31,11 @@ export const useCourseOfferings = (
 };
 
 export const useCourseOffering = (id: string) => {
+  const { user } = useAuth();
+
   return useQuery({
     queryKey: ["course-offerings", id],
-    enabled: !!id,
+    enabled: !!id && !!user,
     queryFn: async () => {
       const res = await api.get<CourseOfferingSingleResponse>(
         `/course-offerings/${id}`,

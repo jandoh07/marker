@@ -18,8 +18,9 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { navItems, PLACEHOLDER_COURSES, isNavItemActive } from "@/utils/nav-config";
+import { navItems, isNavItemActive } from "@/utils/nav-config";
 import { useAuth } from "@/context/auth-context";
+import { useCourseOfferings } from "@/hooks/use-course-offerings";
 import { NavUser } from "./nav-user";
 import Image from "next/image";
 
@@ -70,6 +71,12 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { user, institution, isLoading } = useAuth();
   const logoUrl = "";
+
+  const { data: offeringsData, isLoading: isOfferingsLoading } =
+    useCourseOfferings();
+  const offerings = offeringsData?.data || [];
+  const displayedOfferings = offerings.slice(0, 6);
+  const hasMoreOfferings = offerings.length > 6;
 
   if (isLoading) {
     return <AppSidebarSkeleton />;
@@ -122,31 +129,59 @@ export function AppSidebar() {
                         </Link>
                       }
                     />
-                    {item.title === "Courses" && user?.role === "STUDENT" && (
-                      <SidebarMenuSub>
-                        {PLACEHOLDER_COURSES.map((course) => (
-                          <SidebarMenuSubItem key={course.id}>
-                            <SidebarMenuSubButton
-                              isActive={false}
-                              render={<a href={"#"}>{course.name}</a>}
-                            />
-                          </SidebarMenuSubItem>
-                        ))}
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton
-                            isActive={false}
-                            render={
-                              <a
-                                href={"#"}
-                                className="text-muted-foreground bg-muted/10 hover:bg-muted/40"
-                              >
-                                View All Courses
-                              </a>
-                            }
-                          />
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    )}
+                    {item.title === "Courses" &&
+                      user?.role &&
+                      ["STUDENT", "LECTURER"].includes(user.role) && (
+                        <SidebarMenuSub>
+                          {isOfferingsLoading ? (
+                            <SidebarMenuSubItem>
+                              <SidebarMenuSubButton
+                                isActive={false}
+                                render={
+                                  <div className="h-4 w-full bg-muted/60 animate-pulse rounded" />
+                                }
+                              />
+                            </SidebarMenuSubItem>
+                          ) : (
+                            <>
+                              {displayedOfferings.map((offering) => (
+                                <SidebarMenuSubItem key={offering.id}>
+                                  <SidebarMenuSubButton
+                                    isActive={pathname.startsWith(
+                                      `/courses/${offering.id}`,
+                                    )}
+                                    render={
+                                      <Link href={`/courses/${offering.id}`}>
+                                        <span className="truncate">
+                                          {offering.course.code}
+                                        </span>
+                                      </Link>
+                                    }
+                                  />
+                                </SidebarMenuSubItem>
+                              ))}
+                              {(hasMoreOfferings ||
+                                displayedOfferings.length === 0) && (
+                                <SidebarMenuSubItem>
+                                  <SidebarMenuSubButton
+                                    isActive={false}
+                                    render={
+                                      <Link
+                                        href={"/courses"}
+                                        className="text-muted-foreground hover:bg-muted/40 font-medium"
+                                      >
+                                        {displayedOfferings.length === 0
+                                          ? "Browse All Courses"
+                                          : "View All Courses"}
+                                      </Link>
+                                    }
+                                  />
+                                </SidebarMenuSubItem>
+                              )}
+                            </>
+                          )}
+                        </SidebarMenuSub>
+                      )}
                   </SidebarMenuItem>
                 );
               })}

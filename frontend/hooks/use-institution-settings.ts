@@ -39,7 +39,7 @@ export const useUpdateInstitutionSettings = () => {
     onError: (error: any) => {
       toast.add({
         title: "Failed to update settings",
-        description: error.response?.data?.message || "An error occurred",
+        description: error.message || "An error occurred",
         type: "error",
       });
     },
