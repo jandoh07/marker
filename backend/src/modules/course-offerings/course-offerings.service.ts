@@ -23,21 +23,38 @@ export class CourseOfferingsService {
   }
 
   async list(
-    termId: string,
+    termId: string | undefined,
     institutionId: string,
     pagination: { page: number; limit: number },
     search?: string,
   ) {
-    const term = await this.academicTermsRepository.findById(
-      termId,
-      institutionId,
-    );
-    if (!term) {
-      throw new AppError(404, 'Academic term not found.');
+    let resolvedTermId = termId;
+
+    if (!resolvedTermId) {
+      const currentTerm = await this.academicTermsRepository.findCurrentTerm(
+        institutionId,
+      );
+      if (!currentTerm) {
+        return {
+          offerings: [],
+          total: 0,
+          page: pagination.page,
+          limit: pagination.limit,
+        };
+      }
+      resolvedTermId = currentTerm.id;
+    } else {
+      const term = await this.academicTermsRepository.findById(
+        resolvedTermId,
+        institutionId,
+      );
+      if (!term) {
+        throw new AppError(404, 'Academic term not found.');
+      }
     }
 
     return this.courseOfferingsRepository.findByTerm(
-      termId,
+      resolvedTermId,
       institutionId,
       pagination,
       search,

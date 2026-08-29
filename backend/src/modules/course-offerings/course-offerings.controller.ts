@@ -9,7 +9,9 @@ import {
 const courseOfferingsService = new CourseOfferingsService();
 
 const listQuerySchema = z.object({
-  termId: z.uuid({ message: 'Valid termId query parameter is required.' }),
+  termId: z
+    .uuid({ message: 'Valid termId query parameter must be a UUID.' })
+    .optional(),
   search: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(50),
