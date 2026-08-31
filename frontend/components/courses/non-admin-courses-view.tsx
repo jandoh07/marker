@@ -24,7 +24,10 @@ import {
 } from "lucide-react";
 
 import { useEffect } from "react";
-import { useAcademicTerms, useCurrentAcademicTerm } from "@/hooks/use-academic-terms";
+import {
+  useAcademicTerms,
+  useCurrentAcademicTerm,
+} from "@/hooks/use-academic-terms";
 import { useCourseOfferings } from "@/hooks/use-course-offerings";
 import { Loader2 } from "lucide-react";
 
@@ -33,9 +36,9 @@ export function NonAdminCoursesView() {
   const isLecturer = user?.role === "LECTURER";
   const { data: termsData } = useAcademicTerms(1, 100);
   const terms = termsData?.data || [];
-  
+
   const { data: currentTerm } = useCurrentAcademicTerm();
-  
+
   const [selectedTermId, setSelectedTermId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,7 +59,6 @@ export function NonAdminCoursesView() {
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
-      {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
@@ -69,7 +71,6 @@ export function NonAdminCoursesView() {
           </p>
         </div>
 
-        {/* Academic Term Switcher */}
         <div className="flex items-center gap-2 shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -132,7 +133,6 @@ export function NonAdminCoursesView() {
         </div>
       </div>
 
-      {/* Courses Cards Grid */}
       {isLoading ? (
         <div className="flex justify-center items-center py-24">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -160,9 +160,7 @@ export function NonAdminCoursesView() {
               key={offering.id}
               className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card hover:border-primary/40 hover:shadow-md transition-all duration-200 overflow-hidden relative"
             >
-              {/* Card Main Content */}
               <div className="p-5 flex flex-col flex-1">
-                {/* Top Badge & Lecturer Row */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="inline-flex items-center font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/20">
                     {offering.course.code}
@@ -177,7 +175,6 @@ export function NonAdminCoursesView() {
                   </div>
                 </div>
 
-                {/* Course Title & Description */}
                 <Link
                   href={`/courses/${offering.id}`}
                   className="block group/title focus:outline-none"
@@ -192,7 +189,6 @@ export function NonAdminCoursesView() {
                     "No description provided for this course."}
                 </p>
 
-                {/* Quick Action Navigation Buttons (Resources, Assignments, Quizzes) */}
                 <div className="grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-border/60">
                   <Link
                     href={`/courses/${offering.id}?tab=resources`}
@@ -235,7 +231,6 @@ export function NonAdminCoursesView() {
                 </div>
               </div>
 
-              {/* Bottom Enter Course Footer */}
               <div className="px-5 py-3 border-t border-border/60 bg-card-foreground/2 flex items-center justify-between text-xs font-medium">
                 <span className="text-card-foreground/60">
                   {isLecturer

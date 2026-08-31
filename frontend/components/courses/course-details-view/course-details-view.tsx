@@ -11,6 +11,7 @@ import { AssignmentsTab } from "./assignments-tab";
 import { QuizzesTab } from "./quizzes-tab";
 import { OverviewTab } from "./overview-tab";
 import { useUploadResource } from "@/hooks/use-course-resources";
+import { CreateAssignmentDialog } from "../assignments/create-assignment-dialog";
 
 type TabType = "overview" | "resources" | "assignments" | "quizzes";
 
@@ -23,6 +24,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as TabType) || "overview";
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  const [isCreateAssignmentOpen, setIsCreateAssignmentOpen] = useState(false);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab") as TabType;
@@ -103,7 +105,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
     if (activeTab === "resources") {
       fileInputRef.current?.click();
     } else if (activeTab === "assignments") {
-      // Logic for adding an assignment
+      setIsCreateAssignmentOpen(true);
     } else if (activeTab === "quizzes") {
       // Logic for creating a quiz
     }
@@ -159,9 +161,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
 
       <div className="w-full">
         {activeTab === "overview" && <OverviewTab courseId={courseId} />}
-        {activeTab === "resources" && (
-          <ResourcesTab courseId={courseId} isLecturer={isLecturer} />
-        )}
+        {activeTab === "resources" && <ResourcesTab courseId={courseId} />}
         {activeTab === "assignments" && (
           <AssignmentsTab courseId={courseId} isLecturer={isLecturer} />
         )}
@@ -173,7 +173,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
       {showAction && (
         <Button
           size="icon"
-          className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg cursor-pointer md:hidden z-50"
+          className="fixed bottom-22 right-6 h-14 w-14 rounded-full shadow-lg cursor-pointer md:hidden z-50"
           onClick={handleActionClick}
           disabled={isUploading}
         >
@@ -184,6 +184,12 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
           )}
         </Button>
       )}
+
+      <CreateAssignmentDialog
+        courseId={courseId}
+        open={isCreateAssignmentOpen}
+        onOpenChange={setIsCreateAssignmentOpen}
+      />
     </div>
   );
 }

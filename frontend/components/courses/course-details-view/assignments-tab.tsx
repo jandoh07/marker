@@ -1,46 +1,48 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  assignmentStatusMeta,
-  formatShortDate,
-  getAssignmentStatus,
-  mockAssignments,
-} from "./mock-data";
-import type { AssignmentItem } from "./types";
+import { formatShortDate } from "./mock-data";
+import { useAssignments } from "@/hooks/use-assignments";
+import { Loader2, FileText, CheckCircle2 } from "lucide-react";
 
 interface AssignmentsTabProps {
   courseId: string;
   isLecturer?: boolean;
-  assignments?: AssignmentItem[];
 }
 
-export function AssignmentsTab({
-  courseId,
-  isLecturer = false,
-  assignments = mockAssignments,
-}: AssignmentsTabProps) {
+export function AssignmentsTab({ courseId, isLecturer }: AssignmentsTabProps) {
   const router = useRouter();
+  const { data: assignments = [], isLoading } = useAssignments(courseId);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (assignments.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-center border border-border/80 bg-card rounded-xl">
+        <FileText className="h-10 w-10 text-card-foreground/50 mb-3" />
+        <h3 className="text-lg font-semibold text-card-foreground/70">
+          No Assignments Yet
+        </h3>
+        <p className="text-sm text-card-foreground/50 mt-1">
+          {isLecturer
+            ? "Create your first assignment to get started."
+            : "No assignments have been posted for this course."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
-      {/* <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-card">Course Assignments</h2>
-        {isLecturer && (
-          <Button size="sm" className="h-8 text-xs gap-1.5 cursor-pointer">
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Assignment</span>
-          </Button>
-        )}
-      </div> */}
-
       <div className="rounded-xl border border-border/80 bg-card divide-y divide-border/60 overflow-hidden">
         {assignments.map((asg) => {
-          const status = getAssignmentStatus(asg);
-          const { label, color } = assignmentStatusMeta(status);
-
           return (
             <div
               key={asg.id}
@@ -53,39 +55,36 @@ export function AssignmentsTab({
                 if (e.key === "Enter" || e.key === " ")
                   router.push(`/courses/${courseId}/assignments/${asg.id}`);
               }}
-              className="px-4 py-3 flex items-center gap-3 hover:bg-card-foreground/[0.03] transition-colors cursor-pointer group"
+              className="px-4 py-3 flex items-center gap-3 hover:bg-card-foreground/3 transition-colors cursor-pointer group"
             >
-              {/* Status badge */}
-              <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded border shrink-0 ${color}`}
-              >
-                {label}
-              </span>
-
-              {/* Title */}
-              <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors">
-                {asg.title}
-              </span>
-
-              {/* Meta info pushed to the right */}
-              <div className="flex items-center gap-3 ml-auto shrink-0 text-xs text-card-foreground/50">
-                {/* Grade if graded */}
-                {asg.submission?.grade !== undefined &&
-                  asg.submission?.grade !== null && (
-                    <span className="text-emerald-500 font-semibold">
-                      {asg.submission.grade}/{asg.maxScore}
-                    </span>
-                  )}
-
-                {/* Max score */}
-                <span>{asg.maxScore} pts</span>
-
-                {/* Due date */}
-                <span className="hidden sm:inline">
-                  {formatShortDate(asg.dueDate)}
+              <div className="flex items-center gap-3 w-full">
+                <FileText className="h-5 w-5 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
+                <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors flex-1">
+                  {asg.title}
                 </span>
+              </div>
+              <div className="flex items-center gap-3 ml-auto shrink-0 text-xs text-card-foreground/70">
+                {asg.submissions &&
+                asg.submissions.length > 0 &&
+                asg.submissions[0].grade !== null ? (
+                  <>
+                    <span className="flex items-center gap-1 text-emerald-500 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded">
+                      <CheckCircle2 className="h-3 w-3" />
+                      {asg.submissions[0].grade}/{asg.maxScore}
+                    </span>
+                    <span className="hidden sm:inline">
+                      Due: {formatShortDate(asg.dueDate)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="hidden sm:inline font-medium">Max Score: {asg.maxScore}</span>
+                    <span>
+                      Due: {formatShortDate(asg.dueDate)}
+                    </span>
+                  </>
+                )}
 
-                {/* Chevron */}
                 <ChevronRight className="h-4 w-4 text-card-foreground/25 group-hover:text-primary transition-colors" />
               </div>
             </div>

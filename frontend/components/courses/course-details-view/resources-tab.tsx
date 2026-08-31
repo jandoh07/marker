@@ -1,8 +1,15 @@
 "use client";
 
-import { File, Loader2 } from "lucide-react";
+import { File, Loader2, Trash2 } from "lucide-react";
 import type { CourseResource } from "@marker/shared";
-import { useCourseResources } from "@/hooks/use-course-resources";
+import {
+  useCourseResources,
+  useDeleteResource,
+} from "@/hooks/use-course-resources";
+import { useAuth } from "@/context/auth-context";
+import { Button } from "@/components/ui/button";
+import { DeleteDialog } from "@/components/ui/delete-dialog";
+import { useState } from "react";
 
 function formatBytes(bytes: number, decimals = 1) {
   if (!+bytes) return "0 Bytes";
@@ -15,14 +22,33 @@ function formatBytes(bytes: number, decimals = 1) {
 
 interface ResourcesTabProps {
   courseId: string;
-  isLecturer?: boolean;
 }
 
-function FileRow({ resource }: { resource: CourseResource }) {
+function FileRow({
+  resource,
+  onDelete,
+}: {
+  resource: CourseResource;
+  onDelete: (r: CourseResource) => void;
+}) {
+  const { user } = useAuth();
+
   let fileUrl = resource.fileUrl;
-  if ((fileUrl.includes("localhost") || fileUrl.includes("minio")) && typeof window !== "undefined") {
-    fileUrl = fileUrl.replace(/https?:\/\/(localhost|minio):\d+/, `http://${window.location.hostname}:9000`);
+  if (
+    (fileUrl.includes("localhost") || fileUrl.includes("minio")) &&
+    typeof window !== "undefined"
+  ) {
+    fileUrl = fileUrl.replace(
+      /https?:\/\/(localhost|minio):\d+/,
+      `http://${window.location.hostname}:9000`,
+    );
   }
+
+  const handleDeleteFile = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDelete(resource);
+  };
 
   return (
     <a
@@ -36,15 +62,35 @@ function FileRow({ resource }: { resource: CourseResource }) {
       <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors">
         {resource.title}
       </span>
-      <span className="text-[11px] text-card-foreground/40 shrink-0 ml-auto">
+      <span className="text-[11px] text-card-foreground/70 shrink-0 ml-auto">
         {formatBytes(resource.fileSize)}
       </span>
+      {user?.role === "LECTURER" && (
+        <Button
+          variant={"destructive"}
+          size="icon"
+          className="h-8 w-8 ml-2"
+          onClick={handleDeleteFile}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      )}
     </a>
   );
 }
 
 export function ResourcesTab({ courseId }: ResourcesTabProps) {
+  const [resourceToDelete, setResourceToDelete] =
+    useState<CourseResource | null>(null);
   const { data: resources = [], isLoading } = useCourseResources(courseId);
+  const { mutateAsync: deleteResource } = useDeleteResource(courseId);
+
+  const handleConfirmDelete = async () => {
+    if (resourceToDelete) {
+      await deleteResource(resourceToDelete.id);
+      setResourceToDelete(null);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -64,11 +110,29 @@ export function ResourcesTab({ courseId }: ResourcesTabProps) {
         ) : (
           <div className="flex flex-col gap-0.5">
             {resources.map((res) => (
-              <FileRow key={res.id} resource={res} />
+              <FileRow
+                key={res.id}
+                resource={res}
+                onDelete={(r) => setResourceToDelete(r)}
+              />
             ))}
           </div>
         )}
       </div>
+
+      <DeleteDialog
+        open={!!resourceToDelete}
+        onOpenChange={(open) => !open && setResourceToDelete(null)}
+        title="Delete Resource"
+        description={
+          <>
+            Are you sure you want to delete{" "}
+            <span className="font-semibold">{resourceToDelete?.title}</span>?
+            This action cannot be undone.
+          </>
+        }
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
