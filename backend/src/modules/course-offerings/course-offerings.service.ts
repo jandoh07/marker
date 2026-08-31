@@ -26,6 +26,8 @@ export class CourseOfferingsService {
     termId: string | undefined,
     institutionId: string,
     pagination: { page: number; limit: number },
+    userId: string,
+    role: string,
     search?: string,
   ) {
     let resolvedTermId = termId;
@@ -57,6 +59,8 @@ export class CourseOfferingsService {
       resolvedTermId,
       institutionId,
       pagination,
+      userId,
+      role,
       search,
     );
   }

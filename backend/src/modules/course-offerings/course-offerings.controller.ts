@@ -28,6 +28,8 @@ export const listCourseOfferingsController = async (
       query.termId,
       req.tenantId!,
       { page: query.page, limit: query.limit },
+      req.userId!,
+      req.role!,
       query.search,
     );
 

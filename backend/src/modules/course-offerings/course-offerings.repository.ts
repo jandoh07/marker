@@ -5,6 +5,8 @@ export class CourseOfferingsRepository {
     termId: string,
     institutionId: string,
     pagination: { page: number; limit: number },
+    userId: string,
+    role: string,
     search?: string,
   ) {
     const { page, limit } = pagination;
@@ -30,6 +32,10 @@ export class CourseOfferingsRepository {
     const where: any = {
       termId,
       course: { institutionId },
+      ...(role === 'LECTURER' ? { lecturerId: userId } : {}),
+      ...(role === 'STUDENT'
+        ? { enrollments: { some: { userId: userId } } }
+        : {}),
       ...(search?.trim()
         ? {
             OR: [
@@ -109,18 +115,14 @@ export class CourseOfferingsRepository {
 
     const lecturerMap = new Map(lecturers.map((l) => [l.id, l]));
 
-    const formattedOfferings = offerings.map((o) => ({
-      id: o.id,
-      courseId: o.courseId,
-      termId: o.termId,
-      lecturerId: o.lecturerId,
-      course: o.course,
-      term: o.term,
-      lecturer: lecturerMap.get(o.lecturerId) || null,
-      enrollmentsCount: o._count.enrollments,
-      createdAt: o.createdAt.toISOString(),
-      updatedAt: o.updatedAt?.toISOString(),
-    }));
+    const formattedOfferings = offerings.map((o) => {
+      const { _count, ...rest } = o;
+      return {
+        ...rest,
+        lecturer: lecturerMap.get(o.lecturerId) || null,
+        enrollmentsCount: _count.enrollments,
+      };
+    });
 
     return {
       offerings: formattedOfferings,
@@ -180,17 +182,12 @@ export class CourseOfferingsRepository {
       },
     });
 
+    const { _count, ...rest } = offering;
+
     return {
-      id: offering.id,
-      courseId: offering.courseId,
-      termId: offering.termId,
-      lecturerId: offering.lecturerId,
-      course: offering.course,
-      term: offering.term,
+      ...rest,
       lecturer: lecturer || null,
-      enrollmentsCount: offering._count.enrollments,
-      createdAt: offering.createdAt.toISOString(),
-      updatedAt: offering.updatedAt?.toISOString(),
+      enrollmentsCount: _count.enrollments,
     };
   }
 
