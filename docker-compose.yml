@@ -68,8 +68,7 @@ services:
     entrypoint: >
       /bin/sh -c "
       /usr/bin/mc alias set myminio http://minio:9000 minio password;
-      /usr/bin/mc rm -r --force myminio/marker-resources || true;
-      /usr/bin/mc mb myminio/marker-resources;
+      /usr/bin/mc mb myminio/marker-resources || true;
       /usr/bin/mc anonymous set public myminio/marker-resources;
       exit 0;
       "
