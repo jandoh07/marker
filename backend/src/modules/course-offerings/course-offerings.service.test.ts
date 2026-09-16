@@ -120,14 +120,14 @@ describe('CourseOfferingsService', () => {
     const result = await service.list(termId, institutionId, {
       page: 1,
       limit: 20,
-    });
+    }, "test-user-id", "STUDENT");
     expect(result.offerings).toHaveLength(1);
     expect(result.offerings[0].course.code).toBe('CS201');
   });
 
   it('should throw 404 if academic term is not found during list', async () => {
     await expect(
-      service.list('invalid-term', institutionId, { page: 1, limit: 20 }),
+      service.list('invalid-term', institutionId, { page: 1, limit: 20 }, "test-user-id", "STUDENT"),
     ).rejects.toThrow('Academic term not found.');
   });
 

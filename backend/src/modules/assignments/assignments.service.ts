@@ -6,8 +6,16 @@ import { Prisma } from '../../generated/prisma/client.ts';
 import { randomUUID } from 'node:crypto';
 
 export class AssignmentsService {
-  private assignmentsRepository = new AssignmentsRepository();
-  private courseOfferingsRepository = new CourseOfferingsRepository();
+  private assignmentsRepository: AssignmentsRepository;
+  private courseOfferingsRepository: CourseOfferingsRepository;
+
+  constructor(
+    assignmentsRepository = new AssignmentsRepository(),
+    courseOfferingsRepository = new CourseOfferingsRepository()
+  ) {
+    this.assignmentsRepository = assignmentsRepository;
+    this.courseOfferingsRepository = courseOfferingsRepository;
+  }
 
   async create(
     offeringId: string,

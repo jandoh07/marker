@@ -1,5 +1,5 @@
-import type { Request, Response, NextFunction } from 'express';
 import { AssignmentsService } from './assignments.service.ts';
+import type { Request, Response, NextFunction } from 'express';
 import {
   createAssignmentSchema,
   updateAssignmentSchema,
