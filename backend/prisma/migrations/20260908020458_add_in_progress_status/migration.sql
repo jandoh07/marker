@@ -1,0 +1,7 @@
+-- AlterEnum
+ALTER TYPE "AttemptStatus" ADD VALUE 'IN_PROGRESS';
+
+-- AlterTable
+ALTER TABLE "QuizAttempt" ALTER COLUMN "status" SET DEFAULT 'IN_PROGRESS',
+ALTER COLUMN "submittedAt" DROP NOT NULL,
+ALTER COLUMN "submittedAt" DROP DEFAULT;
