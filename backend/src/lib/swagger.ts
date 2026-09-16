@@ -13,6 +13,7 @@ import { courseOfferingsRegistry } from '../modules/course-offerings/course-offe
 import { enrollmentsRegistry } from '../modules/enrollments/enrollments.swagger.ts';
 import { courseResourcesRegistry } from '../modules/course-resources/course-resources.swagger.ts';
 import { assignmentsRegistry } from '../modules/assignments/assignments.swagger.ts';
+import { quizzesRegistry } from '../modules/quizzes/quizzes.swagger.ts';
 import { env } from '../config/env.ts';
 import { z } from 'zod';
 
@@ -73,6 +74,7 @@ const generator = new OpenApiGeneratorV3([
   ...enrollmentsRegistry.definitions,
   ...courseResourcesRegistry.definitions,
   ...assignmentsRegistry.definitions,
+  ...quizzesRegistry.definitions,
 ]);
 const openApiDocument = generator.generateDocument({
   openapi: '3.0.0',

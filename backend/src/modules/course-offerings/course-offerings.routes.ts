@@ -12,6 +12,7 @@ import {
 import { enrollmentsRouter } from '../enrollments/enrollments.routes.ts';
 import { courseResourcesRouter } from '../course-resources/course-resources.routes.ts';
 import { assignmentsRouter } from '../assignments/assignments.routes.ts';
+import { quizzesRouter } from '../quizzes/quizzes.routes.ts';
 
 export const courseOfferingsRouter = Router();
 
@@ -35,3 +36,4 @@ courseOfferingsRouter.delete(
 courseOfferingsRouter.use('/:offeringId/enrollments', enrollmentsRouter);
 courseOfferingsRouter.use('/:offeringId/resources', courseResourcesRouter);
 courseOfferingsRouter.use('/:offeringId/assignments', assignmentsRouter);
+courseOfferingsRouter.use('/:offeringId/quizzes', quizzesRouter);
