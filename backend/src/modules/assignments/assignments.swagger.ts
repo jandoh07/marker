@@ -42,6 +42,10 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    400: { description: 'Validation failed' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Lecturer role required' },
+    404: { description: 'Course offering not found' },
   },
 });
 
@@ -65,6 +69,8 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    401: { description: 'Access token missing or invalid' },
+    404: { description: 'Course offering not found' },
   },
 });
 
@@ -89,6 +95,8 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    401: { description: 'Access token missing or invalid' },
+    404: { description: 'Assignment not found' },
   },
 });
 
@@ -120,6 +128,10 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    400: { description: 'Validation failed' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Lecturer role required' },
+    404: { description: 'Assignment not found' },
   },
 });
 
@@ -136,9 +148,10 @@ assignmentsRegistry.registerPath({
     }),
   },
   responses: {
-    200: {
-      description: 'Assignment deleted successfully',
-    },
+    200: { description: 'Assignment deleted successfully' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Lecturer role required' },
+    404: { description: 'Assignment not found' },
   },
 });
 
@@ -169,6 +182,10 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    400: { description: 'Missing fileType or fileExt' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Lecturer role required' },
+    404: { description: 'Course offering not found' },
   },
 });
 
@@ -193,6 +210,9 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Lecturer role required' },
+    404: { description: 'Assignment not found' },
   },
 });
 
@@ -224,6 +244,10 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    400: { description: 'Validation failed or assignment is past due' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Student role required' },
+    404: { description: 'Assignment not found' },
   },
 });
 
@@ -255,6 +279,10 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    400: { description: 'Missing fileType or fileExt' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Student role required' },
+    404: { description: 'Assignment not found' },
   },
 });
 
@@ -287,5 +315,9 @@ assignmentsRegistry.registerPath({
         },
       },
     },
+    400: { description: 'Validation failed' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Forbidden — Lecturer role required' },
+    404: { description: 'Submission not found' },
   },
 });
