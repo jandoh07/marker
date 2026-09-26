@@ -11,6 +11,7 @@ export class QuizzesRepository {
         title: quizData.title,
         description: quizData.description,
         durationMins: quizData.durationMins,
+        startTime: quizData.startTime ? new Date(quizData.startTime) : null,
         dueDate: new Date(quizData.dueDate),
         courseOfferingId,
         questions: {
@@ -98,6 +99,8 @@ export class QuizzesRepository {
       updateData.description = data.description;
     if (data.durationMins !== undefined)
       updateData.durationMins = data.durationMins;
+    if (data.startTime !== undefined)
+      updateData.startTime = data.startTime ? new Date(data.startTime) : null;
     if (data.dueDate !== undefined) updateData.dueDate = new Date(data.dueDate);
 
     return prisma.quiz.update({

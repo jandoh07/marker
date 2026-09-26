@@ -3,6 +3,7 @@ model Quiz {
     title        String
     description  String?
     durationMins Int
+    startTime    DateTime?
     dueDate      DateTime
 
     courseOfferingId String

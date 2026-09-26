@@ -39,10 +39,19 @@ export class QuizzesService {
 
   async list(courseOfferingId: string, role: string) {
     const includeAnswers = role === 'LECTURER';
-    return this.quizzesRepository.findAllByOffering(
+    const quizzes = await this.quizzesRepository.findAllByOffering(
       courseOfferingId,
       includeAnswers,
     );
+
+    if (role === 'STUDENT') {
+      const now = new Date();
+      return quizzes.filter(
+        (quiz: any) => !quiz.startTime || new Date(quiz.startTime) <= now,
+      );
+    }
+
+    return quizzes;
   }
 
   async get(quizId: string, courseOfferingId: string, role: string) {
@@ -102,6 +111,10 @@ export class QuizzesService {
 
     if (new Date() > new Date(quiz.dueDate)) {
       throw new AppError(400, 'Quiz is past due.');
+    }
+
+    if (quiz.startTime && new Date() < new Date(quiz.startTime)) {
+      throw new AppError(400, 'Quiz is not yet available.');
     }
 
     const existingAttempt = await this.quizzesRepository.findAttempt(
