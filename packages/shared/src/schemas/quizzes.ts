@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const QuestionType = z.enum(["MULTIPLE_CHOICE", "SHORT_ANSWER"]);
+export const QuestionType = z.enum(["MULTIPLE_CHOICE", "FILL_IN", "THEORY"]);
 export type QuestionTypeEnum = z.infer<typeof QuestionType>;
 
 export const createQuizOptionSchema = z.object({
@@ -14,6 +14,7 @@ export const createQuizQuestionSchema = z.object({
   id: z.string().optional(),
   type: QuestionType,
   questionText: z.string().min(1, "Question text is required"),
+  expectedAnswer: z.string().nullable().optional(),
   points: z.number().min(0).default(1),
   order: z.number().int().min(0).default(0),
   options: z.array(createQuizOptionSchema).optional(),
@@ -23,6 +24,7 @@ export const createQuizSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().nullable().optional(),
   durationMins: z.number().int().min(1, "Duration must be at least 1 minute"),
+  startTime: z.iso.datetime().nullable().optional(),
   dueDate: z.iso.datetime(),
   questions: z.array(createQuizQuestionSchema).optional(),
 });
@@ -54,6 +56,7 @@ export const quizQuestionResponseSchema = z.object({
   quizId: z.uuid(),
   type: QuestionType,
   questionText: z.string(),
+  expectedAnswer: z.string().nullable(),
   points: z.number(),
   order: z.number().int(),
   createdAt: z.iso.datetime(),
@@ -65,6 +68,7 @@ export const quizResponseSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   durationMins: z.number().int(),
+  startTime: z.iso.datetime().nullable(),
   dueDate: z.iso.datetime(),
   courseOfferingId: z.uuid(),
   createdAt: z.iso.datetime(),
@@ -119,23 +123,6 @@ export const quizResponseItemSingleResponseSchema = z.object({
   data: quizResponseItemSchema,
 });
 
-export const quizImportResultSchema = z.object({
-  created: z.number().int(),
-  skipped: z.number().int(),
-  errors: z.array(
-    z.object({
-      row: z.number().int(),
-      data: z.record(z.string(), z.string()),
-      messages: z.array(z.string()),
-    }),
-  ),
-});
-
-export const quizImportResultResponseSchema = z.object({
-  message: z.string().optional(),
-  data: quizImportResultSchema,
-});
-
 export type CreateQuizRequest = z.infer<typeof createQuizSchema>;
 export type UpdateQuizRequest = z.infer<typeof updateQuizSchema>;
 export type SaveQuizResponseRequest = z.infer<typeof saveQuizResponseSchema>;
@@ -154,8 +141,4 @@ export type QuizAttemptListResponse = z.infer<
 export type QuizResponseItem = z.infer<typeof quizResponseItemSchema>;
 export type QuizResponseItemSingleResponse = z.infer<
   typeof quizResponseItemSingleResponseSchema
->;
-export type QuizImportResult = z.infer<typeof quizImportResultSchema>;
-export type QuizImportResultResponse = z.infer<
-  typeof quizImportResultResponseSchema
 >;
