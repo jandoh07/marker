@@ -11,7 +11,6 @@ import {
   quizAttemptSingleResponseSchema,
   quizAttemptListResponseSchema,
   quizResponseItemSingleResponseSchema,
-  quizImportResultResponseSchema,
 } from '@marker/shared';
 
 export const quizzesRegistry = new OpenAPIRegistry();
@@ -289,7 +288,7 @@ quizzesRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts/{attemptId}/questions/{questionId}/grade',
   tags: ['Quizzes'],
-  summary: 'Grade a short answer response (Lecturer)',
+  summary: 'Grade a written/fill-in response (Lecturer)',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -322,47 +321,3 @@ quizzesRegistry.registerPath({
   },
 });
 
-quizzesRegistry.registerPath({
-  method: 'post',
-  path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/questions/import',
-  tags: ['Quizzes'],
-  summary: 'Bulk import questions from CSV (Lecturer)',
-  description:
-    'Upload a CSV file to append questions to an existing quiz. ' +
-    'Valid rows are inserted; invalid rows are reported in the errors array without blocking the rest. ' +
-    'Expected columns: type, questionText, points (optional, default 1), ' +
-    'optionA–optionD (MCQ only), correct (A/B/C/D, MCQ only).',
-  security: [{ bearerAuth: [] }],
-  request: {
-    params: z.object({
-      offeringId: z.uuid(),
-      quizId: z.uuid(),
-    }),
-    body: {
-      content: {
-        'multipart/form-data': {
-          schema: z.object({
-            file: z.string().openapi({
-              format: 'binary',
-              description: 'CSV file containing question rows',
-            }),
-          }),
-        },
-      },
-    },
-  },
-  responses: {
-    200: {
-      description: 'Import processed — see created/skipped/errors in response',
-      content: {
-        'application/json': {
-          schema: quizImportResultResponseSchema,
-        },
-      },
-    },
-    400: { description: 'No file uploaded or CSV is empty/invalid' },
-    401: { description: 'Access token missing or invalid' },
-    403: { description: 'Forbidden — Lecturer role required' },
-    404: { description: 'Quiz not found' },
-  },
-});

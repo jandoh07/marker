@@ -226,32 +226,4 @@ export const gradeResponseController = async (
   }
 };
 
-export const importQuestionsController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    if (!req.file) {
-      res.status(400).json({ error: 'CSV file is required.' });
-      return;
-    }
-
-    const offeringId = req.params.offeringId as string;
-    const quizId = req.params.quizId as string;
-
-    const result = await quizzesService.importQuestionsFromCsv(
-      quizId,
-      offeringId,
-      req.file.buffer,
-    );
-
-    res.status(200).json({
-      message: `Import complete: ${result.created} question(s) added, ${result.skipped} skipped.`,
-      data: result,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
 

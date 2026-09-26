@@ -18,6 +18,7 @@ export class QuizzesRepository {
           create: questions?.map((q, idx) => ({
             type: q.type,
             questionText: q.questionText,
+            expectedAnswer: q.expectedAnswer ?? null,
             points: q.points,
             order: q.order ?? idx,
             options: {
@@ -257,46 +258,5 @@ export class QuizzesRepository {
         status,
       },
     });
-  }
-
-  async countQuestions(quizId: string): Promise<number> {
-    return prisma.quizQuestion.count({ where: { quizId } });
-  }
-
-  async addQuestions(
-    quizId: string,
-    questions: Array<{
-      type: 'MULTIPLE_CHOICE' | 'SHORT_ANSWER';
-      questionText: string;
-      points: number;
-      order: number;
-      options?: Array<{
-        optionText: string;
-        isCorrect: boolean;
-        order: number;
-      }>;
-    }>,
-  ) {
-    return prisma.$transaction(
-      questions.map((q) =>
-        prisma.quizQuestion.create({
-          data: {
-            quizId,
-            type: q.type,
-            questionText: q.questionText,
-            points: q.points,
-            order: q.order,
-            options: {
-              create: q.options?.map((opt) => ({
-                optionText: opt.optionText,
-                isCorrect: opt.isCorrect,
-                order: opt.order,
-              })),
-            },
-          },
-          include: { options: true },
-        }),
-      ),
-    );
   }
 }

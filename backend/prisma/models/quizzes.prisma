@@ -18,7 +18,8 @@ model Quiz {
 
 enum QuestionType {
     MULTIPLE_CHOICE
-    SHORT_ANSWER
+    FILL_IN
+    THEORY
 }
 
 model QuizQuestion {
@@ -26,8 +27,9 @@ model QuizQuestion {
     quizId String
     quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
-    type         QuestionType @default(MULTIPLE_CHOICE)
-    questionText String
+    type           QuestionType @default(MULTIPLE_CHOICE)
+    questionText   String
+    expectedAnswer String?
     points       Float        @default(1.0)
     order        Int          @default(0)
 

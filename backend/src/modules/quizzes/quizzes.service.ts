@@ -1,12 +1,10 @@
 import { QuizzesRepository } from './quizzes.repository.ts';
 import { AppError } from '../../lib/error.ts';
-import { parse } from 'csv-parse/sync';
 import type {
   CreateQuizRequest,
   UpdateQuizRequest,
   SaveQuizResponseRequest,
   GradeQuizResponseRequest,
-  QuizImportResult,
 } from '@marker/shared';
 import { CourseOfferingsRepository } from '../course-offerings/course-offerings.repository.ts';
 
@@ -206,7 +204,7 @@ export class QuizzesService {
     }
 
     let totalScore = 0;
-    let hasShortAnswers = false;
+    let needsManualGrading = false;
 
     for (const question of quiz.questions) {
       const response = attempt.responses.find(
@@ -242,13 +240,43 @@ export class QuizzesService {
             0,
           );
         }
+      } else if (question.type === 'FILL_IN') {
+        const expected = question.expectedAnswer?.trim().toLowerCase() ?? '';
+        if (expected) {
+          const studentAnswer =
+            response?.writtenAnswer?.trim().toLowerCase() ?? '';
+          const isCorrect = studentAnswer === expected;
+          const pointsAwarded = isCorrect ? question.points : 0;
+          totalScore += pointsAwarded;
+
+          if (response) {
+            await this.quizzesRepository.updateResponsePoints(
+              attemptId,
+              question.id,
+              pointsAwarded,
+            );
+          } else {
+            await this.quizzesRepository.upsertResponse(
+              attemptId,
+              question.id,
+              {},
+            );
+            await this.quizzesRepository.updateResponsePoints(
+              attemptId,
+              question.id,
+              0,
+            );
+          }
+        } else {
+          needsManualGrading = true;
+        }
       } else {
-        hasShortAnswers = true;
+        needsManualGrading = true;
       }
     }
 
-    const status = hasShortAnswers ? 'SUBMITTED' : 'GRADED';
-    const finalScore = hasShortAnswers ? null : totalScore;
+    const status = needsManualGrading ? 'SUBMITTED' : 'GRADED';
+    const finalScore = needsManualGrading ? null : totalScore;
 
     return this.quizzesRepository.submitAttempt(attemptId, finalScore, status);
   }
@@ -344,167 +372,5 @@ export class QuizzesService {
     }
 
     return updatedAttempt;
-  }
-
-  async importQuestionsFromCsv(
-    quizId: string,
-    courseOfferingId: string,
-    csvBuffer: Buffer,
-  ): Promise<QuizImportResult> {
-    const quiz = await this.quizzesRepository.findById(
-      quizId,
-      courseOfferingId,
-      true,
-    );
-    if (!quiz) {
-      throw new AppError(404, 'Quiz not found.');
-    }
-
-    let records: Record<string, string>[];
-    try {
-      records = parse(csvBuffer, {
-        columns: true,
-        skip_empty_lines: true,
-        trim: true,
-        relax_column_count: true,
-      });
-    } catch {
-      throw new AppError(400, 'Invalid CSV file format.');
-    }
-
-    if (!records || records.length === 0) {
-      throw new AppError(400, 'CSV file is empty.');
-    }
-
-    const orderOffset = await this.quizzesRepository.countQuestions(quizId);
-
-    const OPTION_KEYS = ['A', 'B', 'C', 'D'] as const;
-
-    const toInsert: Array<{
-      type: 'MULTIPLE_CHOICE' | 'SHORT_ANSWER';
-      questionText: string;
-      points: number;
-      order: number;
-      options?: Array<{
-        optionText: string;
-        isCorrect: boolean;
-        order: number;
-      }>;
-    }> = [];
-
-    const errors: QuizImportResult['errors'] = [];
-    let skipped = 0;
-
-    for (let i = 0; i < records.length; i++) {
-      const raw = records[i];
-      const rowNum = i + 1;
-
-      const type = (
-        raw.type ??
-        raw.Type ??
-        raw.question_type ??
-        raw.questionType ??
-        ''
-      ).toUpperCase();
-
-      const questionText =
-        raw.questionText ??
-        raw.question_text ??
-        raw.QuestionText ??
-        raw.question ??
-        raw.Question ??
-        '';
-
-      const pointsRaw =
-        raw.points ?? raw.Points ?? raw.mark ?? raw.marks ?? '1';
-      const points = parseFloat(pointsRaw);
-
-      const rowMessages: string[] = [];
-
-      if (type !== 'MULTIPLE_CHOICE' && type !== 'SHORT_ANSWER') {
-        rowMessages.push(
-          `type: must be MULTIPLE_CHOICE or SHORT_ANSWER (got "${raw.type ?? ''}")`,
-        );
-      }
-      if (!questionText) {
-        rowMessages.push('questionText: is required');
-      }
-      if (isNaN(points) || points < 0) {
-        rowMessages.push('points: must be a non-negative number');
-      }
-
-      if (rowMessages.length > 0) {
-        errors.push({
-          row: rowNum,
-          data: raw as Record<string, string>,
-          messages: rowMessages,
-        });
-        skipped++;
-        continue;
-      }
-
-      let options:
-        | Array<{ optionText: string; isCorrect: boolean; order: number }>
-        | undefined;
-
-      if (type === 'MULTIPLE_CHOICE') {
-        const correctLetter = (
-          raw.correct ??
-          raw.Correct ??
-          raw.answer ??
-          raw.Answer ??
-          ''
-        ).toUpperCase();
-
-        const builtOptions: Array<{
-          optionText: string;
-          isCorrect: boolean;
-          order: number;
-        }> = [];
-        for (let k = 0; k < OPTION_KEYS.length; k++) {
-          const letter = OPTION_KEYS[k];
-          const text =
-            raw[`option${letter}`] ??
-            raw[`Option${letter}`] ??
-            raw[`option_${letter.toLowerCase()}`] ??
-            '';
-          if (text) {
-            builtOptions.push({
-              optionText: text,
-              isCorrect: correctLetter === letter,
-              order: k,
-            });
-          }
-        }
-
-        if (builtOptions.length < 2) {
-          errors.push({
-            row: rowNum,
-            data: raw as Record<string, string>,
-            messages: [
-              'MULTIPLE_CHOICE questions require at least optionA and optionB',
-            ],
-          });
-          skipped++;
-          continue;
-        }
-
-        options = builtOptions;
-      }
-
-      toInsert.push({
-        type: type as 'MULTIPLE_CHOICE' | 'SHORT_ANSWER',
-        questionText,
-        points,
-        order: orderOffset + toInsert.length,
-        options,
-      });
-    }
-
-    if (toInsert.length > 0) {
-      await this.quizzesRepository.addQuestions(quizId, toInsert);
-    }
-
-    return { created: toInsert.length, skipped, errors };
   }
 }
