@@ -101,7 +101,6 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          {/* <SidebarGroupLabel>Manage</SidebarGroupLabel> */}
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => {

@@ -176,3 +176,7 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in oklch, var(--color-popover) 65%, white);
 }
+
+input[type="datetime-local"] {
+  color-scheme: dark;
+}
