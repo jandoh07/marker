@@ -2,7 +2,6 @@ import { AssignmentView } from "@/components/courses/assignments/assignment-view
 
 interface AssignmentPageProps {
   params: Promise<{
-    subdomain: string;
     courseId: string;
     assignmentId: string;
   }>;

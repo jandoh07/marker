@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
+  EllipsisVertical,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -53,8 +54,8 @@ export function AssignmentDetails({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-      <div className="p-4 sm:p-6 flex flex-col gap-6">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+      <div className="p-4 flex flex-col gap-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-card-foreground">
@@ -81,8 +82,8 @@ export function AssignmentDetails({
 
           {isLecturer && (
             <DropdownMenu>
-              <DropdownMenuTrigger className="shrink-0 -mr-2 p-2 hover:bg-card-foreground/20 rounded-md">
-                <MoreHorizontal className="h-5 w-5 text-card-foreground/70" />
+              <DropdownMenuTrigger className="shrink-0 rounded-md -mr-1.5 p-0.5 hover:bg-card-foreground/20">
+                <EllipsisVertical className="h-5 w-5 text-card-foreground/70 hover:text-card-foreground" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem

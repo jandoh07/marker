@@ -12,6 +12,7 @@ import { QuizzesTab } from "./quizzes-tab";
 import { OverviewTab } from "./overview-tab";
 import { useUploadResource } from "@/hooks/use-course-resources";
 import { CreateAssignmentDialog } from "../assignments/create-assignment-dialog";
+import { CreateQuizDialog } from "../quizzes/create-quiz-dialog";
 
 type TabType = "overview" | "resources" | "assignments" | "quizzes";
 
@@ -25,6 +26,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
   const initialTab = (searchParams.get("tab") as TabType) || "overview";
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [isCreateAssignmentOpen, setIsCreateAssignmentOpen] = useState(false);
+  const [isCreateQuizOpen, setIsCreateQuizOpen] = useState(false);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab") as TabType;
@@ -107,7 +109,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
     } else if (activeTab === "assignments") {
       setIsCreateAssignmentOpen(true);
     } else if (activeTab === "quizzes") {
-      // Logic for creating a quiz
+      setIsCreateQuizOpen(true);
     }
   };
 
@@ -166,7 +168,11 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
           <AssignmentsTab courseId={courseId} isLecturer={isLecturer} />
         )}
         {activeTab === "quizzes" && (
-          <QuizzesTab courseId={courseId} isLecturer={isLecturer} />
+          <QuizzesTab
+            courseId={courseId}
+            isLecturer={isLecturer}
+            onCreateQuiz={() => setIsCreateQuizOpen(true)}
+          />
         )}
       </div>
 
@@ -189,6 +195,12 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
         courseId={courseId}
         open={isCreateAssignmentOpen}
         onOpenChange={setIsCreateAssignmentOpen}
+      />
+
+      <CreateQuizDialog
+        courseId={courseId}
+        open={isCreateQuizOpen}
+        onOpenChange={setIsCreateQuizOpen}
       />
     </div>
   );

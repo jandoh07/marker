@@ -72,11 +72,8 @@ export const useUpdateAssignment = (offeringId: string) => {
       );
       return res.data.data;
     },
-    onSuccess: (_, { assignmentId }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["assignments", offeringId] });
-      queryClient.invalidateQueries({
-        queryKey: ["assignments", offeringId, assignmentId],
-      });
     },
   });
 };
@@ -95,10 +92,6 @@ export const useDeleteAssignment = (offeringId: string) => {
     },
   });
 };
-
-// ========================
-// Assignment Submissions Hooks
-// ========================
 
 export const useAssignmentSubmissions = (
   offeringId: string,
@@ -132,7 +125,6 @@ export const useSubmitAssignment = (
       return res.data.data;
     },
     onSuccess: () => {
-      // Invalidate the assignment so the user's submission shows up
       queryClient.invalidateQueries({
         queryKey: ["assignments", offeringId, assignmentId],
       });
@@ -162,10 +154,6 @@ export const useGradeSubmission = (
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["assignment-submissions", offeringId, assignmentId],
-      });
-      // also invalidate the single assignment for students
-      queryClient.invalidateQueries({
-        queryKey: ["assignments", offeringId, assignmentId],
       });
     },
   });

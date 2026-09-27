@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { formatShortDate } from "./mock-data";
+import { formatShortDate } from "@/lib/utils";
 import { useAssignments } from "@/hooks/use-assignments";
 import { Loader2, FileText, CheckCircle2 } from "lucide-react";
 
@@ -41,7 +41,7 @@ export function AssignmentsTab({ courseId, isLecturer }: AssignmentsTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-border/80 bg-card divide-y divide-border/60 overflow-hidden">
+      <div className="rounded-xl border border-border/80 bg-card divide-y divide-border/30 overflow-hidden">
         {assignments.map((asg) => {
           return (
             <div
@@ -58,7 +58,7 @@ export function AssignmentsTab({ courseId, isLecturer }: AssignmentsTabProps) {
               className="px-4 py-3 flex items-center gap-3 hover:bg-card-foreground/3 transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 w-full">
-                <FileText className="h-5 w-5 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
+                <FileText className="h-5 w-5 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
                 <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors flex-1">
                   {asg.title}
                 </span>
@@ -78,10 +78,10 @@ export function AssignmentsTab({ courseId, isLecturer }: AssignmentsTabProps) {
                   </>
                 ) : (
                   <>
-                    <span className="hidden sm:inline font-medium">Max Score: {asg.maxScore}</span>
-                    <span>
-                      Due: {formatShortDate(asg.dueDate)}
+                    <span className="hidden sm:inline font-medium">
+                      Max Score: {asg.maxScore}
                     </span>
+                    <span>Due: {formatShortDate(asg.dueDate)}</span>
                   </>
                 )}
 

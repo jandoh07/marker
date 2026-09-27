@@ -56,13 +56,13 @@ function FileRow({
       download
       target="_blank"
       rel="noopener noreferrer"
-      className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-card-foreground/4 transition-colors group cursor-pointer"
+      className={`w-full flex items-center gap-3 px-4 ${user?.role === "LECTURER" ? "py-1.5" : "py-3"} hover:bg-card-foreground/4 transition-colors group cursor-pointer`}
     >
-      <File className="h-4 w-4 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
+      <File className="h-5 w-5 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
       <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors">
         {resource.title}
       </span>
-      <span className="text-[11px] text-card-foreground/70 shrink-0 ml-auto">
+      <span className="text-[11px] text-card-foreground/80 shrink-0 ml-auto">
         {formatBytes(resource.fileSize)}
       </span>
       {user?.role === "LECTURER" && (
@@ -102,13 +102,13 @@ export function ResourcesTab({ courseId }: ResourcesTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-border/80 bg-card p-2 shadow-xs">
+      <div className="rounded-xl border border-border/80 bg-card shadow-xs overflow-hidden">
         {resources.length === 0 ? (
           <div className="text-center py-8 text-sm text-card-foreground/50">
             No resources uploaded yet.
           </div>
         ) : (
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-0.5 divide-y divide-border/30">
             {resources.map((res) => (
               <FileRow
                 key={res.id}

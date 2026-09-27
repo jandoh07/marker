@@ -1,99 +1,95 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { ChevronRight, FileQuestion, Loader2, Plus } from "lucide-react";
+import { formatShortDate } from "@/lib/utils";
+import { useQuizzes } from "@/hooks/use-quizzes";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { formatDate, mockQuizzes, quizStatusMeta } from "./mock-data";
-import { QuizItem } from "./types";
+import type { QuizResponse } from "@marker/shared";
 
 interface QuizzesTabProps {
-  courseId?: string;
+  courseId: string;
   isLecturer?: boolean;
-  quizzes?: QuizItem[];
+  onCreateQuiz?: () => void;
 }
 
 export function QuizzesTab({
-  courseId: _courseId,
+  courseId,
   isLecturer = false,
-  quizzes = mockQuizzes,
+  onCreateQuiz,
 }: QuizzesTabProps) {
-  return (
-    <div className="space-y-4">
-      {/* <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-card">Quizzes & Assessments</h2>
-        {isLecturer && (
-          <Button size="sm" className="h-8 text-xs gap-1.5 cursor-pointer">
-            <Plus className="h-3.5 w-3.5" />
+  const router = useRouter();
+  const { data: quizzes = [], isLoading } = useQuizzes(courseId);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (quizzes.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-center border border-border/80 bg-card rounded-xl">
+        <FileQuestion className="h-10 w-10 text-card-foreground/50 mb-3" />
+        <h3 className="text-lg font-semibold text-card-foreground/70">
+          No Quizzes Yet
+        </h3>
+        <p className="text-sm text-card-foreground/50 mt-1">
+          {isLecturer
+            ? "Create your first quiz to get started."
+            : "No quizzes have been posted for this course."}
+        </p>
+        {isLecturer && onCreateQuiz && (
+          <Button
+            size="sm"
+            onClick={onCreateQuiz}
+            className="mt-4 gap-1.5 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
             <span>Create Quiz</span>
           </Button>
         )}
-      </div> */}
+      </div>
+    );
+  }
 
-      <div className="space-y-3">
-        {quizzes.map((quiz) => {
-          const { label, color } = quizStatusMeta(quiz.attempt);
-          const isGraded = quiz.attempt?.status === "GRADED";
-          const isSubmitted = quiz.attempt?.status === "SUBMITTED";
-          const isAvailable = !quiz.attempt;
-
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border/80 bg-card divide-y divide-border/30 overflow-hidden">
+        {quizzes.map((quiz: QuizResponse) => {
           return (
             <div
               key={quiz.id}
-              className="rounded-xl border border-border/80 bg-card p-5 hover:border-primary/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              role="button"
+              tabIndex={0}
+              onClick={() =>
+                router.push(`/courses/${courseId}/quizzes/${quiz.id}`)
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ")
+                  router.push(`/courses/${courseId}/quizzes/${quiz.id}`);
+              }}
+              className="px-4 py-3 flex items-center gap-3 hover:bg-card-foreground/3 transition-colors cursor-pointer group"
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${color}`}
-                  >
-                    {label}
-                  </span>
-                  <span className="text-xs text-card-foreground/60">
-                    Due {formatDate(quiz.dueDate)}
-                  </span>
-                </div>
-                <h4 className="text-base font-bold text-card-foreground">
+              <div className="flex items-center gap-3 w-full">
+                <FileQuestion className="h-5 w-5 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
+                <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors flex-1">
                   {quiz.title}
-                </h4>
-                {quiz.description && (
-                  <p className="text-xs text-card-foreground/60 leading-relaxed line-clamp-2">
-                    {quiz.description}
-                  </p>
-                )}
-                <div className="flex items-center gap-3 text-xs text-card-foreground/60 pt-0.5">
-                  <span>{quiz.durationMins} min</span>
-                  <span>•</span>
-                  <span>{quiz.questions.length} Questions</span>
-                </div>
+                </span>
               </div>
-
-              <div className="flex items-center gap-3 self-end sm:self-center">
-                {isGraded && quiz.attempt && (
-                  <div className="text-right text-xs">
-                    <span className="text-card-foreground/60 block">Score</span>
-                    <span className="font-bold text-emerald-500">
-                      {quiz.attempt.score}/{quiz.attempt.maxScore} (
-                      {Math.round(
-                        (quiz.attempt.score! / quiz.attempt.maxScore) * 100,
-                      )}
-                      %)
-                    </span>
-                  </div>
+              <div className="flex items-center gap-3 ml-auto shrink-0 text-xs text-card-foreground/70">
+                <span className="hidden sm:inline font-medium">
+                  {quiz.durationMins} mins
+                </span>
+                {quiz.questions && quiz.questions.length > 0 && (
+                  <span className="hidden md:inline text-card-foreground/50">
+                    • {quiz.questions.length} Qs
+                  </span>
                 )}
-                {isSubmitted && (
-                  <div className="text-right text-xs">
-                    <span className="text-card-foreground/60 block">
-                      Status
-                    </span>
-                    <span className="font-semibold text-blue-500">
-                      Awaiting review
-                    </span>
-                  </div>
-                )}
-                {isAvailable && (
-                  <Button size="sm" className="h-8 text-xs cursor-pointer">
-                    Take Quiz
-                  </Button>
-                )}
+                <span>Due: {formatShortDate(quiz.dueDate)}</span>
+                <ChevronRight className="h-4 w-4 text-card-foreground/25 group-hover:text-primary transition-colors" />
               </div>
             </div>
           );
