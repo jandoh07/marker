@@ -37,7 +37,7 @@ export function OverviewTab({ courseId }: OverviewTabProps) {
       <div className="rounded-xl border border-border/80 bg-card p-6 shadow-xs relative overflow-hidden">
         <div className="space-y-4 max-w-4xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
+            <span className="inline-flex items-center font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-card-foreground/80 text-card">
               {course.code}
             </span>
           </div>
@@ -54,7 +54,7 @@ export function OverviewTab({ courseId }: OverviewTabProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border/50">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/10 text-primary">
+              <div className="flex items-center justify-center h-10 w-10 rounded-full bg-card-foreground/10 text-card-foreground/70">
                 <User className="h-5 w-5" />
               </div>
               <div>

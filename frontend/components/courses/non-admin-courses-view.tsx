@@ -55,7 +55,6 @@ export function NonAdminCoursesView() {
   const coursesInSelectedTerm = offeringsData?.data || [];
 
   const activeTermObj = terms.find((t) => t.id === selectedTermId);
-  const isCurrentTerm = activeTermObj?.id === currentTerm?.id;
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
@@ -77,17 +76,12 @@ export function NonAdminCoursesView() {
               render={
                 <Button
                   variant="outline"
-                  className="h-10 px-3.5 gap-2 font-medium bg-card text-card-foreground hover:bg-card/80 aria-expanded:bg-card shadow-xs border-border/80 cursor-pointer"
+                  className="h-10 px-3.5 gap-2 font-medium bg-card text-card-foreground hover:text-card-foreground/80 hover:bg-card/80 aria-expanded:bg-card aria-expanded:text-card-foreground shadow-xs border-border/80 cursor-pointer"
                 >
-                  <Calendar className="h-4 w-4 text-primary shrink-0" />
+                  <Calendar className="h-4 w-4 shrink-0" />
                   <span className="truncate max-w-50 sm:max-w-none text-sm text-card-foreground">
                     {activeTermObj?.name || "Select Term"}
                   </span>
-                  {isCurrentTerm && (
-                    <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary uppercase tracking-wide">
-                      Active
-                    </span>
-                  )}
                   <ChevronDown className="h-3.5 w-3.5 opacity-60 ml-1 shrink-0" />
                 </Button>
               }
@@ -104,27 +98,21 @@ export function NonAdminCoursesView() {
                   <DropdownMenuItem
                     key={term.id}
                     onClick={() => setSelectedTermId(term.id)}
-                    className="flex items-center justify-between py-2 cursor-pointer text-popover-foreground"
+                    className={`flex items-center justify-between py-2 cursor-pointer mb-1 ${
+                      isSelected
+                        ? "font-semibold bg-popover-foreground/20 text-popover-foreground"
+                        : "font-normal text-popover-foreground"
+                    }`}
                   >
                     <div className="flex flex-col gap-0.5">
-                      <span
-                        className={`text-sm ${
-                          isSelected
-                            ? "font-semibold text-primary"
-                            : "font-normal text-popover-foreground"
-                        }`}
-                      >
-                        {term.name}
-                      </span>
+                      <span className={`text-sm`}>{term.name}</span>
                       {isCurrent && (
-                        <span className="text-[11px] text-popover-foreground/60">
+                        <span className="text-[11px] text-popover-foreground/80">
                           Current Academic Period
                         </span>
                       )}
                     </div>
-                    {isSelected && (
-                      <Check className="h-4 w-4 text-primary shrink-0 ml-2" />
-                    )}
+                    {isSelected && <Check className="h-4 w-4 shrink-0 ml-2" />}
                   </DropdownMenuItem>
                 );
               })}
@@ -162,11 +150,11 @@ export function NonAdminCoursesView() {
             >
               <div className="p-5 flex flex-col flex-1">
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/20">
+                  <span className="inline-flex items-center font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-card-foreground/80 text-card">
                     {offering.course.code}
                   </span>
                   <div className="flex items-center gap-1.5 text-xs text-card-foreground/70 font-medium">
-                    <GraduationCap className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <GraduationCap className="h-3.5 w-3.5 text-secondary shrink-0" />
                     <span className="truncate max-w-37.5">
                       {offering.lecturer
                         ? `Dr. ${offering.lecturer.firstName} ${offering.lecturer.lastName}`
@@ -179,7 +167,7 @@ export function NonAdminCoursesView() {
                   href={`/courses/${offering.id}`}
                   className="block group/title focus:outline-none"
                 >
-                  <h3 className="text-lg font-bold text-card-foreground group-hover/title:text-primary transition-colors leading-snug">
+                  <h3 className="text-lg font-bold text-card-foreground hover:text-card-foreground/70 transition-colors leading-snug">
                     {offering.course.name}
                   </h3>
                 </Link>
@@ -192,41 +180,32 @@ export function NonAdminCoursesView() {
                 <div className="grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-border/60">
                   <Link
                     href={`/courses/${offering.id}?tab=resources`}
-                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-primary/10 text-card-foreground hover:text-primary border border-border/60 hover:border-primary/30 transition-colors text-center group/btn"
+                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-card-foreground/80 text-card-foreground hover:text-card border border-border/60 transition-colors text-center"
                   >
                     <div className="flex items-center gap-1 text-xs font-semibold">
-                      <FileText className="h-3.5 w-3.5 text-card-foreground/70 group-hover/btn:text-primary transition-colors" />
-                      <span>0</span>
+                      <FileText className="h-3.5 w-3.5" />
                     </div>
-                    <span className="text-[10px] text-card-foreground/60 group-hover/btn:text-primary mt-0.5">
-                      Resources
-                    </span>
+                    <span className="text-[10px] mt-0.5">Resources</span>
                   </Link>
 
                   <Link
                     href={`/courses/${offering.id}?tab=assignments`}
-                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-primary/10 text-card-foreground hover:text-primary border border-border/60 hover:border-primary/30 transition-colors text-center group/btn"
+                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-card-foreground/80 text-card-foreground hover:text-card border border-border/60 transition-colors text-center"
                   >
                     <div className="flex items-center gap-1 text-xs font-semibold">
-                      <CheckSquare className="h-3.5 w-3.5 text-card-foreground/70 group-hover/btn:text-primary transition-colors" />
-                      <span>0</span>
+                      <CheckSquare className="h-3.5 w-3.5" />
                     </div>
-                    <span className="text-[10px] text-card-foreground/60 group-hover/btn:text-primary mt-0.5">
-                      Assignments
-                    </span>
+                    <span className="text-[10px] mt-0.5">Assignments</span>
                   </Link>
 
                   <Link
                     href={`/courses/${offering.id}?tab=quizzes`}
-                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-primary/10 text-card-foreground hover:text-primary border border-border/60 hover:border-primary/30 transition-colors text-center group/btn"
+                    className="flex flex-col items-center justify-center p-2 rounded-lg bg-card-foreground/4 hover:bg-card-foreground/80 text-card-foreground hover:text-card border border-border/60 transition-colors text-center"
                   >
                     <div className="flex items-center gap-1 text-xs font-semibold">
-                      <HelpCircle className="h-3.5 w-3.5 text-card-foreground/70 group-hover/btn:text-primary transition-colors" />
-                      <span>0</span>
+                      <HelpCircle className="h-3.5 w-3.5" />
                     </div>
-                    <span className="text-[10px] text-card-foreground/60 group-hover/btn:text-primary mt-0.5">
-                      Quizzes
-                    </span>
+                    <span className="text-[10px] mt-0.5">Quizzes</span>
                   </Link>
                 </div>
               </div>
@@ -239,7 +218,7 @@ export function NonAdminCoursesView() {
                 </span>
                 <Link
                   href={`/courses/${offering.id}`}
-                  className="inline-flex items-center gap-1 text-primary hover:text-primary/80 font-semibold group/link"
+                  className="inline-flex items-center gap-1 text-secondary hover:text-card-foreground/70 font-semibold group/link"
                 >
                   <span>Enter Course</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" />

@@ -58,8 +58,8 @@ function FileRow({
       rel="noopener noreferrer"
       className={`w-full flex items-center gap-3 px-4 ${user?.role === "LECTURER" ? "py-1.5" : "py-3"} hover:bg-card-foreground/4 transition-colors group cursor-pointer`}
     >
-      <File className="h-5 w-5 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
-      <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors">
+      <File className="h-5 w-5 text-card-foreground/40 shrink-0 transition-colors" />
+      <span className="text-sm font-medium text-card-foreground truncate group-hover:text-card-foreground/80 transition-colors">
         {resource.title}
       </span>
       <span className="text-[11px] text-card-foreground/80 shrink-0 ml-auto">

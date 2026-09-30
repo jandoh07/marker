@@ -58,8 +58,8 @@ export function AssignmentsTab({ courseId, isLecturer }: AssignmentsTabProps) {
               className="px-4 py-3 flex items-center gap-3 hover:bg-card-foreground/3 transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 w-full">
-                <FileText className="h-5 w-5 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
-                <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors flex-1">
+                <FileText className="h-5 w-5 text-card-foreground/40 shrink-0 transition-colors" />
+                <span className="text-sm font-medium text-card-foreground truncate group-hover:text-card-foreground/80 transition-colors flex-1">
                   {asg.title}
                 </span>
               </div>
@@ -85,7 +85,7 @@ export function AssignmentsTab({ courseId, isLecturer }: AssignmentsTabProps) {
                   </>
                 )}
 
-                <ChevronRight className="h-4 w-4 text-card-foreground/25 group-hover:text-primary transition-colors" />
+                <ChevronRight className="h-4 w-4 text-card-foreground/25 group-hover:text-card-foreground/70 transition-colors" />
               </div>
             </div>
           );
