@@ -74,8 +74,8 @@ export function QuizzesTab({
               className="px-4 py-3 flex items-center gap-3 hover:bg-card-foreground/3 transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 w-full">
-                <FileQuestion className="h-5 w-5 text-card-foreground/40 shrink-0 group-hover:text-primary transition-colors" />
-                <span className="text-sm font-medium text-card-foreground truncate group-hover:text-primary transition-colors flex-1">
+                <FileQuestion className="h-5 w-5 text-card-foreground/40 shrink-0" />
+                <span className="text-sm font-medium text-card-foreground truncate group-hover:text-card-foreground/80 transition-colors flex-1">
                   {quiz.title}
                 </span>
               </div>
@@ -83,13 +83,14 @@ export function QuizzesTab({
                 <span className="hidden sm:inline font-medium">
                   {quiz.durationMins} mins
                 </span>
-                {quiz.questions && quiz.questions.length > 0 && (
+                {(quiz._count?.questions ?? quiz.questions?.length ?? 0) >
+                  0 && (
                   <span className="hidden md:inline text-card-foreground/50">
-                    • {quiz.questions.length} Qs
+                    • {quiz._count?.questions ?? quiz.questions?.length} Qs
                   </span>
                 )}
                 <span>Due: {formatShortDate(quiz.dueDate)}</span>
-                <ChevronRight className="h-4 w-4 text-card-foreground/25 group-hover:text-primary transition-colors" />
+                <ChevronRight className="h-4 w-4 text-card-foreground/25 group-hover:text-card-foreground/70 transition-colors" />
               </div>
             </div>
           );

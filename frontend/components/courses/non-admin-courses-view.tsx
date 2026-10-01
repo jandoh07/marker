@@ -57,9 +57,9 @@ export function NonAdminCoursesView() {
   const activeTermObj = terms.find((t) => t.id === selectedTermId);
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+    <div className="flex flex-col gap-6 p-1.5 md:p-8 max-w-7xl mx-auto w-full">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
-        <div>
+        <div className="hidden md:block">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             My Courses
           </h1>

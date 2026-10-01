@@ -118,7 +118,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
   return (
     <div className="flex flex-col gap-6 p-1.5 md:p-8 max-w-7xl mx-auto w-full">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-border/70 pb-px">
+        <div className="flex items-center gap-1 overflow-x-auto md:border-b border-border/70 pb-px">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (

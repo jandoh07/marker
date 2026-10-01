@@ -3,8 +3,13 @@ import { api } from "@/lib/axios";
 import type {
   QuizListResponse,
   QuizSingleResponse,
+  QuizResponse,
   CreateQuizRequest,
   UpdateQuizRequest,
+  QuizAttemptSingleResponse,
+  SaveQuizResponseRequest,
+  QuizResponseItemSingleResponse,
+  GradeQuizResponseRequest,
 } from "@marker/shared";
 import { useAuth } from "@/context/auth-context";
 
@@ -22,14 +27,23 @@ export const useQuizzes = (offeringId: string) => {
   });
 };
 
-export const useQuiz = (offeringId: string, quizId: string) => {
+export const useQuiz = (
+  offeringId: string,
+  quizId: string,
+  options?: { includeQuestions?: boolean },
+) => {
   const { user } = useAuth();
+  const includeQuestions = options?.includeQuestions ?? true;
+
   return useQuery({
     queryKey: ["quizzes", offeringId, quizId],
     enabled: !!offeringId && !!quizId && !!user,
     queryFn: async () => {
       const res = await api.get<QuizSingleResponse>(
         `/course-offerings/${offeringId}/quizzes/${quizId}`,
+        {
+          params: includeQuestions ? { includeQuestions: true } : undefined,
+        },
       );
       return res.data.data;
     },
@@ -64,6 +78,9 @@ export const useUpdateQuiz = (offeringId: string, quizId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["quizzes", offeringId] });
+      queryClient.invalidateQueries({
+        queryKey: ["quizzes", offeringId, quizId],
+      });
     },
   });
 };
@@ -79,6 +96,145 @@ export const useDeleteQuiz = (offeringId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["quizzes", offeringId] });
+    },
+  });
+};
+
+export const useStartQuizAttempt = (offeringId: string, quizId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await api.post<QuizAttemptSingleResponse>(
+        `/course-offerings/${offeringId}/quizzes/${quizId}/attempts`,
+      );
+      return res.data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["quizzes", offeringId, quizId],
+      });
+    },
+  });
+};
+
+export const useSaveQuizResponse = (
+  offeringId: string,
+  quizId: string,
+  attemptId?: string,
+) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      questionId,
+      data,
+    }: {
+      questionId: string;
+      data: SaveQuizResponseRequest;
+    }) => {
+      if (!attemptId) throw new Error("No active attempt");
+      const res = await api.put<QuizResponseItemSingleResponse>(
+        `/course-offerings/${offeringId}/quizzes/${quizId}/attempts/${attemptId}/responses/${questionId}`,
+        data,
+      );
+      return res.data.data;
+    },
+    onSuccess: (savedItem) => {
+      queryClient.setQueryData<QuizResponse>(
+        ["quizzes", offeringId, quizId],
+        (old) => {
+          if (!old || !old.attempt) return old;
+          const currentResponses = old.attempt.responses || [];
+          const existingIdx = currentResponses.findIndex(
+            (r) => r.questionId === savedItem.questionId,
+          );
+          let updatedResponses;
+          if (existingIdx !== -1) {
+            updatedResponses = [...currentResponses];
+            updatedResponses[existingIdx] = {
+              ...updatedResponses[existingIdx],
+              ...savedItem,
+            };
+          } else {
+            updatedResponses = [...currentResponses, savedItem];
+          }
+          return {
+            ...old,
+            attempt: {
+              ...old.attempt,
+              responses: updatedResponses,
+            },
+          };
+        },
+      );
+    },
+  });
+};
+
+export const useSubmitQuizAttempt = (
+  offeringId: string,
+  quizId: string,
+  attemptId?: string,
+) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!attemptId) throw new Error("No active attempt");
+      const res = await api.post<QuizAttemptSingleResponse>(
+        `/course-offerings/${offeringId}/quizzes/${quizId}/attempts/${attemptId}/submit`,
+        {},
+      );
+      return res.data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["quizzes", offeringId, quizId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["quizzes", offeringId],
+      });
+    },
+  });
+};
+
+export const useQuizAttempts = (offeringId: string, quizId: string) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["quizzes", offeringId, quizId, "attempts"],
+    enabled: !!offeringId && !!quizId && !!user && user.role === "LECTURER",
+    queryFn: async () => {
+      const res = await api.get<{ data: any[] }>(
+        `/course-offerings/${offeringId}/quizzes/${quizId}/attempts`,
+      );
+      return res.data.data;
+    },
+  });
+};
+
+export const useGradeQuizResponse = (offeringId: string, quizId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      attemptId,
+      questionId,
+      data,
+    }: {
+      attemptId: string;
+      questionId: string;
+      data: GradeQuizResponseRequest;
+    }) => {
+      const res = await api.patch<{ message: string; data: any }>(
+        `/course-offerings/${offeringId}/quizzes/${quizId}/attempts/${attemptId}/questions/${questionId}/grade`,
+        data,
+      );
+      return res.data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["quizzes", offeringId, quizId, "attempts"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["quizzes", offeringId, quizId],
+      });
     },
   });
 };
