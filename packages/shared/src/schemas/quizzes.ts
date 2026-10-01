@@ -36,7 +36,7 @@ export const saveQuizResponseSchema = z.object({
   writtenAnswer: z.string().nullable().optional(),
 });
 
-export const submitQuizAttemptSchema = z.object({});
+export const submitQuizAttemptSchema = z.object({}).optional().default({});
 
 export const gradeQuizResponseSchema = z.object({
   pointsAwarded: z.number().min(0),
@@ -47,7 +47,7 @@ export const quizOptionResponseSchema = z.object({
   id: z.uuid(),
   questionId: z.uuid(),
   optionText: z.string(),
-  isCorrect: z.boolean(),
+  isCorrect: z.boolean().optional(),
   order: z.number().int(),
 });
 
@@ -63,6 +63,31 @@ export const quizQuestionResponseSchema = z.object({
   options: z.array(quizOptionResponseSchema).optional(),
 });
 
+export const AttemptStatus = z.enum(["IN_PROGRESS", "SUBMITTED", "GRADED"]);
+
+export const quizResponseItemSchema = z.object({
+  id: z.uuid(),
+  attemptId: z.uuid(),
+  questionId: z.uuid(),
+  selectedOptionId: z.uuid().nullable().optional(),
+  writtenAnswer: z.string().nullable().optional(),
+  pointsAwarded: z.number().nullable().optional(),
+  feedback: z.string().nullable().optional(),
+  gradedAt: z.iso.datetime().nullable().optional(),
+});
+
+export const quizAttemptResponseSchema = z.object({
+  id: z.uuid(),
+  quizId: z.uuid(),
+  studentId: z.uuid(),
+  status: AttemptStatus,
+  score: z.number().nullable(),
+  maxScore: z.number(),
+  startedAt: z.iso.datetime(),
+  submittedAt: z.iso.datetime().nullable(),
+  responses: z.array(quizResponseItemSchema).optional(),
+});
+
 export const quizResponseSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -74,6 +99,9 @@ export const quizResponseSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   questions: z.array(quizQuestionResponseSchema).optional(),
+  _count: z.object({ questions: z.number().int() }).optional(),
+  totalPoints: z.number().optional(),
+  attempt: quizAttemptResponseSchema.nullable().optional(),
 });
 
 export const quizSingleResponseSchema = z.object({
@@ -85,19 +113,6 @@ export const quizListResponseSchema = z.object({
   data: z.array(quizResponseSchema),
 });
 
-export const AttemptStatus = z.enum(["IN_PROGRESS", "SUBMITTED", "GRADED"]);
-
-export const quizAttemptResponseSchema = z.object({
-  id: z.uuid(),
-  quizId: z.uuid(),
-  studentId: z.uuid(),
-  status: AttemptStatus,
-  score: z.number().nullable(),
-  maxScore: z.number(),
-  startedAt: z.iso.datetime(),
-  submittedAt: z.iso.datetime().nullable(),
-});
-
 export const quizAttemptSingleResponseSchema = z.object({
   message: z.string().optional(),
   data: quizAttemptResponseSchema,
@@ -105,17 +120,6 @@ export const quizAttemptSingleResponseSchema = z.object({
 
 export const quizAttemptListResponseSchema = z.object({
   data: z.array(quizAttemptResponseSchema),
-});
-
-export const quizResponseItemSchema = z.object({
-  id: z.uuid(),
-  attemptId: z.uuid(),
-  questionId: z.uuid(),
-  selectedOptionId: z.uuid().nullable(),
-  writtenAnswer: z.string().nullable(),
-  pointsAwarded: z.number().nullable(),
-  feedback: z.string().nullable(),
-  gradedAt: z.iso.datetime().nullable(),
 });
 
 export const quizResponseItemSingleResponseSchema = z.object({

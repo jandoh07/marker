@@ -42,34 +42,52 @@ export class QuizzesRepository {
     });
   }
 
-  async findAllByOffering(courseOfferingId: string, includeAnswers = false) {
+  async findAllByOffering(courseOfferingId: string) {
     return prisma.quiz.findMany({
       where: { courseOfferingId },
       include: {
-        questions: {
-          include: {
-            options: includeAnswers
-              ? true
-              : {
-                  select: {
-                    id: true,
-                    questionId: true,
-                    order: true,
-                    optionText: true,
-                  },
-                },
-          },
-          orderBy: { order: 'asc' },
+        _count: {
+          select: { questions: true },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
   }
 
-  async findById(id: string, courseOfferingId: string, includeAnswers = false) {
-    return prisma.quiz.findFirst({
+  async findById(id: string, courseOfferingId: string) {
+    const quiz = await prisma.quiz.findFirst({
       where: { id, courseOfferingId },
       include: {
+        _count: {
+          select: { questions: true },
+        },
+      },
+    });
+
+    if (!quiz) return null;
+
+    const pointsAgg = await prisma.quizQuestion.aggregate({
+      where: { quizId: id },
+      _sum: { points: true },
+    });
+
+    return {
+      ...quiz,
+      totalPoints: pointsAgg._sum.points ?? 0,
+    };
+  }
+
+  async findByIdWithQuestions(
+    id: string,
+    courseOfferingId: string,
+    includeAnswers = false,
+  ) {
+    const quiz = await prisma.quiz.findFirst({
+      where: { id, courseOfferingId },
+      include: {
+        _count: {
+          select: { questions: true },
+        },
         questions: {
           include: {
             options: includeAnswers
@@ -83,10 +101,22 @@ export class QuizzesRepository {
                   },
                 },
           },
-          orderBy: { order: 'asc' },
+          orderBy: { order: "asc" },
         },
       },
     });
+
+    if (!quiz) return null;
+
+    const pointsAgg = await prisma.quizQuestion.aggregate({
+      where: { quizId: id },
+      _sum: { points: true },
+    });
+
+    return {
+      ...quiz,
+      totalPoints: pointsAgg._sum.points ?? 0,
+    };
   }
 
   async update(id: string, data: UpdateQuizRequest) {
@@ -207,12 +237,16 @@ export class QuizzesRepository {
         },
         responses: {
           include: {
-            question: true,
+            question: {
+              include: {
+                options: true,
+              },
+            },
             selectedOption: true,
           },
         },
       },
-      orderBy: { submittedAt: 'desc' },
+      orderBy: [{ submittedAt: 'desc' }, { startedAt: 'desc' }],
     });
   }
 
@@ -222,7 +256,11 @@ export class QuizzesRepository {
       include: {
         responses: {
           include: {
-            question: true,
+            question: {
+              include: {
+                options: true,
+              },
+            },
             selectedOption: true,
           },
         },

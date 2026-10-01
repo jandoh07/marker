@@ -21,8 +21,10 @@ function makeQuiz(questions: object[]) {
     createdAt: new Date(),
     updatedAt: new Date(),
     questions,
+    _count: { questions: questions.length },
+    totalPoints: 10,
     attempts: [],
-  };
+  } as any;
 }
 
 function makeAttempt(responses: object[]) {
@@ -36,10 +38,8 @@ function makeAttempt(responses: object[]) {
     startedAt: new Date(),
     submittedAt: null,
     responses,
-  };
+  } as any;
 }
-
-// ── submitAttempt ─────────────────────────────────────────────────────────────
 
 describe('QuizzesService - submitAttempt', () => {
   let mockRepo: MockRepo;
@@ -49,6 +49,7 @@ describe('QuizzesService - submitAttempt', () => {
     mockRepo = {
       findAttemptById: vi.fn(),
       findById: vi.fn(),
+      findByIdWithQuestions: vi.fn(),
       upsertResponse: vi.fn().mockResolvedValue({}),
       updateResponsePoints: vi.fn().mockResolvedValue({}),
       submitAttempt: vi.fn().mockResolvedValue({}),
@@ -72,15 +73,34 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: 'opt-correct', writtenAnswer: null },
+          {
+            questionId: 'q1',
+            selectedOptionId: 'opt-correct',
+            writtenAnswer: null,
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz([question]));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz([question]),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(ATTEMPT_ID, 'q1', 5);
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, 5, 'GRADED');
+      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        'q1',
+        5,
+      );
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        5,
+        'GRADED',
+      );
     });
 
     it('should award 0 points for an incorrect MCQ answer', async () => {
@@ -97,15 +117,34 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: 'opt-wrong', writtenAnswer: null },
+          {
+            questionId: 'q1',
+            selectedOptionId: 'opt-wrong',
+            writtenAnswer: null,
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz([question]));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz([question]),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(ATTEMPT_ID, 'q1', 0);
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, 0, 'GRADED');
+      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        'q1',
+        0,
+      );
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        0,
+        'GRADED',
+      );
     });
   });
 
@@ -121,15 +160,34 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: null, writtenAnswer: 'turing machine' },
+          {
+            questionId: 'q1',
+            selectedOptionId: null,
+            writtenAnswer: 'turing machine',
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz([question]));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz([question]),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(ATTEMPT_ID, 'q1', 3);
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, 3, 'GRADED');
+      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        'q1',
+        3,
+      );
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        3,
+        'GRADED',
+      );
     });
 
     it('should award 0 points for an incorrect FILL_IN answer', async () => {
@@ -143,15 +201,34 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: null, writtenAnswer: 'Von Neumann' },
+          {
+            questionId: 'q1',
+            selectedOptionId: null,
+            writtenAnswer: 'Von Neumann',
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz([question]));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz([question]),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(ATTEMPT_ID, 'q1', 0);
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, 0, 'GRADED');
+      expect(mockRepo.updateResponsePoints).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        'q1',
+        0,
+      );
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        0,
+        'GRADED',
+      );
     });
 
     it('should fall back to manual grading when FILL_IN has no expectedAnswer', async () => {
@@ -165,14 +242,29 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: null, writtenAnswer: 'Some answer' },
+          {
+            questionId: 'q1',
+            selectedOptionId: null,
+            writtenAnswer: 'Some answer',
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz([question]));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz([question]),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, null, 'SUBMITTED');
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        null,
+        'SUBMITTED',
+      );
     });
   });
 
@@ -188,14 +280,29 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: null, writtenAnswer: 'A long essay...' },
+          {
+            questionId: 'q1',
+            selectedOptionId: null,
+            writtenAnswer: 'A long essay...',
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz([question]));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz([question]),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, null, 'SUBMITTED');
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        null,
+        'SUBMITTED',
+      );
     });
   });
 
@@ -223,15 +330,34 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: 'opt-correct', writtenAnswer: null },
-          { questionId: 'q2', selectedOptionId: null, writtenAnswer: 'Recursion' },
+          {
+            questionId: 'q1',
+            selectedOptionId: 'opt-correct',
+            writtenAnswer: null,
+          },
+          {
+            questionId: 'q2',
+            selectedOptionId: null,
+            writtenAnswer: 'Recursion',
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz(questions));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz(questions),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, 6, 'GRADED');
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        6,
+        'GRADED',
+      );
     });
 
     it('should set SUBMITTED when mix includes a THEORY question', async () => {
@@ -257,15 +383,34 @@ describe('QuizzesService - submitAttempt', () => {
 
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(
         makeAttempt([
-          { questionId: 'q1', selectedOptionId: 'opt-correct', writtenAnswer: null },
-          { questionId: 'q2', selectedOptionId: null, writtenAnswer: 'Essay answer here' },
+          {
+            questionId: 'q1',
+            selectedOptionId: 'opt-correct',
+            writtenAnswer: null,
+          },
+          {
+            questionId: 'q2',
+            selectedOptionId: null,
+            writtenAnswer: 'Essay answer here',
+          },
         ]),
       );
-      vi.mocked(mockRepo.findById!).mockResolvedValue(makeQuiz(questions));
+      vi.mocked(mockRepo.findByIdWithQuestions!).mockResolvedValue(
+        makeQuiz(questions),
+      );
 
-      await quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID);
+      await quizzesService.submitAttempt(
+        QUIZ_ID,
+        ATTEMPT_ID,
+        OFFERING_ID,
+        STUDENT_ID,
+      );
 
-      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(ATTEMPT_ID, null, 'SUBMITTED');
+      expect(mockRepo.submitAttempt).toHaveBeenCalledWith(
+        ATTEMPT_ID,
+        null,
+        'SUBMITTED',
+      );
     });
   });
 
@@ -274,7 +419,12 @@ describe('QuizzesService - submitAttempt', () => {
       vi.mocked(mockRepo.findAttemptById!).mockResolvedValue(null);
 
       await expect(
-        quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID),
+        quizzesService.submitAttempt(
+          QUIZ_ID,
+          ATTEMPT_ID,
+          OFFERING_ID,
+          STUDENT_ID,
+        ),
       ).rejects.toMatchObject({ status: 404 });
     });
 
@@ -285,7 +435,12 @@ describe('QuizzesService - submitAttempt', () => {
       });
 
       await expect(
-        quizzesService.submitAttempt(QUIZ_ID, ATTEMPT_ID, OFFERING_ID, STUDENT_ID),
+        quizzesService.submitAttempt(
+          QUIZ_ID,
+          ATTEMPT_ID,
+          OFFERING_ID,
+          STUDENT_ID,
+        ),
       ).rejects.toMatchObject({ status: 400 });
     });
   });

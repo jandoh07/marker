@@ -36,11 +36,7 @@ export class QuizzesService {
   }
 
   async list(courseOfferingId: string, role: string) {
-    const includeAnswers = role === 'LECTURER';
-    const quizzes = await this.quizzesRepository.findAllByOffering(
-      courseOfferingId,
-      includeAnswers,
-    );
+    const quizzes = await this.quizzesRepository.findAllByOffering(courseOfferingId);
 
     if (role === 'STUDENT') {
       const now = new Date();
@@ -52,13 +48,21 @@ export class QuizzesService {
     return quizzes;
   }
 
-  async get(quizId: string, courseOfferingId: string, role: string) {
-    const includeAnswers = role === 'LECTURER';
-    const quiz = await this.quizzesRepository.findById(
-      quizId,
-      courseOfferingId,
-      includeAnswers,
-    );
+  async get(
+    quizId: string,
+    courseOfferingId: string,
+    role: string,
+    includeQuestions = false,
+  ) {
+    const shouldInclude = includeQuestions;
+    const quiz = shouldInclude
+      ? await this.quizzesRepository.findByIdWithQuestions(
+          quizId,
+          courseOfferingId,
+          role === 'LECTURER',
+        )
+      : await this.quizzesRepository.findById(quizId, courseOfferingId);
+
     if (!quiz) {
       throw new AppError(404, 'Quiz not found.');
     }
@@ -73,7 +77,6 @@ export class QuizzesService {
     const quiz = await this.quizzesRepository.findById(
       quizId,
       courseOfferingId,
-      true,
     );
     if (!quiz) {
       throw new AppError(404, 'Quiz not found.');
@@ -85,7 +88,6 @@ export class QuizzesService {
     const quiz = await this.quizzesRepository.findById(
       quizId,
       courseOfferingId,
-      true,
     );
     if (!quiz) {
       throw new AppError(404, 'Quiz not found.');
@@ -98,7 +100,7 @@ export class QuizzesService {
     courseOfferingId: string,
     studentId: string,
   ) {
-    const quiz = await this.quizzesRepository.findById(
+    const quiz = await this.quizzesRepository.findByIdWithQuestions(
       quizId,
       courseOfferingId,
       false,
@@ -120,6 +122,9 @@ export class QuizzesService {
       studentId,
     );
     if (existingAttempt) {
+      if (existingAttempt.status === 'IN_PROGRESS') {
+        return existingAttempt;
+      }
       throw new AppError(
         400,
         'You have already attempted this quiz. Only one attempt is allowed.',
@@ -154,7 +159,7 @@ export class QuizzesService {
       throw new AppError(400, 'Attempt is already submitted.');
     }
 
-    const quiz = await this.quizzesRepository.findById(
+    const quiz = await this.quizzesRepository.findByIdWithQuestions(
       quizId,
       courseOfferingId,
       false,
@@ -194,7 +199,7 @@ export class QuizzesService {
       throw new AppError(400, 'Attempt is already submitted.');
     }
 
-    const quiz = await this.quizzesRepository.findById(
+    const quiz = await this.quizzesRepository.findByIdWithQuestions(
       quizId,
       courseOfferingId,
       true,
@@ -289,7 +294,6 @@ export class QuizzesService {
     const quiz = await this.quizzesRepository.findById(
       quizId,
       courseOfferingId,
-      false,
     );
     if (!quiz) {
       throw new AppError(404, 'Quiz not found.');
@@ -301,7 +305,6 @@ export class QuizzesService {
     const quiz = await this.quizzesRepository.findById(
       quizId,
       courseOfferingId,
-      false,
     );
     if (!quiz) {
       throw new AppError(404, 'Quiz not found.');
@@ -324,7 +327,6 @@ export class QuizzesService {
     const quiz = await this.quizzesRepository.findById(
       quizId,
       courseOfferingId,
-      false,
     );
     if (!quiz) {
       throw new AppError(404, 'Quiz not found.');

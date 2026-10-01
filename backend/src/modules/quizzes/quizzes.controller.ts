@@ -54,8 +54,7 @@ export const getQuizController = async (
     const offeringId = req.params.offeringId as string;
     const quizId = req.params.quizId as string;
     const role = req.role!;
-
-    const quiz = await quizzesService.get(quizId, offeringId, role);
+    const includeQuestions = req.query.includeQuestions === 'true';
 
     let attempt = null;
     if (role === 'STUDENT') {
@@ -66,7 +65,21 @@ export const getQuizController = async (
       );
     }
 
-    res.status(200).json({ data: { quiz, attempt } });
+    const shouldInclude =
+      role === 'LECTURER'
+        ? includeQuestions
+        : Boolean(
+            attempt && (includeQuestions || attempt.status === 'IN_PROGRESS'),
+          );
+
+    const quiz = await quizzesService.get(
+      quizId,
+      offeringId,
+      role,
+      shouldInclude,
+    );
+
+    res.status(200).json({ data: { ...quiz, attempt } });
   } catch (error) {
     next(error);
   }
@@ -165,7 +178,7 @@ export const submitAttemptController = async (
     const attemptId = req.params.attemptId as string;
     const studentId = req.userId!;
 
-    submitQuizAttemptSchema.parse(req.body);
+    submitQuizAttemptSchema.parse(req.body ?? {});
 
     const attempt = await quizzesService.submitAttempt(
       quizId,
