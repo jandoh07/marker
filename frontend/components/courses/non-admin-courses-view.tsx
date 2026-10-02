@@ -61,7 +61,7 @@ export function NonAdminCoursesView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
         <div className="hidden md:block">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-            My Courses
+            Courses
           </h1>
           <p className="text-sm text-foreground/70 mt-1">
             {isLecturer

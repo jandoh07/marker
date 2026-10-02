@@ -10,6 +10,7 @@ import type {
   SaveQuizResponseRequest,
   QuizResponseItemSingleResponse,
   GradeQuizResponseRequest,
+  GlobalQuizListResponse,
 } from "@marker/shared";
 import { useAuth } from "@/context/auth-context";
 
@@ -235,6 +236,39 @@ export const useGradeQuizResponse = (offeringId: string, quizId: string) => {
       queryClient.invalidateQueries({
         queryKey: ["quizzes", offeringId, quizId],
       });
+    },
+  });
+};
+
+export const useGlobalQuizzes = (params?: {
+  page?: number;
+  limit?: number;
+  courseOfferingId?: string;
+  status?: "upcoming" | "past";
+}) => {
+  const { user } = useAuth();
+  const page = params?.page ?? 1;
+  const limit = params?.limit ?? 10;
+  const courseOfferingId = params?.courseOfferingId;
+  const status = params?.status;
+
+  return useQuery({
+    queryKey: ["global-quizzes", page, limit, courseOfferingId, status],
+    enabled: !!user,
+    queryFn: async () => {
+      const queryParams = new URLSearchParams();
+      queryParams.set("page", page.toString());
+      queryParams.set("limit", limit.toString());
+      if (courseOfferingId && courseOfferingId !== "ALL") {
+        queryParams.set("courseOfferingId", courseOfferingId);
+      }
+      if (status) {
+        queryParams.set("status", status);
+      }
+      const res = await api.get<GlobalQuizListResponse>(
+        `/quizzes?${queryParams.toString()}`,
+      );
+      return res.data;
     },
   });
 };

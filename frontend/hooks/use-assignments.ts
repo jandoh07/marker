@@ -9,6 +9,7 @@ import type {
   UpdateAssignmentInput,
   SubmitAssignmentInput,
   GradeSubmissionInput,
+  GlobalAssignmentListResponse,
 } from "@marker/shared";
 import { useAuth } from "@/context/auth-context";
 
@@ -155,6 +156,39 @@ export const useGradeSubmission = (
       queryClient.invalidateQueries({
         queryKey: ["assignment-submissions", offeringId, assignmentId],
       });
+    },
+  });
+};
+
+export const useGlobalAssignments = (params?: {
+  page?: number;
+  limit?: number;
+  courseOfferingId?: string;
+  status?: "upcoming" | "past";
+}) => {
+  const { user } = useAuth();
+  const page = params?.page ?? 1;
+  const limit = params?.limit ?? 10;
+  const courseOfferingId = params?.courseOfferingId;
+  const status = params?.status;
+
+  return useQuery({
+    queryKey: ["global-assignments", page, limit, courseOfferingId, status],
+    enabled: !!user,
+    queryFn: async () => {
+      const queryParams = new URLSearchParams();
+      queryParams.set("page", page.toString());
+      queryParams.set("limit", limit.toString());
+      if (courseOfferingId && courseOfferingId !== "ALL") {
+        queryParams.set("courseOfferingId", courseOfferingId);
+      }
+      if (status) {
+        queryParams.set("status", status);
+      }
+      const res = await api.get<GlobalAssignmentListResponse>(
+        `/assignments?${queryParams.toString()}`,
+      );
+      return res.data;
     },
   });
 };
