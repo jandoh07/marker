@@ -1,8 +1,15 @@
 import { randomUUID } from 'node:crypto';
+import bcrypt from 'bcrypt';
 import { AppError } from '../../lib/error.ts';
 import { InstitutionsRepository } from './institutions.repository.ts';
+import { AuthRepository } from '../auth/auth.repository.ts';
+import { CacheService } from '../../lib/cache.ts';
 import { uploadToR2, deleteFromR2, extractR2Key } from '../../lib/r2.ts';
-import type { UpdateInstitutionSettingsInput } from '@marker/shared';
+import {
+  RESERVED_SUBDOMAINS,
+  type UpdateInstitutionSettingsInput,
+  type UpdateSubdomainInput,
+} from '@marker/shared';
 
 const ALLOWED_MIME_TYPES = [
   'image/png',
@@ -15,9 +22,14 @@ const MAX_LOGO_SIZE = 2 * 1024 * 1024; // 2MB
 
 export class InstitutionsService {
   private institutionsRepository: InstitutionsRepository;
+  private authRepository: AuthRepository;
 
-  constructor(institutionRepository: InstitutionsRepository) {
+  constructor(
+    institutionRepository: InstitutionsRepository = new InstitutionsRepository(),
+    authRepository: AuthRepository = new AuthRepository(),
+  ) {
     this.institutionsRepository = institutionRepository;
+    this.authRepository = authRepository;
   }
 
   async getInstitution(institutionId: string) {
@@ -105,6 +117,85 @@ export class InstitutionsService {
     }
 
     return { message: 'Institution logo deleted successfully' };
+  }
+
+  async changeSubdomain(
+    params: UpdateSubdomainInput & {
+      institutionId: string;
+      userId: string;
+      log?: any;
+    },
+  ) {
+    const { institutionId, userId, newSubdomain, currentPassword, log } =
+      params;
+
+    const normalizedSubdomain = newSubdomain.toLowerCase().trim();
+
+    if (RESERVED_SUBDOMAINS.includes(normalizedSubdomain as any)) {
+      throw new AppError(400, 'This subdomain is reserved by the system');
+    }
+
+    const user = await this.authRepository.findUserById(userId);
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      throw new AppError(401, 'Current password is incorrect');
+    }
+
+    const institution =
+      await this.institutionsRepository.findInstitutionById(institutionId);
+    if (!institution) {
+      throw new AppError(404, 'Institution not found');
+    }
+
+    if (institution.subdomain === normalizedSubdomain) {
+      throw new AppError(
+        400,
+        'New subdomain must be different from current subdomain',
+      );
+    }
+
+    const existingInstitution =
+      await this.institutionsRepository.findInstitutionBySubdomain(
+        normalizedSubdomain,
+      );
+    if (existingInstitution) {
+      throw new AppError(409, 'This subdomain is already taken');
+    }
+
+    const oldSubdomain = institution.subdomain;
+
+    await this.institutionsRepository.updateInstitutionSubdomain(
+      institutionId,
+      normalizedSubdomain,
+    );
+
+    await CacheService.delete(oldSubdomain);
+    await CacheService.set(normalizedSubdomain, institutionId);
+
+    await this.institutionsRepository.revokeAllInstitutionSessions(
+      institutionId,
+    );
+
+    log?.info?.(
+      { institutionId, oldSubdomain, newSubdomain: normalizedSubdomain },
+      'Institution subdomain updated and all sessions revoked',
+    );
+
+    return {
+      message:
+        'Institution subdomain updated successfully. All active sessions have been revoked. Please sign in with the new subdomain.',
+      data: {
+        oldSubdomain,
+        newSubdomain: normalizedSubdomain,
+      },
+    };
   }
 
   async getSettings(institutionId: string) {

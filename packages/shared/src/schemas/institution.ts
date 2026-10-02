@@ -37,3 +37,38 @@ export const updateInstitutionSettingsSchema = z.object({
 export type UpdateInstitutionSettingsInput = z.infer<
   typeof updateInstitutionSettingsSchema
 >;
+
+export const RESERVED_SUBDOMAINS = [
+  'admin',
+  'api',
+  'app',
+  'auth',
+  'billing',
+  'dev',
+  'localhost',
+  'mail',
+  'public',
+  'settings',
+  'staging',
+  'static',
+  'support',
+  'test',
+  'www',
+] as const;
+
+export const updateSubdomainSchema = z.object({
+  newSubdomain: z
+    .string({ message: 'Subdomain is required.' })
+    .min(2, 'Subdomain must be at least 2 characters.')
+    .max(63, 'Subdomain cannot exceed 63 characters.')
+    .regex(
+      /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/,
+      'Subdomain can only contain lowercase letters, numbers, and hyphens, and cannot start or end with a hyphen.',
+    ),
+  currentPassword: z
+    .string({ message: 'Current password is required.' })
+    .min(1, 'Current password cannot be empty.'),
+});
+
+export type UpdateSubdomainInput = z.infer<typeof updateSubdomainSchema>;
+

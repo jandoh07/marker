@@ -1,6 +1,41 @@
 import type { Request, Response, NextFunction } from 'express';
 import { institutionsService } from './institutions.service.ts';
-import { updateInstitutionSettingsSchema } from '@marker/shared';
+import {
+  updateInstitutionSettingsSchema,
+  updateSubdomainSchema,
+} from '@marker/shared';
+
+export const changeSubdomainController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const userId = req.userId!;
+    const { newSubdomain, currentPassword } = updateSubdomainSchema.parse(
+      req.body,
+    );
+
+    const result = await institutionsService.changeSubdomain({
+      institutionId,
+      userId,
+      newSubdomain,
+      currentPassword,
+      log: req.log,
+    });
+
+    res.json(result);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      res
+        .status(400)
+        .json({ message: 'Validation error', errors: error.errors });
+    } else {
+      next(error);
+    }
+  }
+};
 
 export const getInstitutionController = async (
   req: Request,
@@ -9,8 +44,7 @@ export const getInstitutionController = async (
 ): Promise<void> => {
   try {
     const institutionId = req.tenantId!;
-    const institution =
-      await institutionsService.getInstitution(institutionId);
+    const institution = await institutionsService.getInstitution(institutionId);
     res.json({
       message: 'Institution fetched successfully',
       data: institution,

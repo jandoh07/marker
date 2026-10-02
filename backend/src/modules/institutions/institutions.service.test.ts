@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { InstitutionsService } from './institutions.service.ts';
 import type { InstitutionsRepository } from './institutions.repository.ts';
+import type { AuthRepository } from '../auth/auth.repository.ts';
+import { CacheService } from '../../lib/cache.ts';
+import bcrypt from 'bcrypt';
 import * as r2 from '../../lib/r2.ts';
 
 vi.mock('../../lib/r2.ts', () => ({
@@ -9,10 +12,28 @@ vi.mock('../../lib/r2.ts', () => ({
   extractR2Key: vi.fn(),
 }));
 
+vi.mock('../../lib/cache.ts', () => ({
+  CacheService: {
+    get: vi.fn(),
+    set: vi.fn(),
+    delete: vi.fn(),
+    has: vi.fn(),
+  },
+}));
+
+vi.mock('bcrypt', () => ({
+  default: {
+    compare: vi.fn(),
+    hash: vi.fn(),
+  },
+}));
+
 describe('InstitutionsService', () => {
   let mockRepo: Partial<InstitutionsRepository>;
+  let mockAuthRepo: Partial<AuthRepository>;
   let service: InstitutionsService;
   const institutionId = 'inst-123';
+  const adminUserId = 'user-admin-123';
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -26,12 +47,19 @@ describe('InstitutionsService', () => {
         createdAt: new Date('2026-08-01T00:00:00.000Z'),
         updatedAt: new Date('2026-08-01T00:00:00.000Z'),
       }),
+      findInstitutionBySubdomain: vi.fn().mockResolvedValue(null),
       updateInstitutionLogo: vi.fn().mockResolvedValue({
         id: institutionId,
         name: 'Northwind Academy',
         subdomain: 'northwind',
         logoUrl: 'https://storage.marker.edu/logos/inst-123/new-logo.png',
       }),
+      updateInstitutionSubdomain: vi.fn().mockResolvedValue({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind-new',
+      }),
+      revokeAllInstitutionSessions: vi.fn().mockResolvedValue({ count: 5 }),
       getSettings: vi.fn().mockResolvedValue({
         id: 'settings-123',
         institutionId,
@@ -49,7 +77,20 @@ describe('InstitutionsService', () => {
       }),
     };
 
-    service = new InstitutionsService(mockRepo as InstitutionsRepository);
+    mockAuthRepo = {
+      findUserById: vi.fn().mockResolvedValue({
+        id: adminUserId,
+        email: 'admin@northwind.edu',
+        password: '$2b$10$hashedAdminPassword',
+        role: 'ADMIN',
+        institutionId,
+      }),
+    };
+
+    service = new InstitutionsService(
+      mockRepo as InstitutionsRepository,
+      mockAuthRepo as AuthRepository,
+    );
   });
 
   describe('getInstitution', () => {
@@ -214,6 +255,123 @@ describe('InstitutionsService', () => {
       expect(r2.deleteFromR2).not.toHaveBeenCalled();
       expect(result).toEqual({
         message: 'Institution logo deleted successfully',
+      });
+    });
+  });
+
+  describe('changeSubdomain', () => {
+    it('should throw 400 when new subdomain is reserved', async () => {
+      await expect(
+        service.changeSubdomain({
+          institutionId,
+          userId: adminUserId,
+          newSubdomain: 'admin',
+          currentPassword: 'ValidPassword123!',
+        }),
+      ).rejects.toThrow('This subdomain is reserved by the system');
+    });
+
+    it('should throw 404 when user is not found', async () => {
+      mockAuthRepo.findUserById = vi.fn().mockResolvedValue(null);
+
+      await expect(
+        service.changeSubdomain({
+          institutionId,
+          userId: 'non-existent-user',
+          newSubdomain: 'new-subdomain',
+          currentPassword: 'ValidPassword123!',
+        }),
+      ).rejects.toThrow('User not found');
+    });
+
+    it('should throw 401 when password is incorrect', async () => {
+      vi.mocked(bcrypt.compare).mockResolvedValue(false as never);
+
+      await expect(
+        service.changeSubdomain({
+          institutionId,
+          userId: adminUserId,
+          newSubdomain: 'new-subdomain',
+          currentPassword: 'WrongPassword!',
+        }),
+      ).rejects.toThrow('Current password is incorrect');
+    });
+
+    it('should throw 404 when institution is not found', async () => {
+      vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue(null);
+
+      await expect(
+        service.changeSubdomain({
+          institutionId: 'missing-inst',
+          userId: adminUserId,
+          newSubdomain: 'new-subdomain',
+          currentPassword: 'ValidPassword123!',
+        }),
+      ).rejects.toThrow('Institution not found');
+    });
+
+    it('should throw 400 when new subdomain is identical to current subdomain', async () => {
+      vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+
+      await expect(
+        service.changeSubdomain({
+          institutionId,
+          userId: adminUserId,
+          newSubdomain: 'northwind',
+          currentPassword: 'ValidPassword123!',
+        }),
+      ).rejects.toThrow(
+        'New subdomain must be different from current subdomain',
+      );
+    });
+
+    it('should throw 409 when new subdomain is already taken', async () => {
+      vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+      mockRepo.findInstitutionBySubdomain = vi.fn().mockResolvedValue({
+        id: 'other-inst',
+        subdomain: 'taken-subdomain',
+      });
+
+      await expect(
+        service.changeSubdomain({
+          institutionId,
+          userId: adminUserId,
+          newSubdomain: 'taken-subdomain',
+          currentPassword: 'ValidPassword123!',
+        }),
+      ).rejects.toThrow('This subdomain is already taken');
+    });
+
+    it('should successfully update subdomain, invalidate cache, and revoke all sessions', async () => {
+      vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+
+      const result = await service.changeSubdomain({
+        institutionId,
+        userId: adminUserId,
+        newSubdomain: 'northwind-new',
+        currentPassword: 'ValidPassword123!',
+      });
+
+      expect(mockRepo.updateInstitutionSubdomain).toHaveBeenCalledWith(
+        institutionId,
+        'northwind-new',
+      );
+      expect(CacheService.delete).toHaveBeenCalledWith('northwind');
+      expect(CacheService.set).toHaveBeenCalledWith(
+        'northwind-new',
+        institutionId,
+      );
+      expect(mockRepo.revokeAllInstitutionSessions).toHaveBeenCalledWith(
+        institutionId,
+      );
+      expect(result).toEqual({
+        message:
+          'Institution subdomain updated successfully. All active sessions have been revoked. Please sign in with the new subdomain.',
+        data: {
+          oldSubdomain: 'northwind',
+          newSubdomain: 'northwind-new',
+        },
       });
     });
   });

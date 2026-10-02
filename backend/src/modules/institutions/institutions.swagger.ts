@@ -7,6 +7,7 @@ import {
   institutionSchema as sharedInstitutionSchema,
   institutionSettingsSchema as sharedInstitutionSettingsSchema,
   updateInstitutionSettingsSchema as sharedUpdateInstitutionSettingsSchema,
+  updateSubdomainSchema as sharedUpdateSubdomainSchema,
 } from '@marker/shared';
 
 extendZodWithOpenApi(z);
@@ -71,6 +72,34 @@ const deleteLogoResponseSchema = z
   .openapi('DeleteLogoResponse', {
     example: {
       message: 'Institution logo deleted successfully',
+    },
+  });
+
+const updateSubdomainRequestSchema = z
+  .object(sharedUpdateSubdomainSchema.shape)
+  .openapi('UpdateSubdomainRequest', {
+    example: {
+      newSubdomain: 'northwind-new',
+      currentPassword: 'AdminPassword123!',
+    },
+  });
+
+const updateSubdomainResponseSchema = z
+  .object({
+    message: z.string(),
+    data: z.object({
+      oldSubdomain: z.string(),
+      newSubdomain: z.string(),
+    }),
+  })
+  .openapi('UpdateSubdomainResponse', {
+    example: {
+      message:
+        'Institution subdomain updated successfully. All active sessions have been revoked. Please sign in with the new subdomain.',
+      data: {
+        oldSubdomain: 'northwind',
+        newSubdomain: 'northwind-new',
+      },
     },
   });
 
@@ -203,6 +232,40 @@ institutionsRegistry.registerPath({
     401: { description: 'Access token missing or invalid' },
     403: { description: 'Admin access required' },
     404: { description: 'Institution not found' },
+  },
+});
+
+institutionsRegistry.registerPath({
+  method: 'patch',
+  path: '/api/institutions/subdomain',
+  tags: ['Institutions'],
+  description:
+    'Change the institution subdomain. Requires admin password confirmation. Invalidates tenant cache and revokes all active sessions for the institution (admin only).',
+  summary: '[Admin] Change institution subdomain',
+  security: authSecurity,
+  request: {
+    body: {
+      content: {
+        'application/json': {
+          schema: updateSubdomainRequestSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: 'Subdomain updated successfully',
+      content: {
+        'application/json': {
+          schema: updateSubdomainResponseSchema,
+        },
+      },
+    },
+    400: { description: 'Validation failed or reserved subdomain' },
+    401: { description: 'Incorrect password or unauthenticated' },
+    403: { description: 'Admin access required' },
+    404: { description: 'Institution or user not found' },
+    409: { description: 'Subdomain already taken' },
   },
 });
 

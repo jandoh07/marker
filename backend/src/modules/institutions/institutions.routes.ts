@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import {
+  changeSubdomainController,
   getInstitutionController,
   uploadLogoController,
   deleteLogoController,
@@ -21,6 +22,12 @@ export const institutionsRouter = Router();
 institutionsRouter.use(resolveTenant);
 
 institutionsRouter.get('/', getInstitutionController);
+institutionsRouter.patch(
+  '/subdomain',
+  requireAuth,
+  requireAdmin,
+  changeSubdomainController,
+);
 institutionsRouter.post(
   '/logo',
   requireAuth,

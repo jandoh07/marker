@@ -39,4 +39,34 @@ export class InstitutionsRepository {
       data: { logoUrl },
     });
   }
+
+  async findInstitutionBySubdomain(subdomain: string) {
+    return prisma.institution.findUnique({
+      where: { subdomain },
+    });
+  }
+
+  async updateInstitutionSubdomain(
+    institutionId: string,
+    subdomain: string,
+  ) {
+    return prisma.institution.update({
+      where: { id: institutionId },
+      data: { subdomain },
+    });
+  }
+
+  async revokeAllInstitutionSessions(institutionId: string) {
+    return prisma.session.updateMany({
+      where: {
+        user: {
+          institutionId,
+        },
+        isRevoked: false,
+      },
+      data: {
+        isRevoked: true,
+      },
+    });
+  }
 }
