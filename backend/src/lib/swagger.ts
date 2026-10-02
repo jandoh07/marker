@@ -6,16 +6,16 @@ import {
 import swaggerUi from 'swagger-ui-express';
 import { Router } from 'express';
 import { authRegistry } from '../modules/auth/auth.swagger.ts';
-import { studentsRegistry } from '../modules/students/students.swagger.ts';
-import { lecturersRegistry } from '../modules/lecturers/lecturers.swagger.ts';
-import { coursesRegistry } from '../modules/courses/courses.swagger.ts';
+import { institutionsRegistry } from '../modules/institutions/institutions.swagger.ts';
 import { academicTermsRegistry } from '../modules/academic-terms/academic-terms.swagger.ts';
+import { coursesRegistry } from '../modules/courses/courses.swagger.ts';
 import { courseOfferingsRegistry } from '../modules/course-offerings/course-offerings.swagger.ts';
+import { lecturersRegistry } from '../modules/lecturers/lecturers.swagger.ts';
+import { studentsRegistry } from '../modules/students/students.swagger.ts';
 import { enrollmentsRegistry } from '../modules/enrollments/enrollments.swagger.ts';
 import { courseResourcesRegistry } from '../modules/course-resources/course-resources.swagger.ts';
 import { assignmentsRegistry } from '../modules/assignments/assignments.swagger.ts';
 import { quizzesRegistry } from '../modules/quizzes/quizzes.swagger.ts';
-import { institutionsRegistry } from '../modules/institutions/institutions.swagger.ts';
 import { env } from '../config/env.ts';
 import { z } from 'zod';
 
@@ -67,19 +67,70 @@ if (env.API_URL) {
 
 export const swaggerRouter = Router();
 
+const tags = [
+  {
+    name: 'System',
+    description: 'System health and operational checks',
+  },
+  {
+    name: 'Authentication',
+    description: 'User authentication, token lifecycle, and session management',
+  },
+  {
+    name: 'Institutions',
+    description: 'Institution settings, branding, subdomain management, and data export',
+  },
+  {
+    name: 'Academic Terms',
+    description: 'Academic terms and calendar cycles',
+  },
+  {
+    name: 'Courses',
+    description: 'Course catalog and curriculum management',
+  },
+  {
+    name: 'Course Offerings',
+    description: 'Course offerings assigned to academic terms and lecturers',
+  },
+  {
+    name: 'Lecturers',
+    description: 'Lecturer profiles and faculty management',
+  },
+  {
+    name: 'Students',
+    description: 'Student profiles and directory',
+  },
+  {
+    name: 'Enrollments',
+    description: 'Student enrollments in course offerings',
+  },
+  {
+    name: 'Course Resources',
+    description: 'Course learning materials and documents',
+  },
+  {
+    name: 'Assignments',
+    description: 'Coursework assignments and student submissions',
+  },
+  {
+    name: 'Quizzes',
+    description: 'Quizzes, question banks, student attempts, and grading',
+  },
+];
+
 const generator = new OpenApiGeneratorV3([
   ...healthRegistry.definitions,
   ...authRegistry.definitions,
-  ...studentsRegistry.definitions,
-  ...lecturersRegistry.definitions,
-  ...coursesRegistry.definitions,
+  ...institutionsRegistry.definitions,
   ...academicTermsRegistry.definitions,
+  ...coursesRegistry.definitions,
   ...courseOfferingsRegistry.definitions,
+  ...lecturersRegistry.definitions,
+  ...studentsRegistry.definitions,
   ...enrollmentsRegistry.definitions,
   ...courseResourcesRegistry.definitions,
   ...assignmentsRegistry.definitions,
   ...quizzesRegistry.definitions,
-  ...institutionsRegistry.definitions,
 ]);
 const openApiDocument = generator.generateDocument({
   openapi: '3.0.0',
@@ -89,6 +140,7 @@ const openApiDocument = generator.generateDocument({
     description: 'API documentation for marker lms backend system.',
   },
   servers: servers,
+  tags: tags,
 });
 
 openApiDocument.components ??= {};
