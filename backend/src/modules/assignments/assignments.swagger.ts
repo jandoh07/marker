@@ -20,7 +20,7 @@ assignmentsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/assignments',
   tags: ['Assignments'],
-  summary: 'Create an assignment (Lecturer)',
+  summary: '[Lecturer] Create an assignment',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -105,7 +105,7 @@ assignmentsRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/assignments/{assignmentId}',
   tags: ['Assignments'],
-  summary: 'Update an assignment (Lecturer)',
+  summary: '[Lecturer] Update an assignment',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -140,7 +140,7 @@ assignmentsRegistry.registerPath({
   method: 'delete',
   path: '/api/course-offerings/{offeringId}/assignments/{assignmentId}',
   tags: ['Assignments'],
-  summary: 'Delete an assignment (Lecturer)',
+  summary: '[Lecturer] Delete an assignment',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -160,7 +160,7 @@ assignmentsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/assignments/presigned-url',
   tags: ['Assignments'],
-  summary: 'Generate presigned URL for assignment attachments (Lecturer)',
+  summary: '[Lecturer] Generate presigned URL for assignment attachments',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -194,7 +194,7 @@ assignmentsRegistry.registerPath({
   method: 'get',
   path: '/api/course-offerings/{offeringId}/assignments/{assignmentId}/submissions',
   tags: ['Assignments'],
-  summary: 'List submissions for an assignment (Lecturer)',
+  summary: '[Lecturer] List submissions for an assignment',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -221,7 +221,7 @@ assignmentsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/assignments/{assignmentId}/submissions',
   tags: ['Assignments'],
-  summary: 'Submit an assignment (Student)',
+  summary: 'Submit an assignment',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -256,7 +256,7 @@ assignmentsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/assignments/{assignmentId}/submissions/presigned-url',
   tags: ['Assignments'],
-  summary: 'Generate presigned URL for submission attachments (Student)',
+  summary: 'Generate presigned URL for submission attachments',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -291,7 +291,7 @@ assignmentsRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/assignments/{assignmentId}/submissions/{submissionId}/grade',
   tags: ['Assignments'],
-  summary: 'Grade a submission (Lecturer)',
+  summary: '[Lecturer] Grade a submission',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({

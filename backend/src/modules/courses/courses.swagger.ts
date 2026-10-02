@@ -16,7 +16,8 @@ coursesRegistry.registerPath({
   method: 'get',
   path: '/api/courses',
   tags: ['Courses'],
-  description: 'List all courses in the institution (admin only)',
+  description:
+    'List courses in the institution (returns all for admin, taught courses for lecturer, enrolled courses for student)',
   summary: 'List courses',
   security: adminSecurity,
   responses: {
@@ -29,7 +30,6 @@ coursesRegistry.registerPath({
       },
     },
     401: { description: 'Access token missing or invalid' },
-    403: { description: 'Admin access required' },
   },
 });
 
@@ -37,7 +37,7 @@ coursesRegistry.registerPath({
   method: 'get',
   path: '/api/courses/{id}',
   tags: ['Courses'],
-  description: 'Get a single course by ID (admin only)',
+  description: 'Get a single course by ID',
   summary: 'Get course',
   security: adminSecurity,
   responses: {
@@ -50,7 +50,6 @@ coursesRegistry.registerPath({
       },
     },
     401: { description: 'Access token missing or invalid' },
-    403: { description: 'Admin access required' },
     404: { description: 'Course not found' },
   },
 });
@@ -60,7 +59,7 @@ coursesRegistry.registerPath({
   path: '/api/courses',
   tags: ['Courses'],
   description: 'Create a single course (admin only)',
-  summary: 'Create course',
+  summary: '[Admin] Create course',
   security: adminSecurity,
   request: {
     body: {
@@ -91,7 +90,7 @@ coursesRegistry.registerPath({
   path: '/api/courses/{id}',
   tags: ['Courses'],
   description: 'Update a course (admin only)',
-  summary: 'Update course',
+  summary: '[Admin] Update course',
   security: adminSecurity,
   request: {
     body: {
@@ -123,7 +122,7 @@ coursesRegistry.registerPath({
   path: '/api/courses/{id}',
   tags: ['Courses'],
   description: 'Delete a course (admin only)',
-  summary: 'Delete course',
+  summary: '[Admin] Delete course',
   security: adminSecurity,
   responses: {
     200: {
@@ -146,7 +145,7 @@ coursesRegistry.registerPath({
   tags: ['Courses'],
   description:
     'Bulk upload courses from a CSV file. Returns created records, duplicates (by course code), and validation errors.',
-  summary: 'Bulk upload courses',
+  summary: '[Admin] Bulk upload courses',
   security: adminSecurity,
   responses: {
     200: {

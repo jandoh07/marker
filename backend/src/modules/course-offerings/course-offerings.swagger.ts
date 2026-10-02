@@ -89,7 +89,7 @@ courseOfferingsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings',
   tags: ['Course Offerings'],
-  summary: 'Create course offering',
+  summary: '[Admin] Create course offering',
   description: 'Assign a course and lecturer to an academic term (admin only)',
   security: authSecurity,
   request: {
@@ -125,7 +125,7 @@ courseOfferingsRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{id}',
   tags: ['Course Offerings'],
-  summary: 'Update course offering',
+  summary: '[Admin] Update course offering',
   description:
     'Update the assigned lecturer for a course offering (admin only)',
   security: authSecurity,
@@ -164,7 +164,7 @@ courseOfferingsRegistry.registerPath({
   method: 'delete',
   path: '/api/course-offerings/{id}',
   tags: ['Course Offerings'],
-  summary: 'Delete course offering',
+  summary: '[Admin] Delete course offering',
   description: 'Remove a course offering from an academic term (admin only)',
   security: authSecurity,
   request: {

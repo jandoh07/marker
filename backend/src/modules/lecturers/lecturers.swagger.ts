@@ -17,7 +17,7 @@ lecturersRegistry.registerPath({
   path: '/api/lecturers',
   tags: ['Lecturers'],
   description: 'List all lecturers in the institution (admin only)',
-  summary: 'List lecturers',
+  summary: '[Admin] List lecturers',
   security: adminSecurity,
   responses: {
     200: {
@@ -38,7 +38,7 @@ lecturersRegistry.registerPath({
   path: '/api/lecturers/{id}',
   tags: ['Lecturers'],
   description: 'Get a single lecturer by ID (admin only)',
-  summary: 'Get lecturer',
+  summary: '[Admin] Get lecturer',
   security: adminSecurity,
   responses: {
     200: {
@@ -60,7 +60,7 @@ lecturersRegistry.registerPath({
   path: '/api/lecturers',
   tags: ['Lecturers'],
   description: 'Create a single lecturer (admin only)',
-  summary: 'Create lecturer',
+  summary: '[Admin] Create lecturer',
   security: adminSecurity,
   request: {
     body: {
@@ -92,7 +92,7 @@ lecturersRegistry.registerPath({
   tags: ['Lecturers'],
   description:
     'Update a lecturer profile (admin only). When `password` is provided, resets the lecturer password and automatically revokes all active sessions for that lecturer.',
-  summary: 'Update lecturer / Reset password',
+  summary: '[Admin] Update lecturer / Reset password',
   security: adminSecurity,
   request: {
     body: {
@@ -124,7 +124,7 @@ lecturersRegistry.registerPath({
   path: '/api/lecturers/{id}',
   tags: ['Lecturers'],
   description: 'Delete a lecturer (admin only)',
-  summary: 'Delete lecturer',
+  summary: '[Admin] Delete lecturer',
   security: adminSecurity,
   responses: {
     200: {
@@ -147,7 +147,7 @@ lecturersRegistry.registerPath({
   tags: ['Lecturers'],
   description:
     'Bulk upload lecturers from a CSV file. Returns created records, duplicates, and validation errors. Use overrideDuplicates to update existing records.',
-  summary: 'Bulk upload lecturers',
+  summary: '[Admin] Bulk upload lecturers',
   security: adminSecurity,
   responses: {
     200: {

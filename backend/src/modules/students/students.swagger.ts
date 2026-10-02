@@ -17,7 +17,7 @@ studentsRegistry.registerPath({
   path: '/api/students',
   tags: ['Students'],
   description: 'List all students in the institution (admin only)',
-  summary: 'List students',
+  summary: '[Admin] List students',
   security: adminSecurity,
   responses: {
     200: {
@@ -38,7 +38,7 @@ studentsRegistry.registerPath({
   path: '/api/students/{id}',
   tags: ['Students'],
   description: 'Get a single student by ID (admin only)',
-  summary: 'Get student',
+  summary: '[Admin] Get student',
   security: adminSecurity,
   responses: {
     200: {
@@ -60,7 +60,7 @@ studentsRegistry.registerPath({
   path: '/api/students',
   tags: ['Students'],
   description: 'Create a single student (admin only)',
-  summary: 'Create student',
+  summary: '[Admin] Create student',
   security: adminSecurity,
   request: {
     body: {
@@ -92,7 +92,7 @@ studentsRegistry.registerPath({
   tags: ['Students'],
   description:
     'Update a student profile (admin only). When `password` is provided, resets the student password and automatically revokes all active sessions for that student.',
-  summary: 'Update student / Reset password',
+  summary: '[Admin] Update student / Reset password',
   security: adminSecurity,
   request: {
     body: {
@@ -124,7 +124,7 @@ studentsRegistry.registerPath({
   path: '/api/students/{id}',
   tags: ['Students'],
   description: 'Delete a student (admin only)',
-  summary: 'Delete student',
+  summary: '[Admin] Delete student',
   security: adminSecurity,
   responses: {
     200: {
@@ -147,7 +147,7 @@ studentsRegistry.registerPath({
   tags: ['Students'],
   description:
     'Bulk upload students from a CSV file. Returns created records, duplicates, and validation errors. Use overrideDuplicates to update existing records.',
-  summary: 'Bulk upload students',
+  summary: '[Admin] Bulk upload students',
   security: adminSecurity,
   responses: {
     200: {

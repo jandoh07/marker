@@ -78,7 +78,7 @@ academicTermsRegistry.registerPath({
   path: '/api/academic-terms',
   tags: ['Academic Terms'],
   description: 'Create a new academic term (admin only)',
-  summary: 'Create academic term',
+  summary: '[Admin] Create academic term',
   security: authSecurity,
   request: {
     body: {
@@ -109,7 +109,7 @@ academicTermsRegistry.registerPath({
   path: '/api/academic-terms/{id}',
   tags: ['Academic Terms'],
   description: 'Update an academic term (admin only)',
-  summary: 'Update academic term',
+  summary: '[Admin] Update academic term',
   security: authSecurity,
   request: {
     body: {
@@ -141,7 +141,7 @@ academicTermsRegistry.registerPath({
   path: '/api/academic-terms/{id}',
   tags: ['Academic Terms'],
   description: 'Delete an academic term (admin only)',
-  summary: 'Delete academic term',
+  summary: '[Admin] Delete academic term',
   security: authSecurity,
   responses: {
     200: {

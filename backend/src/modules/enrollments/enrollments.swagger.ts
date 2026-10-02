@@ -77,7 +77,7 @@ enrollmentsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/enrollments',
   tags: ['Enrollments'],
-  summary: 'Enroll a student',
+  summary: '[Admin] Enroll a student',
   description: 'Enroll a single student into a course offering (admin only)',
   security: authSecurity,
   request: {
@@ -103,7 +103,7 @@ enrollmentsRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/enrollments/bulk',
   tags: ['Enrollments'],
-  summary: 'Bulk enroll students',
+  summary: '[Admin] Bulk enroll students',
   description: 'Enroll multiple students at once. Already-enrolled students are skipped without error (admin only)',
   security: authSecurity,
   request: {
@@ -128,7 +128,7 @@ enrollmentsRegistry.registerPath({
   method: 'delete',
   path: '/api/course-offerings/{offeringId}/enrollments/{id}',
   tags: ['Enrollments'],
-  summary: 'Unenroll a student',
+  summary: '[Admin] Unenroll a student',
   description: 'Remove a student from a course offering (admin only)',
   security: authSecurity,
   request: {

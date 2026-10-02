@@ -20,7 +20,7 @@ quizzesRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/quizzes',
   tags: ['Quizzes'],
-  summary: 'Create a quiz (Lecturer)',
+  summary: '[Lecturer] Create a quiz',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -111,7 +111,7 @@ quizzesRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}',
   tags: ['Quizzes'],
-  summary: 'Update a quiz (Lecturer)',
+  summary: '[Lecturer] Update a quiz',
   description:
     'Updates quiz metadata only (title, description, durationMins, dueDate). ' +
     'Adding, removing, or reordering questions after creation is not supported by this endpoint.',
@@ -149,7 +149,7 @@ quizzesRegistry.registerPath({
   method: 'delete',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}',
   tags: ['Quizzes'],
-  summary: 'Delete a quiz (Lecturer)',
+  summary: '[Lecturer] Delete a quiz',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -169,7 +169,7 @@ quizzesRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts',
   tags: ['Quizzes'],
-  summary: 'Start a quiz attempt (Student)',
+  summary: 'Start a quiz attempt',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -197,7 +197,7 @@ quizzesRegistry.registerPath({
   method: 'put',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts/{attemptId}/responses/{questionId}',
   tags: ['Quizzes'],
-  summary: 'Save a quiz response (Student)',
+  summary: 'Save a quiz response',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -233,7 +233,7 @@ quizzesRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts/{attemptId}/submit',
   tags: ['Quizzes'],
-  summary: 'Submit a quiz attempt (Student)',
+  summary: 'Submit a quiz attempt',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -268,7 +268,7 @@ quizzesRegistry.registerPath({
   method: 'get',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts',
   tags: ['Quizzes'],
-  summary: 'List all attempts for a quiz (Lecturer)',
+  summary: '[Lecturer] List all attempts for a quiz',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -295,7 +295,7 @@ quizzesRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts/{attemptId}/questions/{questionId}/grade',
   tags: ['Quizzes'],
-  summary: 'Grade or review a question response (Lecturer)',
+  summary: '[Lecturer] Grade or review a question response',
   description:
     'Allows a lecturer to grade or manually override points awarded and feedback for any question response in an attempt (MCQ, Fill-in, or Theory). If all responses become graded, the attempt status automatically transitions to GRADED.',
   security: [{ bearerAuth: [] }],

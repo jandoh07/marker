@@ -41,7 +41,7 @@ courseResourcesRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/resources/presigned-url',
   tags: ['Course Resources'],
-  summary: 'Generate presigned URL',
+  summary: '[Lecturer] Generate presigned URL',
   description:
     'Generate a presigned URL for direct client-to-R2 file uploads (lecturer/admin only)',
   security: authSecurity,
@@ -71,7 +71,7 @@ courseResourcesRegistry.registerPath({
   method: 'post',
   path: '/api/course-offerings/{offeringId}/resources',
   tags: ['Course Resources'],
-  summary: 'Upload course resource metadata',
+  summary: '[Lecturer] Upload course resource metadata',
   description:
     'Save metadata for a resource after it has been uploaded to R2 (lecturer/admin only)',
   security: authSecurity,
@@ -97,7 +97,7 @@ courseResourcesRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/resources/{id}',
   tags: ['Course Resources'],
-  summary: 'Update a course resource',
+  summary: '[Lecturer] Update a course resource',
   description:
     'Update metadata like title or description of a resource (lecturer/admin only)',
   security: authSecurity,
@@ -126,7 +126,7 @@ courseResourcesRegistry.registerPath({
   method: 'delete',
   path: '/api/course-offerings/{offeringId}/resources/{id}',
   tags: ['Course Resources'],
-  summary: 'Delete a course resource',
+  summary: '[Lecturer] Delete a course resource',
   description:
     'Delete a resource and its associated file in R2 (lecturer/admin only)',
   security: authSecurity,
