@@ -11,6 +11,7 @@ import {
   assignmentSubmissionSingleResponseSchema,
   generatePresignedUrlRequestSchema,
   generatePresignedUrlResponseSchema,
+  globalAssignmentListResponseSchema,
 } from '@marker/shared';
 
 export const assignmentsRegistry = new OpenAPIRegistry();
@@ -321,3 +322,40 @@ assignmentsRegistry.registerPath({
     404: { description: 'Submission not found' },
   },
 });
+
+assignmentsRegistry.registerPath({
+  method: 'get',
+  path: '/api/assignments',
+  tags: ['Assignments'],
+  summary: 'List assignments across enrolled/taught courses (Paginated)',
+  description:
+    'Returns a paginated list of assignments for the authenticated user across all enrolled (student) or taught (lecturer) course offerings, with optional filtering by course offering and upcoming/past status.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    query: z.object({
+      page: z.string().optional().describe('Page number (default 1)'),
+      limit: z.string().optional().describe('Items per page (default 10)'),
+      courseOfferingId: z
+        .string()
+        .uuid()
+        .optional()
+        .describe('Filter by specific course offering ID'),
+      status: z
+        .enum(['upcoming', 'past'])
+        .optional()
+        .describe('Filter by upcoming or past assignments'),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Paginated list of assignments',
+      content: {
+        'application/json': {
+          schema: globalAssignmentListResponseSchema,
+        },
+      },
+    },
+    401: { description: 'Access token missing or invalid' },
+  },
+});
+

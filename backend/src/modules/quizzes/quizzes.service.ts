@@ -35,8 +35,11 @@ export class QuizzesService {
     return this.quizzesRepository.create(courseOfferingId, data);
   }
 
-  async list(courseOfferingId: string, role: string) {
-    const quizzes = await this.quizzesRepository.findAllByOffering(courseOfferingId);
+  async list(courseOfferingId: string, role: string, studentId?: string) {
+    const quizzes = await this.quizzesRepository.findAllByOffering(
+      courseOfferingId,
+      studentId,
+    );
 
     if (role === 'STUDENT') {
       const now = new Date();
@@ -374,5 +377,27 @@ export class QuizzesService {
     }
 
     return updatedAttempt;
+  }
+
+  async listGlobal(
+    userId: string,
+    role: string,
+    institutionId: string,
+    query: {
+      page?: number;
+      limit?: number;
+      courseOfferingId?: string;
+      status?: 'upcoming' | 'past';
+    },
+  ) {
+    return this.quizzesRepository.findGlobal({
+      userId,
+      role,
+      institutionId,
+      courseOfferingId: query.courseOfferingId,
+      status: query.status,
+      page: query.page,
+      limit: query.limit,
+    });
   }
 }

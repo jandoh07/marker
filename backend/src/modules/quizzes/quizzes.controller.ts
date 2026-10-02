@@ -38,7 +38,11 @@ export const listQuizzesController = async (
   try {
     const offeringId = req.params.offeringId as string;
     const role = req.role!;
-    const quizzes = await quizzesService.list(offeringId, role);
+    const quizzes = await quizzesService.list(
+      offeringId,
+      role,
+      role === 'STUDENT' ? req.userId : undefined,
+    );
     res.status(200).json({ data: quizzes });
   } catch (error) {
     next(error);
@@ -239,4 +243,30 @@ export const gradeResponseController = async (
   }
 };
 
+export const listGlobalQuizzesController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.userId!;
+    const role = req.role!;
+    const institutionId = req.tenantId!;
 
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.max(1, parseInt(req.query.limit as string, 10) || 10);
+    const courseOfferingId = req.query.courseOfferingId as string | undefined;
+    const status = req.query.status as 'upcoming' | 'past' | undefined;
+
+    const result = await quizzesService.listGlobal(
+      userId,
+      role,
+      institutionId,
+      { page, limit, courseOfferingId, status },
+    );
+
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};

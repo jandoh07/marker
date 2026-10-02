@@ -99,9 +99,37 @@ export const quizResponseSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   questions: z.array(quizQuestionResponseSchema).optional(),
-  _count: z.object({ questions: z.number().int() }).optional(),
+  _count: z
+    .object({
+      questions: z.number().int().optional(),
+      attempts: z.number().int().optional(),
+    })
+    .optional(),
   totalPoints: z.number().optional(),
   attempt: quizAttemptResponseSchema.nullable().optional(),
+});
+
+export const globalQuizItemSchema = quizResponseSchema.extend({
+  courseOffering: z
+    .object({
+      id: z.string(),
+      course: z.object({
+        id: z.string(),
+        name: z.string(),
+        code: z.string(),
+      }),
+    })
+    .optional(),
+});
+
+export const globalQuizListResponseSchema = z.object({
+  data: z.array(globalQuizItemSchema),
+  pagination: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
 });
 
 export const quizSingleResponseSchema = z.object({
@@ -145,4 +173,8 @@ export type QuizAttemptListResponse = z.infer<
 export type QuizResponseItem = z.infer<typeof quizResponseItemSchema>;
 export type QuizResponseItemSingleResponse = z.infer<
   typeof quizResponseItemSingleResponseSchema
+>;
+export type GlobalQuizItem = z.infer<typeof globalQuizItemSchema>;
+export type GlobalQuizListResponse = z.infer<
+  typeof globalQuizListResponseSchema
 >;

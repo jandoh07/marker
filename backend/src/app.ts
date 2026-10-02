@@ -10,6 +10,8 @@ import { coursesRouter } from './modules/courses/courses.routes.ts';
 import { academicTermsRouter } from './modules/academic-terms/academic-terms.routes.ts';
 import { courseOfferingsRouter } from './modules/course-offerings/course-offerings.routes.ts';
 import { institutionsRouter } from './modules/institutions/institutions.routes.ts';
+import { globalQuizzesRouter } from './modules/quizzes/quizzes.routes.ts';
+import { globalAssignmentsRouter } from './modules/assignments/assignments.routes.ts';
 import { swaggerRouter } from './lib/swagger.ts';
 
 import { env } from './config/env.ts';
@@ -40,7 +42,8 @@ app.use('/api/courses', coursesRouter);
 app.use('/api/academic-terms', academicTermsRouter);
 app.use('/api/course-offerings', courseOfferingsRouter);
 app.use('/api/institutions', institutionsRouter);
-
+app.use('/api/quizzes', globalQuizzesRouter);
+app.use('/api/assignments', globalAssignmentsRouter);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });

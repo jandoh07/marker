@@ -42,15 +42,54 @@ export class QuizzesRepository {
     });
   }
 
-  async findAllByOffering(courseOfferingId: string) {
-    return prisma.quiz.findMany({
+  async findAllByOffering(courseOfferingId: string, studentId?: string) {
+    const quizzes = await prisma.quiz.findMany({
       where: { courseOfferingId },
       include: {
+        questions: {
+          select: { points: true },
+        },
+        ...(studentId
+          ? {
+              attempts: {
+                where: { studentId },
+                select: {
+                  id: true,
+                  quizId: true,
+                  studentId: true,
+                  status: true,
+                  score: true,
+                  maxScore: true,
+                  startedAt: true,
+                  submittedAt: true,
+                },
+              },
+            }
+          : {}),
         _count: {
-          select: { questions: true },
+          select: {
+            questions: true,
+            attempts: true,
+          },
         },
       },
       orderBy: { createdAt: "desc" },
+    });
+
+    return quizzes.map((q: any) => {
+      const { attempts, questions, ...rest } = q;
+      const attempt = attempts && attempts.length > 0 ? attempts[0] : null;
+      const totalPoints =
+        questions?.reduce(
+          (sum: number, qu: any) => sum + (qu.points || 0),
+          0,
+        ) ?? 0;
+
+      return {
+        ...rest,
+        totalPoints,
+        attempt,
+      };
     });
   }
 
@@ -296,5 +335,113 @@ export class QuizzesRepository {
         status,
       },
     });
+  }
+
+  async findGlobal({
+    userId,
+    role,
+    institutionId,
+    courseOfferingId,
+    status,
+    page = 1,
+    limit = 10,
+  }: {
+    userId: string;
+    role: string;
+    institutionId: string;
+    courseOfferingId?: string;
+    status?: 'upcoming' | 'past';
+    page?: number;
+    limit?: number;
+  }) {
+    const where: Prisma.QuizWhereInput = {
+      courseOffering: {
+        course: { institutionId },
+        ...(courseOfferingId
+          ? { id: courseOfferingId }
+          : role === 'STUDENT'
+            ? { enrollments: { some: { userId } } }
+            : role === 'LECTURER'
+              ? { lecturerId: userId }
+              : {}),
+      },
+      ...(status === 'upcoming' ? { dueDate: { gte: new Date() } } : {}),
+      ...(status === 'past' ? { dueDate: { lt: new Date() } } : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      prisma.quiz.count({ where }),
+      prisma.quiz.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: status === 'past' ? { dueDate: 'desc' } : { dueDate: 'asc' },
+        include: {
+          courseOffering: {
+            select: {
+              id: true,
+              course: {
+                select: {
+                  id: true,
+                  name: true,
+                  code: true,
+                },
+              },
+            },
+          },
+          questions: {
+            select: { points: true },
+          },
+          ...(role === 'STUDENT'
+            ? {
+                attempts: {
+                  where: { studentId: userId },
+                  select: {
+                    id: true,
+                    quizId: true,
+                    studentId: true,
+                    status: true,
+                    score: true,
+                    maxScore: true,
+                    startedAt: true,
+                    submittedAt: true,
+                  },
+                },
+              }
+            : {}),
+          _count: {
+            select: {
+              questions: true,
+              ...(role === 'LECTURER' ? { attempts: true } : {}),
+            },
+          },
+        },
+      }),
+    ]);
+
+    const mappedItems = items.map((q: any) => {
+      const { attempts, questions, ...rest } = q;
+      const attempt = attempts && attempts.length > 0 ? attempts[0] : null;
+      const totalPoints = questions?.reduce(
+        (sum: number, qu: any) => sum + (qu.points || 0),
+        0,
+      ) ?? 0;
+
+      return {
+        ...rest,
+        totalPoints,
+        attempt,
+      };
+    });
+
+    return {
+      data: mappedItems,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
   }
 }

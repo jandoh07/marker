@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/require-auth.ts';
 import { requireLecturer } from '../../middleware/require-lecturer.ts';
+import { resolveTenant } from '../../middleware/resolve-tenant.ts';
 
 import {
   createQuizController,
@@ -13,6 +14,7 @@ import {
   submitAttemptController,
   listAttemptsController,
   gradeResponseController,
+  listGlobalQuizzesController,
 } from './quizzes.controller.ts';
 
 export const quizzesRouter = Router({ mergeParams: true });
@@ -39,3 +41,7 @@ quizzesRouter.post(
   '/:quizId/attempts/:attemptId/submit',
   submitAttemptController,
 );
+
+export const globalQuizzesRouter = Router();
+globalQuizzesRouter.use(resolveTenant, requireAuth);
+globalQuizzesRouter.get('/', listGlobalQuizzesController);

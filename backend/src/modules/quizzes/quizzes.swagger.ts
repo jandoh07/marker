@@ -11,6 +11,7 @@ import {
   quizAttemptSingleResponseSchema,
   quizAttemptListResponseSchema,
   quizResponseItemSingleResponseSchema,
+  globalQuizListResponseSchema,
 } from '@marker/shared';
 
 export const quizzesRegistry = new OpenAPIRegistry();
@@ -84,6 +85,12 @@ quizzesRegistry.registerPath({
     params: z.object({
       offeringId: z.uuid(),
       quizId: z.uuid(),
+    }),
+    query: z.object({
+      includeQuestions: z
+        .string()
+        .optional()
+        .describe('Pass "true" to include questions with options'),
     }),
   },
   responses: {
@@ -288,7 +295,9 @@ quizzesRegistry.registerPath({
   method: 'patch',
   path: '/api/course-offerings/{offeringId}/quizzes/{quizId}/attempts/{attemptId}/questions/{questionId}/grade',
   tags: ['Quizzes'],
-  summary: 'Grade a written/fill-in response (Lecturer)',
+  summary: 'Grade or review a question response (Lecturer)',
+  description:
+    'Allows a lecturer to grade or manually override points awarded and feedback for any question response in an attempt (MCQ, Fill-in, or Theory). If all responses become graded, the attempt status automatically transitions to GRADED.',
   security: [{ bearerAuth: [] }],
   request: {
     params: z.object({
@@ -307,10 +316,10 @@ quizzesRegistry.registerPath({
   },
   responses: {
     200: {
-      description: 'Response graded',
+      description: 'Response graded successfully',
       content: {
         'application/json': {
-          schema: quizResponseItemSingleResponseSchema,
+          schema: quizAttemptSingleResponseSchema,
         },
       },
     },
@@ -320,4 +329,41 @@ quizzesRegistry.registerPath({
     404: { description: 'Attempt, quiz, or response not found' },
   },
 });
+
+quizzesRegistry.registerPath({
+  method: 'get',
+  path: '/api/quizzes',
+  tags: ['Quizzes'],
+  summary: 'List quizzes across enrolled/taught courses (Paginated)',
+  description:
+    'Returns a paginated list of quizzes for the authenticated user across all enrolled (student) or taught (lecturer) course offerings, with optional filtering by course offering and upcoming/past status.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    query: z.object({
+      page: z.string().optional().describe('Page number (default 1)'),
+      limit: z.string().optional().describe('Items per page (default 10)'),
+      courseOfferingId: z
+        .string()
+        .uuid()
+        .optional()
+        .describe('Filter by specific course offering ID'),
+      status: z
+        .enum(['upcoming', 'past'])
+        .optional()
+        .describe('Filter by upcoming or past quizzes'),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Paginated list of quizzes',
+      content: {
+        'application/json': {
+          schema: globalQuizListResponseSchema,
+        },
+      },
+    },
+    401: { description: 'Access token missing or invalid' },
+  },
+});
+
 

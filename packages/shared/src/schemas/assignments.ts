@@ -54,6 +54,30 @@ export const assignmentSchema = z.object({
   submissions: z.array(assignmentSubmissionSchema).optional(),
 });
 
+export const globalAssignmentItemSchema = assignmentSchema.extend({
+  courseOffering: z
+    .object({
+      id: z.string(),
+      course: z.object({
+        id: z.string(),
+        name: z.string(),
+        code: z.string(),
+      }),
+    })
+    .optional(),
+  _count: z.object({ submissions: z.number().int().optional() }).optional(),
+});
+
+export const globalAssignmentListResponseSchema = z.object({
+  data: z.array(globalAssignmentItemSchema),
+  pagination: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
+});
+
 export const assignmentListResponseSchema = z.object({
   data: z.array(assignmentSchema),
 });
@@ -101,3 +125,7 @@ export type AssignmentSubmissionSingleResponse = z.infer<
 >;
 export type SubmitAssignmentInput = z.infer<typeof submitAssignmentSchema>;
 export type GradeSubmissionInput = z.infer<typeof gradeSubmissionSchema>;
+export type GlobalAssignmentItem = z.infer<typeof globalAssignmentItemSchema>;
+export type GlobalAssignmentListResponse = z.infer<
+  typeof globalAssignmentListResponseSchema
+>;

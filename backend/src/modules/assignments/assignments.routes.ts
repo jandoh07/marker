@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireLecturer } from '../../middleware/require-lecturer.ts';
 import { requireAuth } from '../../middleware/require-auth.ts';
+import { resolveTenant } from '../../middleware/resolve-tenant.ts';
 import {
   createAssignmentController,
   listAssignmentsController,
@@ -11,6 +12,7 @@ import {
   submitAssignmentController,
   gradeSubmissionController,
   generatePresignedUrlController,
+  listGlobalAssignmentsController,
 } from './assignments.controller.ts';
 
 export const assignmentsRouter = Router({ mergeParams: true });
@@ -58,3 +60,7 @@ assignmentsRouter.patch(
   requireLecturer,
   gradeSubmissionController,
 );
+
+export const globalAssignmentsRouter = Router();
+globalAssignmentsRouter.use(resolveTenant, requireAuth);
+globalAssignmentsRouter.get('/', listGlobalAssignmentsController);

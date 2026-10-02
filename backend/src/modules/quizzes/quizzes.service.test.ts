@@ -444,4 +444,31 @@ describe('QuizzesService - submitAttempt', () => {
       ).rejects.toMatchObject({ status: 400 });
     });
   });
+
+  describe('listGlobal', () => {
+    it('should forward parameters to repository.findGlobal', async () => {
+      mockRepo.findGlobal = vi.fn().mockResolvedValue({
+        data: [],
+        pagination: { page: 2, limit: 5, total: 0, totalPages: 1 },
+      });
+
+      const res = await quizzesService.listGlobal(
+        'user-1',
+        'STUDENT',
+        'inst-1',
+        { page: 2, limit: 5, status: 'upcoming' },
+      );
+
+      expect(mockRepo.findGlobal).toHaveBeenCalledWith({
+        userId: 'user-1',
+        role: 'STUDENT',
+        institutionId: 'inst-1',
+        courseOfferingId: undefined,
+        status: 'upcoming',
+        page: 2,
+        limit: 5,
+      });
+      expect(res.pagination.page).toBe(2);
+    });
+  });
 });

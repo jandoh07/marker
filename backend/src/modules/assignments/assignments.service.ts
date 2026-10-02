@@ -201,4 +201,26 @@ export class AssignmentsService {
     const { url, fields } = await generatePresignedUrl(key, fileType);
     return { url, fields, key };
   }
+
+  async listGlobal(
+    userId: string,
+    role: string,
+    institutionId: string,
+    query: {
+      page?: number;
+      limit?: number;
+      courseOfferingId?: string;
+      status?: 'upcoming' | 'past';
+    },
+  ) {
+    return this.assignmentsRepository.findGlobal({
+      userId,
+      role,
+      institutionId,
+      courseOfferingId: query.courseOfferingId,
+      status: query.status,
+      page: query.page,
+      limit: query.limit,
+    });
+  }
 }

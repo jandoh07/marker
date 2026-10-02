@@ -19,13 +19,19 @@ export const createAssignmentController = async (
     const offeringId = req.params.offeringId as string;
     const validatedData = createAssignmentSchema.parse(req.body);
 
-    const assignment = await assignmentsService.create(offeringId, req.tenantId!, {
-      title: validatedData.title,
-      description: validatedData.description,
-      attachments: validatedData.attachments ? validatedData.attachments : null,
-      maxScore: validatedData.maxScore,
-      dueDate: validatedData.dueDate,
-    });
+    const assignment = await assignmentsService.create(
+      offeringId,
+      req.tenantId!,
+      {
+        title: validatedData.title,
+        description: validatedData.description,
+        attachments: validatedData.attachments
+          ? validatedData.attachments
+          : null,
+        maxScore: validatedData.maxScore,
+        dueDate: validatedData.dueDate,
+      },
+    );
 
     res.status(201).json({
       message: 'Assignment created successfully',
@@ -94,7 +100,10 @@ export const updateAssignmentController = async (
       {
         title: validatedData.title,
         description: validatedData.description,
-        attachments: validatedData.attachments !== undefined ? validatedData.attachments : undefined,
+        attachments:
+          validatedData.attachments !== undefined
+            ? validatedData.attachments
+            : undefined,
         maxScore: validatedData.maxScore,
         dueDate: validatedData.dueDate,
       },
@@ -159,7 +168,9 @@ export const submitAssignmentController = async (
       userId,
       {
         description: validatedData.description,
-        attachments: validatedData.attachments ? validatedData.attachments : null,
+        attachments: validatedData.attachments
+          ? validatedData.attachments
+          : null,
       },
     );
 
@@ -207,13 +218,40 @@ export const generatePresignedUrlController = async (
   try {
     const offeringId = req.params.offeringId as string;
     const validatedData = generatePresignedUrlRequestSchema.parse(req.body);
-    const { url, fields, key } =
-      await assignmentsService.generatePresignedUrl(
-        offeringId,
-        validatedData.fileType,
-        validatedData.fileExt,
-      );
+    const { url, fields, key } = await assignmentsService.generatePresignedUrl(
+      offeringId,
+      validatedData.fileType,
+      validatedData.fileExt,
+    );
     res.status(200).json({ data: { url, fields, key } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listGlobalAssignmentsController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.userId!;
+    const role = req.role!;
+    const institutionId = req.tenantId!;
+
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.max(1, parseInt(req.query.limit as string, 10) || 10);
+    const courseOfferingId = req.query.courseOfferingId as string | undefined;
+    const status = req.query.status as 'upcoming' | 'past' | undefined;
+
+    const result = await assignmentsService.listGlobal(
+      userId,
+      role,
+      institutionId,
+      { page, limit, courseOfferingId, status },
+    );
+
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

@@ -143,4 +143,83 @@ export class AssignmentsRepository {
       },
     });
   }
+
+  async findGlobal({
+    userId,
+    role,
+    institutionId,
+    courseOfferingId,
+    status,
+    page = 1,
+    limit = 10,
+  }: {
+    userId: string;
+    role: string;
+    institutionId: string;
+    courseOfferingId?: string;
+    status?: 'upcoming' | 'past';
+    page?: number;
+    limit?: number;
+  }) {
+    const where: Prisma.AssignmentWhereInput = {
+      courseOffering: {
+        course: { institutionId },
+        ...(courseOfferingId
+          ? { id: courseOfferingId }
+          : role === 'STUDENT'
+            ? { enrollments: { some: { userId } } }
+            : role === 'LECTURER'
+              ? { lecturerId: userId }
+              : {}),
+      },
+      ...(status === 'upcoming' ? { dueDate: { gte: new Date() } } : {}),
+      ...(status === 'past' ? { dueDate: { lt: new Date() } } : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      prisma.assignment.count({ where }),
+      prisma.assignment.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: status === 'past' ? { dueDate: 'desc' } : { dueDate: 'asc' },
+        include: {
+          courseOffering: {
+            select: {
+              id: true,
+              course: {
+                select: {
+                  id: true,
+                  name: true,
+                  code: true,
+                },
+              },
+            },
+          },
+          ...(role === 'STUDENT'
+            ? {
+                submissions: {
+                  where: { studentId: userId },
+                },
+              }
+            : {}),
+          _count: {
+            select: {
+              submissions: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      data: items,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
+  }
 }
