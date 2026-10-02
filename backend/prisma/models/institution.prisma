@@ -23,6 +23,8 @@ model InstitutionSettings {
 
     passwordPattern String @default("ChangeMe123!")
 
+    allowUserPasswordChange Boolean @default(false)
+
     institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())

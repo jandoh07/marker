@@ -18,6 +18,7 @@ export const institutionSettingsSchema = z.object({
   schoolIdSequence: z.number().int().min(0),
   schoolIdZeroPad: z.number().int().min(0).max(10),
   passwordPattern: z.string(),
+  allowUserPasswordChange: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -29,6 +30,7 @@ export const updateInstitutionSettingsSchema = z.object({
   schoolIdPattern: z.string().optional(),
   schoolIdZeroPad: z.number().int().min(0).max(10).optional(),
   passwordPattern: z.string().optional(),
+  allowUserPasswordChange: z.boolean().optional(),
 });
 
 export type UpdateInstitutionSettingsInput = z.infer<

@@ -1,4 +1,5 @@
 import { AuthRepository } from './auth.repository.ts';
+import { InstitutionsRepository } from '../institutions/institutions.repository.ts';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
@@ -10,9 +11,14 @@ import type { SessionItem } from '@marker/shared';
 
 export class AuthService {
   private authRepository: AuthRepository;
+  private institutionsRepository: InstitutionsRepository;
 
-  constructor(authRepository = new AuthRepository()) {
+  constructor(
+    authRepository = new AuthRepository(),
+    institutionsRepository = new InstitutionsRepository(),
+  ) {
     this.authRepository = authRepository;
+    this.institutionsRepository = institutionsRepository;
   }
 
   async login(params: {
@@ -296,6 +302,22 @@ export class AuthService {
     const user = await this.authRepository.findUserById(userId);
     if (!user) {
       throw new AppError(404, 'User not found.');
+    }
+
+    if (user.role !== 'ADMIN') {
+      const settings = await this.institutionsRepository.getSettings(
+        user.institutionId,
+      );
+      if (!settings?.allowUserPasswordChange) {
+        log.warn(
+          { userId, institutionId: user.institutionId, role: user.role },
+          'Password change rejected: disabled by institution settings',
+        );
+        throw new AppError(
+          403,
+          'Password changes are disabled by your institution. Please contact your administrator.',
+        );
+      }
     }
 
     const isPasswordValid = await bcrypt.compare(

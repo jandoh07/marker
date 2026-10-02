@@ -168,7 +168,7 @@ authRegistry.registerPath({
   path: '/api/auth/change-password',
   tags: ['Authentication'],
   description:
-    'Change the authenticated user password and revoke active sessions',
+    'Change the authenticated user password and revoke active sessions. If the caller is not an Admin, self-service password changes must be enabled in institution settings.',
   summary: 'Change password',
   security: [{ bearerAuth: [] }],
   request: {
@@ -195,6 +195,10 @@ authRegistry.registerPath({
     401: {
       description:
         'Access token missing, invalid, or current password incorrect',
+    },
+    403: {
+      description:
+        'Forbidden — Password changes are disabled by your institution',
     },
   },
 });

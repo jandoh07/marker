@@ -1,6 +1,7 @@
 import {
   OpenApiGeneratorV3,
   OpenAPIRegistry,
+  extendZodWithOpenApi,
 } from '@asteasolutions/zod-to-openapi';
 import swaggerUi from 'swagger-ui-express';
 import { Router } from 'express';
@@ -14,8 +15,11 @@ import { enrollmentsRegistry } from '../modules/enrollments/enrollments.swagger.
 import { courseResourcesRegistry } from '../modules/course-resources/course-resources.swagger.ts';
 import { assignmentsRegistry } from '../modules/assignments/assignments.swagger.ts';
 import { quizzesRegistry } from '../modules/quizzes/quizzes.swagger.ts';
+import { institutionsRegistry } from '../modules/institutions/institutions.swagger.ts';
 import { env } from '../config/env.ts';
 import { z } from 'zod';
+
+extendZodWithOpenApi(z);
 
 const healthRegistry = new OpenAPIRegistry();
 const healthResponseSchema = z
@@ -75,6 +79,7 @@ const generator = new OpenApiGeneratorV3([
   ...courseResourcesRegistry.definitions,
   ...assignmentsRegistry.definitions,
   ...quizzesRegistry.definitions,
+  ...institutionsRegistry.definitions,
 ]);
 const openApiDocument = generator.generateDocument({
   openapi: '3.0.0',

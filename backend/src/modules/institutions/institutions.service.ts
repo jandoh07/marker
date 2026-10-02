@@ -1,5 +1,5 @@
 import { AppError } from '../../lib/error.ts';
-import { InstitutionsRepository } from './institutions.repository.js';
+import { InstitutionsRepository } from './institutions.repository.ts';
 import type { UpdateInstitutionSettingsInput } from '@marker/shared';
 
 export class InstitutionsService {

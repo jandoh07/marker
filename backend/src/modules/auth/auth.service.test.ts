@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import { AuthService } from './auth.service.ts';
 import type { AuthRepository } from './auth.repository.ts';
+import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import type { Logger } from 'pino';
 
@@ -200,6 +201,136 @@ describe('AuthService - Session Management', () => {
         userId,
         currentTokenHash,
       );
+    });
+  });
+
+  describe('changePassword', () => {
+    let mockAuthRepo: any;
+    let mockInstRepo: any;
+    let svc: AuthService;
+    let hashedPassword: string;
+
+    beforeAll(async () => {
+      hashedPassword = await bcrypt.hash('ValidPassword123!', 10);
+    });
+
+    beforeEach(() => {
+      mockAuthRepo = {
+        findUserById: vi.fn(),
+        updateUserPassword: vi.fn().mockResolvedValue(undefined),
+        revokeAllUserSessions: vi.fn().mockResolvedValue(undefined),
+      };
+      mockInstRepo = {
+        getSettings: vi.fn(),
+      };
+      svc = new AuthService(mockAuthRepo, mockInstRepo);
+    });
+
+    it('should throw 404 if user is not found', async () => {
+      mockAuthRepo.findUserById.mockResolvedValue(null);
+
+      await expect(
+        svc.changePassword({
+          userId: 'missing-user',
+          currentPassword: 'any',
+          newPassword: 'new',
+          log: mockLogger,
+        }),
+      ).rejects.toThrow('User not found.');
+    });
+
+    it('should throw 403 for non-admin when allowUserPasswordChange is false', async () => {
+      mockAuthRepo.findUserById.mockResolvedValue({
+        id: 'student-1',
+        institutionId: 'inst-1',
+        role: 'STUDENT',
+        password: hashedPassword,
+      });
+      mockInstRepo.getSettings.mockResolvedValue({
+        allowUserPasswordChange: false,
+      });
+
+      await expect(
+        svc.changePassword({
+          userId: 'student-1',
+          currentPassword: 'ValidPassword123!',
+          newPassword: 'NewPassword123!',
+          log: mockLogger,
+        }),
+      ).rejects.toThrow(
+        'Password changes are disabled by your institution. Please contact your administrator.',
+      );
+    });
+
+    it('should allow non-admin when allowUserPasswordChange is true', async () => {
+      mockAuthRepo.findUserById.mockResolvedValue({
+        id: 'student-1',
+        institutionId: 'inst-1',
+        role: 'STUDENT',
+        password: hashedPassword,
+      });
+      mockInstRepo.getSettings.mockResolvedValue({
+        allowUserPasswordChange: true,
+      });
+
+      await svc.changePassword({
+        userId: 'student-1',
+        currentPassword: 'ValidPassword123!',
+        newPassword: 'NewPassword123!',
+        log: mockLogger,
+      });
+
+      expect(mockAuthRepo.updateUserPassword).toHaveBeenCalledWith(
+        'student-1',
+        expect.any(String),
+      );
+      expect(mockAuthRepo.revokeAllUserSessions).toHaveBeenCalledWith(
+        'student-1',
+      );
+    });
+
+    it('should allow ADMIN even if allowUserPasswordChange is false', async () => {
+      mockAuthRepo.findUserById.mockResolvedValue({
+        id: 'admin-1',
+        institutionId: 'inst-1',
+        role: 'ADMIN',
+        password: hashedPassword,
+      });
+      mockInstRepo.getSettings.mockResolvedValue({
+        allowUserPasswordChange: false,
+      });
+
+      await svc.changePassword({
+        userId: 'admin-1',
+        currentPassword: 'ValidPassword123!',
+        newPassword: 'NewPassword123!',
+        log: mockLogger,
+      });
+
+      expect(mockAuthRepo.updateUserPassword).toHaveBeenCalledWith(
+        'admin-1',
+        expect.any(String),
+      );
+      expect(mockAuthRepo.revokeAllUserSessions).toHaveBeenCalledWith('admin-1');
+      expect(mockInstRepo.getSettings).not.toHaveBeenCalled();
+    });
+
+    it('should throw 401 when current password is wrong', async () => {
+      mockAuthRepo.findUserById.mockResolvedValue({
+        id: 'admin-1',
+        institutionId: 'inst-1',
+        role: 'ADMIN',
+        password: hashedPassword,
+      });
+
+      await expect(
+        svc.changePassword({
+          userId: 'admin-1',
+          currentPassword: 'WrongPassword!',
+          newPassword: 'NewPassword123!',
+          log: mockLogger,
+        }),
+      ).rejects.toThrow('Current password is incorrect.');
     });
   });
 });

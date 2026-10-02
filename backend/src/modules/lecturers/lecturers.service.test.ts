@@ -298,6 +298,7 @@ John,Doe,john.doe@example.com`;
       schoolIdSequence: 1,
       schoolIdZeroPad: 4,
       passwordPattern: 'Pass1234!',
+      allowUserPasswordChange: false,
     });
 
 
@@ -337,6 +338,7 @@ John,Doe,john.doe@example.com`;
       schoolIdSequence: 1,
       schoolIdZeroPad: 4,
       passwordPattern: 'Pass_{index}',
+      allowUserPasswordChange: false,
     });
 
 

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { institutionsService } from './institutions.service.js';
+import { institutionsService } from './institutions.service.ts';
 import { updateInstitutionSettingsSchema } from '@marker/shared';
 
 export const getSettingsController = async (
