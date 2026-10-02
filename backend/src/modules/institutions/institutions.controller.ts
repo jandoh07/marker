@@ -37,6 +37,26 @@ export const changeSubdomainController = async (
   }
 };
 
+export const exportDataController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const formatQuery = (req.query.format as string)?.toLowerCase();
+    const format = formatQuery === 'csv' ? 'csv' : 'json';
+
+    await institutionsService.exportInstitutionData({
+      institutionId,
+      format,
+      res,
+    });
+  } catch (error: any) {
+    next(error);
+  }
+};
+
 export const getInstitutionController = async (
   req: Request,
   res: Response,

@@ -1,10 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
+import { ZipArchive } from 'archiver';
+import type { Response } from 'express';
 import { AppError } from '../../lib/error.ts';
 import { InstitutionsRepository } from './institutions.repository.ts';
 import { AuthRepository } from '../auth/auth.repository.ts';
 import { CacheService } from '../../lib/cache.ts';
 import { uploadToR2, deleteFromR2, extractR2Key } from '../../lib/r2.ts';
+import { convertToCsv } from '../../lib/csv.ts';
 import {
   RESERVED_SUBDOMAINS,
   type UpdateInstitutionSettingsInput,
@@ -196,6 +199,195 @@ export class InstitutionsService {
         newSubdomain: normalizedSubdomain,
       },
     };
+  }
+
+  async exportInstitutionData(params: {
+    institutionId: string;
+    format: 'json' | 'csv';
+    res: Response;
+  }) {
+    const { institutionId, format, res } = params;
+
+    const raw =
+      await this.institutionsRepository.getInstitutionExportData(institutionId);
+
+    if (!raw.institution) {
+      throw new AppError(404, 'Institution not found');
+    }
+
+    const students = raw.users
+      .filter((u) => u.role === 'STUDENT')
+      .map(({ role, ...rest }) => rest);
+    const lecturers = raw.users
+      .filter((u) => u.role === 'LECTURER')
+      .map(({ role, ...rest }) => rest);
+    const admins = raw.users
+      .filter((u) => u.role === 'ADMIN')
+      .map(({ role, schoolId, ...rest }) => rest);
+
+    const userMap = new Map(raw.users.map((u) => [u.id, u]));
+
+    const courseOfferings = raw.courseOfferings.map((o) => {
+      const lecturer = userMap.get(o.lecturerId);
+      return {
+        id: o.id,
+        courseCode: o.course.code,
+        courseName: o.course.name,
+        termName: o.term.name,
+        lecturerName: lecturer
+          ? `${lecturer.firstName} ${lecturer.lastName}`
+          : 'Unassigned',
+        lecturerEmail: lecturer?.email || '',
+        createdAt: o.createdAt,
+      };
+    });
+
+    const enrollments = raw.enrollments.map((e) => ({
+      id: e.id,
+      courseCode: e.courseOffering.course.code,
+      termName: e.courseOffering.term.name,
+      studentSchoolId: e.user.schoolId,
+      studentName: `${e.user.firstName} ${e.user.lastName}`,
+      studentEmail: e.user.email,
+      enrolledAt: e.createdAt,
+    }));
+
+    const resources = raw.resources.map((r) => ({
+      id: r.id,
+      courseCode: r.courseOffering.course.code,
+      termName: r.courseOffering.term.name,
+      title: r.title,
+      description: r.description,
+      fileUrl: r.fileUrl,
+      fileType: r.fileType,
+      fileSize: r.fileSize,
+      createdAt: r.createdAt,
+    }));
+
+    const assignments = raw.assignments.map((a) => ({
+      id: a.id,
+      courseCode: a.courseOffering.course.code,
+      termName: a.courseOffering.term.name,
+      title: a.title,
+      description: a.description,
+      maxScore: a.maxScore,
+      dueDate: a.dueDate,
+      createdAt: a.createdAt,
+    }));
+
+    const submissions = raw.submissions.map((s) => ({
+      id: s.id,
+      assignmentTitle: s.assignment.title,
+      courseCode: s.assignment.courseOffering.course.code,
+      studentSchoolId: s.student.schoolId,
+      studentName: `${s.student.firstName} ${s.student.lastName}`,
+      studentEmail: s.student.email,
+      grade: s.grade,
+      feedback: s.feedback,
+      submittedAt: s.submittedAt,
+    }));
+
+    const quizzesForExport =
+      format === 'json'
+        ? raw.quizzes
+        : raw.quizzes.map((q) => ({
+            id: q.id,
+            courseCode: q.courseOffering.course.code,
+            termName: q.courseOffering.term.name,
+            title: q.title,
+            description: q.description,
+            durationMins: q.durationMins,
+            dueDate: q.dueDate,
+            questionCount: q.questions.length,
+            createdAt: q.createdAt,
+          }));
+
+    const quizAttempts = raw.quizAttempts.map((a) => ({
+      id: a.id,
+      quizTitle: a.quiz.title,
+      courseCode: a.quiz.courseOffering.course.code,
+      studentSchoolId: a.student.schoolId,
+      studentName: `${a.student.firstName} ${a.student.lastName}`,
+      studentEmail: a.student.email,
+      score: a.score,
+      maxScore: a.maxScore,
+      status: a.status,
+      startedAt: a.startedAt,
+      submittedAt: a.submittedAt,
+    }));
+
+    const metadata = {
+      institutionId: raw.institution.id,
+      institutionName: raw.institution.name,
+      subdomain: raw.institution.subdomain,
+      exportFormat: format,
+      exportedAt: new Date().toISOString(),
+      counts: {
+        students: students.length,
+        lecturers: lecturers.length,
+        admins: admins.length,
+        terms: raw.terms.length,
+        courses: raw.courses.length,
+        courseOfferings: courseOfferings.length,
+        enrollments: enrollments.length,
+        resources: resources.length,
+        assignments: assignments.length,
+        submissions: submissions.length,
+        quizzes: raw.quizzes.length,
+        quizAttempts: quizAttempts.length,
+      },
+    };
+
+    const datasets: Record<string, any[]> = {
+      metadata: [metadata],
+      settings: raw.settings ? [raw.settings] : [],
+      students,
+      lecturers,
+      admins,
+      'academic-terms': raw.terms,
+      courses: raw.courses,
+      'course-offerings': courseOfferings,
+      enrollments,
+      'course-resources': resources,
+      assignments,
+      'assignment-submissions': submissions,
+      quizzes: quizzesForExport,
+      'quiz-attempts': quizAttempts,
+    };
+
+    const timestamp = new Date().toISOString().slice(0, 10);
+    const filename = `${raw.institution.subdomain}-export-${format}-${timestamp}.zip`;
+
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${filename}"`,
+    );
+
+    const archive = new ZipArchive({ zlib: { level: 9 } });
+
+    archive.on('error', (err) => {
+      throw err;
+    });
+
+    archive.pipe(res);
+
+    for (const [name, rows] of Object.entries(datasets)) {
+      if (format === 'json') {
+        const jsonContent =
+          name === 'metadata'
+            ? JSON.stringify(rows[0], null, 2)
+            : name === 'settings'
+              ? JSON.stringify(rows[0] || null, null, 2)
+              : JSON.stringify(rows, null, 2);
+        archive.append(jsonContent, { name: `${name}.json` });
+      } else {
+        const csvContent = convertToCsv(rows);
+        archive.append(csvContent, { name: `${name}.csv` });
+      }
+    }
+
+    await archive.finalize();
   }
 
   async getSettings(institutionId: string) {

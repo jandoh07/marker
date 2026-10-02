@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { PassThrough } from 'node:stream';
 import { InstitutionsService } from './institutions.service.ts';
 import type { InstitutionsRepository } from './institutions.repository.ts';
 import type { AuthRepository } from '../auth/auth.repository.ts';
@@ -74,6 +75,108 @@ describe('InstitutionsService', () => {
         id: 'settings-123',
         institutionId,
         allowUserPasswordChange: true,
+      }),
+      getInstitutionExportData: vi.fn().mockResolvedValue({
+        institution: {
+          id: institutionId,
+          name: 'Northwind Academy',
+          subdomain: 'northwind',
+          logoUrl: null,
+          createdAt: new Date('2026-08-01T00:00:00.000Z'),
+          updatedAt: new Date('2026-08-01T00:00:00.000Z'),
+        },
+        settings: {
+          id: 'settings-123',
+          generateSchoolId: true,
+          schoolIdPattern: '{yearPrefix}{seq}',
+          schoolIdSequence: 42,
+          schoolIdZeroPad: 4,
+          passwordPattern: 'ChangeMe123!',
+          allowUserPasswordChange: false,
+        },
+        users: [
+          {
+            id: 'stu-1',
+            schoolId: 'STU001',
+            firstName: 'John',
+            lastName: 'Doe',
+            email: 'john@example.com',
+            role: 'STUDENT',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+          {
+            id: 'lec-1',
+            schoolId: 'LEC001',
+            firstName: 'Prof',
+            lastName: 'Smith',
+            email: 'prof@example.com',
+            role: 'LECTURER',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+          {
+            id: 'adm-1',
+            schoolId: null,
+            firstName: 'Super',
+            lastName: 'Admin',
+            email: 'admin@example.com',
+            role: 'ADMIN',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ],
+        terms: [
+          {
+            id: 'term-1',
+            name: 'Fall 2026',
+            startDate: new Date('2026-09-01'),
+            endDate: new Date('2026-12-15'),
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ],
+        courses: [
+          {
+            id: 'course-1',
+            code: 'CS101',
+            name: 'Intro to CS',
+            description: 'Basics',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ],
+        courseOfferings: [
+          {
+            id: 'off-1',
+            course: { code: 'CS101', name: 'Intro to CS' },
+            term: { name: 'Fall 2026' },
+            lecturerId: 'lec-1',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ],
+        enrollments: [
+          {
+            id: 'enr-1',
+            courseOffering: {
+              course: { code: 'CS101' },
+              term: { name: 'Fall 2026' },
+            },
+            user: {
+              schoolId: 'STU001',
+              firstName: 'John',
+              lastName: 'Doe',
+              email: 'john@example.com',
+            },
+            createdAt: new Date(),
+          },
+        ],
+        resources: [],
+        assignments: [],
+        submissions: [],
+        quizzes: [],
+        quizAttempts: [],
       }),
     };
 
@@ -397,6 +500,70 @@ describe('InstitutionsService', () => {
       expect(mockRepo.updateSettings).toHaveBeenCalledWith(institutionId, {
         allowUserPasswordChange: true,
       });
+    });
+  });
+
+  describe('exportInstitutionData', () => {
+    it('should throw 404 when institution is not found', async () => {
+      mockRepo.getInstitutionExportData = vi.fn().mockResolvedValue({
+        institution: null,
+      });
+
+      const mockRes: any = {
+        setHeader: vi.fn(),
+      };
+
+      await expect(
+        service.exportInstitutionData({
+          institutionId: 'missing-inst',
+          format: 'json',
+          res: mockRes,
+        }),
+      ).rejects.toThrow('Institution not found');
+    });
+
+    it('should set headers and stream zip archive for JSON export', async () => {
+      const mockRes: any = new PassThrough();
+      mockRes.setHeader = vi.fn();
+
+      await service.exportInstitutionData({
+        institutionId,
+        format: 'json',
+        res: mockRes,
+      });
+
+      expect(mockRes.setHeader).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/zip',
+      );
+      expect(mockRes.setHeader).toHaveBeenCalledWith(
+        'Content-Disposition',
+        expect.stringMatching(
+          /^attachment; filename="northwind-export-json-.*\.zip"$/,
+        ),
+      );
+    });
+
+    it('should set headers and stream zip archive for CSV export', async () => {
+      const mockRes: any = new PassThrough();
+      mockRes.setHeader = vi.fn();
+
+      await service.exportInstitutionData({
+        institutionId,
+        format: 'csv',
+        res: mockRes,
+      });
+
+      expect(mockRes.setHeader).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/zip',
+      );
+      expect(mockRes.setHeader).toHaveBeenCalledWith(
+        'Content-Disposition',
+        expect.stringMatching(
+          /^attachment; filename="northwind-export-csv-.*\.zip"$/,
+        ),
+      );
     });
   });
 });

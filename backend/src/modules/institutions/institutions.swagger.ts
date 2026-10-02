@@ -176,6 +176,40 @@ institutionsRegistry.registerPath({
 });
 
 institutionsRegistry.registerPath({
+  method: 'get',
+  path: '/api/institutions/export',
+  tags: ['Institutions'],
+  description:
+    'Export all institution data (students, lecturers, courses, enrollments, assignments, quizzes, etc.) as a downloadable ZIP file containing JSON or CSV files (admin only)',
+  summary: '[Admin] Export institution data archive',
+  security: authSecurity,
+  request: {
+    query: z.object({
+      format: z
+        .enum(['json', 'csv'])
+        .optional()
+        .openapi({
+          description: 'Export format: json or csv (defaults to json)',
+          example: 'json',
+        }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'ZIP archive containing institution data',
+      content: {
+        'application/zip': {
+          schema: z.string().openapi({ type: 'string', format: 'binary' }),
+        },
+      },
+    },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
+    404: { description: 'Institution not found' },
+  },
+});
+
+institutionsRegistry.registerPath({
   method: 'post',
   path: '/api/institutions/logo',
   tags: ['Institutions'],

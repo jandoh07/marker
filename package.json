@@ -5,5 +5,8 @@
     "backend",
     "frontend",
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+    "archiver": "^8.0.0"
+  }
 }
