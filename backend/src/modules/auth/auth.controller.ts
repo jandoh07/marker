@@ -253,3 +253,64 @@ export const changePasswordController = async (
     next(error);
   }
 };
+
+export const listSessionsController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const rawRefreshToken = req.cookies?.refreshToken;
+    const result = await authService.listSessions({
+      userId: req.userId!,
+      rawRefreshToken,
+    });
+
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const revokeSessionController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const sessionId = req.params.sessionId as string;
+    const rawRefreshToken = req.cookies?.refreshToken;
+
+    await authService.revokeSession({
+      userId: req.userId!,
+      sessionId,
+      rawRefreshToken,
+      log: req.log,
+    });
+
+    res.status(200).json({ message: 'Session revoked successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const revokeOtherSessionsController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const rawRefreshToken = req.cookies?.refreshToken;
+
+    await authService.revokeOtherSessions({
+      userId: req.userId!,
+      rawRefreshToken,
+      log: req.log,
+    });
+
+    res.status(200).json({ message: 'All other sessions revoked successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+

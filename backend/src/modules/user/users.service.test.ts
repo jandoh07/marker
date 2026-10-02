@@ -87,6 +87,7 @@ describe('UsersService - Shared Logic', () => {
           Promise.resolve({ id, ...data }),
         ),
       delete: vi.fn().mockResolvedValue({ id: 'user-1' }),
+      revokeAllUserSessions: vi.fn().mockResolvedValue(undefined),
     };
 
     usersService = new UsersService(mockRepo as UsersRepository);
@@ -190,4 +191,24 @@ describe('UsersService - Shared Logic', () => {
       }),
     ]);
   });
+
+  it('should revoke all user sessions when updating password', async () => {
+    mockRepo.findById = vi.fn().mockResolvedValue({
+      id: 'user-1',
+      institutionId,
+      firstName: 'Alice',
+      lastName: 'Smith',
+      role: 'STUDENT',
+    });
+
+    await usersService.update(
+      'user-1',
+      institutionId,
+      { password: 'NewPassword123!' },
+      'STUDENT',
+    );
+
+    expect(mockRepo.revokeAllUserSessions).toHaveBeenCalledWith('user-1');
+  });
 });
+

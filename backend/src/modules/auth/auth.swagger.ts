@@ -10,6 +10,9 @@ import {
   refreshTokenResponseSchema,
   registerResponseSchema,
   registerRequestSchema,
+  sessionListResponseSchema,
+  revokeSessionResponseSchema,
+  revokeOtherSessionsResponseSchema,
 } from './auth.schema.ts';
 
 const tenantSubdomainHeaderSchema = z
@@ -195,3 +198,87 @@ authRegistry.registerPath({
     },
   },
 });
+
+authRegistry.registerPath({
+  method: 'get',
+  path: '/api/auth/sessions',
+  tags: ['Authentication'],
+  description:
+    'List all active and recent sessions for the authenticated user, identifying the current device',
+  summary: 'List user sessions',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'Active and recent sessions retrieved',
+      content: {
+        'application/json': {
+          schema: sessionListResponseSchema,
+        },
+      },
+    },
+    401: {
+      description: 'Access token missing or invalid',
+    },
+  },
+});
+
+authRegistry.registerPath({
+  method: 'delete',
+  path: '/api/auth/sessions/{sessionId}',
+  tags: ['Authentication'],
+  description:
+    'Revoke a specific user session. The active current session cannot be revoked via this endpoint (use /api/auth/logout instead).',
+  summary: 'Revoke specific session',
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: z.object({
+      sessionId: z.uuid(),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Session revoked successfully',
+      content: {
+        'application/json': {
+          schema: revokeSessionResponseSchema,
+        },
+      },
+    },
+    400: {
+      description: 'Cannot revoke current active session',
+    },
+    401: {
+      description: 'Access token missing or invalid',
+    },
+    404: {
+      description: 'Session not found',
+    },
+  },
+});
+
+authRegistry.registerPath({
+  method: 'post',
+  path: '/api/auth/sessions/revoke-others',
+  tags: ['Authentication'],
+  description:
+    'Revoke all other active sessions belonging to the user except for the current session',
+  summary: 'Revoke all other sessions',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'All other sessions revoked successfully',
+      content: {
+        'application/json': {
+          schema: revokeOtherSessionsResponseSchema,
+        },
+      },
+    },
+    400: {
+      description: 'Current session cannot be identified',
+    },
+    401: {
+      description: 'Access token missing or invalid',
+    },
+  },
+});
+

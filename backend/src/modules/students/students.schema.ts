@@ -31,10 +31,12 @@ export const createStudentRequestSchema = z
 export const updateStudentRequestSchema = z
   .object(sharedUpdateStudentSchema.shape)
   .openapi('UpdateStudentRequest', {
-    description: 'Payload for updating a student',
+    description:
+      'Payload for updating a student. When password is provided, it resets the student password and automatically revokes all active sessions.',
     example: {
       firstName: 'John',
       lastName: 'Smith',
+      password: 'NewStudentPassword123!',
     },
   });
 

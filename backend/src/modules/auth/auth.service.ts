@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { env } from '../../config/env.ts';
 import { AppError } from '../../lib/error.ts';
 import type { Logger } from 'pino';
+import type { SessionItem } from '@marker/shared';
 
 export class AuthService {
   private authRepository: AuthRepository;
@@ -311,5 +312,112 @@ export class AuthService {
     await this.authRepository.revokeAllUserSessions(userId);
 
     log.info({ userId }, 'Password updated and all active sessions revoked');
+  }
+
+  async listSessions(params: { userId: string; rawRefreshToken?: string }) {
+    const { userId, rawRefreshToken } = params;
+
+    const sessions = await this.authRepository.findAllUserSessions(userId);
+
+    let currentTokenHash: string | undefined = undefined;
+    if (rawRefreshToken) {
+      currentTokenHash = crypto
+        .createHash('sha256')
+        .update(rawRefreshToken)
+        .digest('hex');
+    }
+
+    const now = new Date();
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+    const active: SessionItem[] = [];
+    const recent: SessionItem[] = [];
+
+    for (const s of sessions) {
+      const isCurrent = Boolean(
+        currentTokenHash &&
+          (s.tokenHash === currentTokenHash ||
+            s.previousTokenHash === currentTokenHash),
+      );
+
+      const item: SessionItem = {
+        id: s.id,
+        userAgent: s.userAgent,
+        ipAddress: s.ipAddress,
+        createdAt: s.createdAt.toISOString(),
+        expiresAt: s.expiresAt.toISOString(),
+        isRevoked: s.isRevoked,
+        isCurrent,
+      };
+
+      const isActive = !s.isRevoked && s.expiresAt > now;
+      if (isActive) {
+        active.push(item);
+      } else if (
+        s.updatedAt >= twentyFourHoursAgo ||
+        s.createdAt >= twentyFourHoursAgo
+      ) {
+        recent.push(item);
+      }
+    }
+
+    return { active, recent };
+  }
+
+  async revokeSession(params: {
+    userId: string;
+    sessionId: string;
+    rawRefreshToken?: string;
+    log: Logger;
+  }) {
+    const { userId, sessionId, rawRefreshToken, log } = params;
+
+    const session = await this.authRepository.findSessionById(sessionId);
+    if (!session || session.userId !== userId) {
+      throw new AppError(404, 'Session not found.');
+    }
+
+    if (rawRefreshToken) {
+      const currentTokenHash = crypto
+        .createHash('sha256')
+        .update(rawRefreshToken)
+        .digest('hex');
+
+      if (
+        session.tokenHash === currentTokenHash ||
+        session.previousTokenHash === currentTokenHash
+      ) {
+        throw new AppError(
+          400,
+          'Cannot revoke current active session. Use logout instead.',
+        );
+      }
+    }
+
+    await this.authRepository.revokeSessionById(sessionId);
+    log.info({ userId, sessionId }, 'User session revoked successfully');
+  }
+
+  async revokeOtherSessions(params: {
+    userId: string;
+    rawRefreshToken?: string;
+    log: Logger;
+  }) {
+    const { userId, rawRefreshToken, log } = params;
+
+    if (!rawRefreshToken) {
+      throw new AppError(
+        400,
+        'Current session cannot be identified. Refresh token missing.',
+      );
+    }
+
+    const currentTokenHash = crypto
+      .createHash('sha256')
+      .update(rawRefreshToken)
+      .digest('hex');
+
+    await this.authRepository.revokeOtherUserSessions(userId, currentTokenHash);
+    log.info({ userId }, 'All other user sessions revoked successfully');
   }
 }

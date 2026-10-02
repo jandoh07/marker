@@ -90,8 +90,9 @@ studentsRegistry.registerPath({
   method: 'patch',
   path: '/api/students/{id}',
   tags: ['Students'],
-  description: 'Update a student (admin only)',
-  summary: 'Update student',
+  description:
+    'Update a student profile (admin only). When `password` is provided, resets the student password and automatically revokes all active sessions for that student.',
+  summary: 'Update student / Reset password',
   security: adminSecurity,
   request: {
     body: {

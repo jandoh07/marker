@@ -149,4 +149,47 @@ export class AuthRepository {
       data: { password: passwordHash },
     });
   }
+
+  async findSessionById(sessionId: string): Promise<Session | null> {
+    return prisma.session.findUnique({
+      where: { id: sessionId },
+    });
+  }
+
+  async findAllUserSessions(userId: string): Promise<Session[]> {
+    return prisma.session.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+  }
+
+  async revokeSessionById(sessionId: string): Promise<void> {
+    await prisma.session.update({
+      where: { id: sessionId },
+      data: { isRevoked: true },
+    });
+  }
+
+  async revokeOtherUserSessions(
+    userId: string,
+    currentTokenHash: string,
+  ): Promise<void> {
+    await prisma.session.updateMany({
+      where: {
+        userId,
+        isRevoked: false,
+        AND: [
+          { tokenHash: { not: currentTokenHash } },
+          {
+            OR: [
+              { previousTokenHash: null },
+              { previousTokenHash: { not: currentTokenHash } },
+            ],
+          },
+        ],
+      },
+      data: { isRevoked: true },
+    });
+  }
 }

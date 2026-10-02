@@ -185,6 +185,13 @@ export class UsersRepository {
       },
     });
   }
+
+  async revokeAllUserSessions(userId: string): Promise<void> {
+    await prisma.session.updateMany({
+      where: { userId, isRevoked: false },
+      data: { isRevoked: true },
+    });
+  }
 }
 
 export const usersRepository = new UsersRepository();

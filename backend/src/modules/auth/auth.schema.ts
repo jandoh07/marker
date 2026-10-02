@@ -5,6 +5,8 @@ import {
   loginSchema as sharedLoginSchema,
   registerSchema as sharedRegisterSchema,
   userSchema as sharedUserSchema,
+  sessionItemSchema as sharedSessionItemSchema,
+  sessionListResponseSchema as sharedSessionListResponseSchema,
 } from '@marker/shared';
 
 extendZodWithOpenApi(z);
@@ -208,3 +210,60 @@ export const changePasswordSchema = z
       newPassword: 'newsecurepassword123',
     },
   });
+
+export const sessionItemSchema = z
+  .object(sharedSessionItemSchema.shape)
+  .openapi('SessionItem', {
+    example: {
+      id: 'b1a2c3d4-e5f6-7890-abcd-ef1234567890',
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36...',
+      ipAddress: '192.168.1.1',
+      createdAt: '2026-09-30T10:00:00.000Z',
+      expiresAt: '2026-10-07T10:00:00.000Z',
+      isRevoked: false,
+      isCurrent: true,
+    },
+  });
+
+export const sessionListResponseSchema = z
+  .object(sharedSessionListResponseSchema.shape)
+  .openapi('SessionListResponse', {
+    example: {
+      data: {
+        active: [
+          {
+            id: 'b1a2c3d4-e5f6-7890-abcd-ef1234567890',
+            userAgent:
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36...',
+            ipAddress: '192.168.1.1',
+            createdAt: '2026-09-30T10:00:00.000Z',
+            expiresAt: '2026-10-07T10:00:00.000Z',
+            isRevoked: false,
+            isCurrent: true,
+          },
+        ],
+        recent: [],
+      },
+    },
+  });
+
+export const revokeSessionResponseSchema = z
+  .object({
+    message: z.literal('Session revoked successfully'),
+  })
+  .openapi('RevokeSessionResponse', {
+    example: {
+      message: 'Session revoked successfully',
+    },
+  });
+
+export const revokeOtherSessionsResponseSchema = z
+  .object({
+    message: z.literal('All other sessions revoked successfully'),
+  })
+  .openapi('RevokeOtherSessionsResponse', {
+    example: {
+      message: 'All other sessions revoked successfully',
+    },
+  });
+

@@ -33,10 +33,12 @@ export const createLecturerRequestSchema = z
 export const updateLecturerRequestSchema = z
   .object(sharedUpdateLecturerSchema.shape)
   .openapi('UpdateLecturerRequest', {
-    description: 'Payload for updating a lecturer',
+    description:
+      'Payload for updating a lecturer. When password is provided, it resets the lecturer password and automatically revokes all active sessions.',
     example: {
       firstName: 'Jane',
       lastName: 'Doe',
+      password: 'NewLecturerPassword123!',
     },
   });
 

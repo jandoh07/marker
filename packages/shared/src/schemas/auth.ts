@@ -47,3 +47,25 @@ export const userSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type User = z.infer<typeof userSchema>;
+
+export const sessionItemSchema = z.object({
+  id: z.uuid(),
+  userAgent: z.string(),
+  ipAddress: z.string(),
+  createdAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime(),
+  isRevoked: z.boolean(),
+  isCurrent: z.boolean(),
+});
+
+export type SessionItem = z.infer<typeof sessionItemSchema>;
+
+export const sessionListResponseSchema = z.object({
+  data: z.object({
+    active: z.array(sessionItemSchema),
+    recent: z.array(sessionItemSchema),
+  }),
+});
+
+export type SessionListResponse = z.infer<typeof sessionListResponseSchema>;
+

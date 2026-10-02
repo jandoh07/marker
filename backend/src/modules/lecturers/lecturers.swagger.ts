@@ -90,8 +90,9 @@ lecturersRegistry.registerPath({
   method: 'patch',
   path: '/api/lecturers/{id}',
   tags: ['Lecturers'],
-  description: 'Update a lecturer (admin only)',
-  summary: 'Update lecturer',
+  description:
+    'Update a lecturer profile (admin only). When `password` is provided, resets the lecturer password and automatically revokes all active sessions for that lecturer.',
+  summary: 'Update lecturer / Reset password',
   security: adminSecurity,
   request: {
     body: {

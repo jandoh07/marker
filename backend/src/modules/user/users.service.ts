@@ -177,6 +177,7 @@ export class UsersService {
     let passwordHash = undefined;
     if (data.password) {
       passwordHash = await bcrypt.hash(data.password, 10);
+      await this.usersRepository.revokeAllUserSessions(id);
     }
 
     return this.usersRepository.update(
@@ -459,3 +460,4 @@ export class UsersService {
 }
 
 export const usersService = new UsersService();
+
