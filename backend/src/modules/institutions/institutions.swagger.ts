@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   institutionSchema as sharedInstitutionSchema,
   institutionSettingsSchema as sharedInstitutionSettingsSchema,
+  updateInstitutionNameSchema as sharedUpdateInstitutionNameSchema,
   updateInstitutionSettingsSchema as sharedUpdateInstitutionSettingsSchema,
   updateSubdomainSchema as sharedUpdateSubdomainSchema,
 } from '@marker/shared';
@@ -129,6 +130,14 @@ const updateInstitutionSettingsSchema = z
       schoolIdZeroPad: 4,
       passwordPattern: 'ChangeMe123!',
       allowUserPasswordChange: true,
+    },
+  });
+
+const updateInstitutionNameSchema = z
+  .object(sharedUpdateInstitutionNameSchema.shape)
+  .openapi('UpdateInstitutionNameRequest', {
+    example: {
+      name: 'Northwind Institute of Technology',
     },
   });
 
@@ -263,6 +272,39 @@ institutionsRegistry.registerPath({
         },
       },
     },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
+    404: { description: 'Institution not found' },
+  },
+});
+
+institutionsRegistry.registerPath({
+  method: 'patch',
+  path: '/api/institutions/name',
+  tags: ['Institutions'],
+  description:
+    'Update the display name of the institution (admin only).',
+  summary: '[Admin] Update institution name',
+  security: authSecurity,
+  request: {
+    body: {
+      content: {
+        'application/json': {
+          schema: updateInstitutionNameSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: 'Institution name updated successfully',
+      content: {
+        'application/json': {
+          schema: institutionResponseSchema,
+        },
+      },
+    },
+    400: { description: 'Validation failed' },
     401: { description: 'Access token missing or invalid' },
     403: { description: 'Admin access required' },
     404: { description: 'Institution not found' },

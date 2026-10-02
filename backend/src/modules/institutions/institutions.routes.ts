@@ -4,6 +4,7 @@ import {
   changeSubdomainController,
   exportDataController,
   getInstitutionController,
+  updateNameController,
   uploadLogoController,
   deleteLogoController,
   getSettingsController,
@@ -23,6 +24,18 @@ export const institutionsRouter = Router();
 institutionsRouter.use(resolveTenant);
 
 institutionsRouter.get('/', getInstitutionController);
+institutionsRouter.patch(
+  '/',
+  requireAuth,
+  requireAdmin,
+  updateNameController,
+);
+institutionsRouter.patch(
+  '/name',
+  requireAuth,
+  requireAdmin,
+  updateNameController,
+);
 institutionsRouter.get(
   '/export',
   requireAuth,

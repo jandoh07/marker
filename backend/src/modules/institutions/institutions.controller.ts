@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { institutionsService } from './institutions.service.ts';
 import {
+  updateInstitutionNameSchema,
   updateInstitutionSettingsSchema,
   updateSubdomainSchema,
 } from '@marker/shared';
@@ -71,6 +72,33 @@ export const getInstitutionController = async (
     });
   } catch (error: any) {
     next(error);
+  }
+};
+
+export const updateNameController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const { name } = updateInstitutionNameSchema.parse(req.body);
+    const institution = await institutionsService.updateName(
+      institutionId,
+      name,
+    );
+    res.json({
+      message: 'Institution name updated successfully',
+      data: institution,
+    });
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      res
+        .status(400)
+        .json({ message: 'Validation error', errors: error.errors });
+    } else {
+      next(error);
+    }
   }
 };
 

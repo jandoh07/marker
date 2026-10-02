@@ -51,6 +51,29 @@ export class InstitutionsService {
     };
   }
 
+  async updateName(institutionId: string, name: string) {
+    const institution =
+      await this.institutionsRepository.findInstitutionById(institutionId);
+    if (!institution) {
+      throw new AppError(404, 'Institution not found');
+    }
+
+    const trimmedName = name.trim();
+    const updated = await this.institutionsRepository.updateInstitutionName(
+      institutionId,
+      trimmedName,
+    );
+
+    return {
+      id: updated.id,
+      name: updated.name,
+      subdomain: updated.subdomain,
+      logoUrl: updated.logoUrl ?? null,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+    };
+  }
+
   async uploadLogo(
     institutionId: string,
     file?: Express.Multer.File,

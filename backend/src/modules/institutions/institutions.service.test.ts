@@ -60,6 +60,14 @@ describe('InstitutionsService', () => {
         name: 'Northwind Academy',
         subdomain: 'northwind-new',
       }),
+      updateInstitutionName: vi.fn().mockImplementation((id: string, name: string) => ({
+        id,
+        name,
+        subdomain: 'northwind',
+        logoUrl: null,
+        createdAt: new Date('2026-08-01T00:00:00.000Z'),
+        updatedAt: new Date('2026-08-01T00:00:00.000Z'),
+      })),
       revokeAllInstitutionSessions: vi.fn().mockResolvedValue({ count: 5 }),
       getSettings: vi.fn().mockResolvedValue({
         id: 'settings-123',
@@ -215,6 +223,27 @@ describe('InstitutionsService', () => {
       await expect(service.getInstitution('unknown-id')).rejects.toThrow(
         'Institution not found',
       );
+    });
+  });
+
+  describe('updateName', () => {
+    it('should successfully update institution name', async () => {
+      const result = await service.updateName(
+        institutionId,
+        '  Northwind Institute of Technology  ',
+      );
+      expect(mockRepo.updateInstitutionName).toHaveBeenCalledWith(
+        institutionId,
+        'Northwind Institute of Technology',
+      );
+      expect(result.name).toBe('Northwind Institute of Technology');
+    });
+
+    it('should throw 404 when institution is not found', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue(null);
+      await expect(
+        service.updateName('unknown-id', 'New Name'),
+      ).rejects.toThrow('Institution not found');
     });
   });
 

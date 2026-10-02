@@ -40,6 +40,13 @@ export class InstitutionsRepository {
     });
   }
 
+  async updateInstitutionName(institutionId: string, name: string) {
+    return prisma.institution.update({
+      where: { id: institutionId },
+      data: { name },
+    });
+  }
+
   async findInstitutionBySubdomain(subdomain: string) {
     return prisma.institution.findUnique({
       where: { subdomain },

@@ -72,3 +72,16 @@ export const updateSubdomainSchema = z.object({
 
 export type UpdateSubdomainInput = z.infer<typeof updateSubdomainSchema>;
 
+export const updateInstitutionNameSchema = z.object({
+  name: z
+    .string({ message: 'Institution name is required.' })
+    .trim()
+    .min(2, 'Institution name must be at least 2 characters.')
+    .max(100, 'Institution name cannot exceed 100 characters.'),
+});
+
+export type UpdateInstitutionNameInput = z.infer<
+  typeof updateInstitutionNameSchema
+>;
+
+
