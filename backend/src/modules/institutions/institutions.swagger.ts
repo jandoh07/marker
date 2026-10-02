@@ -4,6 +4,7 @@ import {
 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import {
+  institutionSchema as sharedInstitutionSchema,
   institutionSettingsSchema as sharedInstitutionSettingsSchema,
   updateInstitutionSettingsSchema as sharedUpdateInstitutionSettingsSchema,
 } from '@marker/shared';
@@ -13,6 +14,65 @@ extendZodWithOpenApi(z);
 export const institutionsRegistry = new OpenAPIRegistry();
 
 const authSecurity = [{ bearerAuth: [] }];
+
+const institutionSchema = z
+  .object(sharedInstitutionSchema.shape)
+  .openapi('Institution', {
+    example: {
+      id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+      name: 'Northwind Academy',
+      subdomain: 'northwind',
+      logoUrl: 'https://storage.marker.edu/logos/northwind/logo.png',
+      createdAt: '2026-08-01T00:00:00.000Z',
+      updatedAt: '2026-08-01T00:00:00.000Z',
+    },
+  });
+
+const institutionResponseSchema = z
+  .object({
+    message: z.string(),
+    data: institutionSchema,
+  })
+  .openapi('InstitutionResponse', {
+    example: {
+      message: 'Institution fetched successfully',
+      data: {
+        id: 'd6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f',
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: 'https://storage.marker.edu/logos/northwind/logo.png',
+        createdAt: '2026-08-01T00:00:00.000Z',
+        updatedAt: '2026-08-01T00:00:00.000Z',
+      },
+    },
+  });
+
+const uploadLogoResponseSchema = z
+  .object({
+    message: z.string(),
+    data: z.object({
+      logoUrl: z.string(),
+    }),
+  })
+  .openapi('UploadLogoResponse', {
+    example: {
+      message: 'Institution logo uploaded successfully',
+      data: {
+        logoUrl:
+          'https://storage.marker.edu/logos/d6f6f2a1-11f7-4b0a-8f16-8c3d7f3d2d6f/logo.png',
+      },
+    },
+  });
+
+const deleteLogoResponseSchema = z
+  .object({
+    message: z.string(),
+  })
+  .openapi('DeleteLogoResponse', {
+    example: {
+      message: 'Institution logo deleted successfully',
+    },
+  });
 
 const institutionSettingsSchema = z
   .object(sharedInstitutionSettingsSchema.shape)
@@ -65,6 +125,86 @@ const settingsResponseSchema = z
       },
     },
   });
+
+institutionsRegistry.registerPath({
+  method: 'get',
+  path: '/api/institutions',
+  tags: ['Institutions'],
+  description:
+    'Retrieve current institution details and logo branding based on tenant subdomain',
+  summary: 'Get institution details & branding',
+  responses: {
+    200: {
+      description: 'Institution fetched successfully',
+      content: {
+        'application/json': {
+          schema: institutionResponseSchema,
+        },
+      },
+    },
+    404: { description: 'Institution not found' },
+  },
+});
+
+institutionsRegistry.registerPath({
+  method: 'post',
+  path: '/api/institutions/logo',
+  tags: ['Institutions'],
+  description:
+    'Upload an image file (PNG, JPEG, WebP, SVG up to 2MB) as the institution logo (admin only)',
+  summary: '[Admin] Upload institution logo',
+  security: authSecurity,
+  request: {
+    body: {
+      content: {
+        'multipart/form-data': {
+          schema: z.object({
+            file: z
+              .string()
+              .openapi({ type: 'string', format: 'binary', description: 'Logo image file' }),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: 'Institution logo uploaded successfully',
+      content: {
+        'application/json': {
+          schema: uploadLogoResponseSchema,
+        },
+      },
+    },
+    400: { description: 'Validation failed or invalid file' },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
+    404: { description: 'Institution not found' },
+  },
+});
+
+institutionsRegistry.registerPath({
+  method: 'delete',
+  path: '/api/institutions/logo',
+  tags: ['Institutions'],
+  description:
+    'Delete the current institution logo from storage and reset logoUrl to null (admin only)',
+  summary: '[Admin] Delete institution logo',
+  security: authSecurity,
+  responses: {
+    200: {
+      description: 'Institution logo deleted successfully',
+      content: {
+        'application/json': {
+          schema: deleteLogoResponseSchema,
+        },
+      },
+    },
+    401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
+    404: { description: 'Institution not found' },
+  },
+});
 
 institutionsRegistry.registerPath({
   method: 'get',

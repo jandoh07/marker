@@ -2,6 +2,58 @@ import type { Request, Response, NextFunction } from 'express';
 import { institutionsService } from './institutions.service.ts';
 import { updateInstitutionSettingsSchema } from '@marker/shared';
 
+export const getInstitutionController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const institution =
+      await institutionsService.getInstitution(institutionId);
+    res.json({
+      message: 'Institution fetched successfully',
+      data: institution,
+    });
+  } catch (error: any) {
+    next(error);
+  }
+};
+
+export const uploadLogoController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const result = await institutionsService.uploadLogo(
+      institutionId,
+      req.file,
+    );
+    res.json({
+      message: 'Institution logo uploaded successfully',
+      data: result,
+    });
+  } catch (error: any) {
+    next(error);
+  }
+};
+
+export const deleteLogoController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const result = await institutionsService.deleteLogo(institutionId);
+    res.json(result);
+  } catch (error: any) {
+    next(error);
+  }
+};
+
 export const getSettingsController = async (
   req: Request,
   res: Response,

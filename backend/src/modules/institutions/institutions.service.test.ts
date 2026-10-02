@@ -1,0 +1,244 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { InstitutionsService } from './institutions.service.ts';
+import type { InstitutionsRepository } from './institutions.repository.ts';
+import * as r2 from '../../lib/r2.ts';
+
+vi.mock('../../lib/r2.ts', () => ({
+  uploadToR2: vi.fn(),
+  deleteFromR2: vi.fn(),
+  extractR2Key: vi.fn(),
+}));
+
+describe('InstitutionsService', () => {
+  let mockRepo: Partial<InstitutionsRepository>;
+  let service: InstitutionsService;
+  const institutionId = 'inst-123';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockRepo = {
+      findInstitutionById: vi.fn().mockResolvedValue({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: null,
+        createdAt: new Date('2026-08-01T00:00:00.000Z'),
+        updatedAt: new Date('2026-08-01T00:00:00.000Z'),
+      }),
+      updateInstitutionLogo: vi.fn().mockResolvedValue({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: 'https://storage.marker.edu/logos/inst-123/new-logo.png',
+      }),
+      getSettings: vi.fn().mockResolvedValue({
+        id: 'settings-123',
+        institutionId,
+        generateSchoolId: true,
+        schoolIdPattern: '{yearPrefix}{seq}',
+        schoolIdSequence: 42,
+        schoolIdZeroPad: 4,
+        passwordPattern: 'ChangeMe123!',
+        allowUserPasswordChange: false,
+      }),
+      updateSettings: vi.fn().mockResolvedValue({
+        id: 'settings-123',
+        institutionId,
+        allowUserPasswordChange: true,
+      }),
+    };
+
+    service = new InstitutionsService(mockRepo as InstitutionsRepository);
+  });
+
+  describe('getInstitution', () => {
+    it('should return institution details', async () => {
+      const result = await service.getInstitution(institutionId);
+      expect(result).toEqual({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: null,
+        createdAt: expect.any(Date),
+        updatedAt: expect.any(Date),
+      });
+      expect(mockRepo.findInstitutionById).toHaveBeenCalledWith(institutionId);
+    });
+
+    it('should throw 404 when institution is not found', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue(null);
+      await expect(service.getInstitution('unknown-id')).rejects.toThrow(
+        'Institution not found',
+      );
+    });
+  });
+
+  describe('uploadLogo', () => {
+    const validFile = {
+      buffer: Buffer.from('fake-image-bytes'),
+      mimetype: 'image/png',
+      size: 1024 * 50, // 50KB
+      originalname: 'logo.png',
+    } as Express.Multer.File;
+
+    it('should throw 400 if no file provided', async () => {
+      await expect(service.uploadLogo(institutionId, undefined)).rejects.toThrow(
+        'Logo file is required',
+      );
+    });
+
+    it('should throw 400 for unsupported mime type', async () => {
+      const invalidFile = {
+        ...validFile,
+        mimetype: 'application/pdf',
+      } as Express.Multer.File;
+
+      await expect(
+        service.uploadLogo(institutionId, invalidFile),
+      ).rejects.toThrow('Invalid file type');
+    });
+
+    it('should throw 400 when file size exceeds 2MB', async () => {
+      const oversizedFile = {
+        ...validFile,
+        size: 3 * 1024 * 1024, // 3MB
+      } as Express.Multer.File;
+
+      await expect(
+        service.uploadLogo(institutionId, oversizedFile),
+      ).rejects.toThrow('Logo file size exceeds the 2MB limit');
+    });
+
+    it('should throw 404 if institution does not exist', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue(null);
+      await expect(
+        service.uploadLogo('unknown-id', validFile),
+      ).rejects.toThrow('Institution not found');
+    });
+
+    it('should upload new logo and update database', async () => {
+      vi.mocked(r2.uploadToR2).mockResolvedValue(
+        'https://storage.marker.edu/logos/inst-123/new-logo.png',
+      );
+
+      const result = await service.uploadLogo(institutionId, validFile);
+
+      expect(r2.uploadToR2).toHaveBeenCalledWith(
+        expect.stringMatching(/^logos\/inst-123\/.*\.png$/),
+        validFile.buffer,
+        validFile.mimetype,
+      );
+      expect(mockRepo.updateInstitutionLogo).toHaveBeenCalledWith(
+        institutionId,
+        'https://storage.marker.edu/logos/inst-123/new-logo.png',
+      );
+      expect(result).toEqual({
+        logoUrl: 'https://storage.marker.edu/logos/inst-123/new-logo.png',
+      });
+    });
+
+    it('should clean up previous logo from storage if one exists', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: 'https://storage.marker.edu/logos/inst-123/old-logo.png',
+      });
+
+      vi.mocked(r2.extractR2Key).mockReturnValue('logos/inst-123/old-logo.png');
+      vi.mocked(r2.uploadToR2).mockResolvedValue(
+        'https://storage.marker.edu/logos/inst-123/new-logo.png',
+      );
+
+      await service.uploadLogo(institutionId, validFile);
+
+      expect(r2.extractR2Key).toHaveBeenCalledWith(
+        'https://storage.marker.edu/logos/inst-123/old-logo.png',
+      );
+      expect(r2.deleteFromR2).toHaveBeenCalledWith(
+        'logos/inst-123/old-logo.png',
+      );
+      expect(mockRepo.updateInstitutionLogo).toHaveBeenCalledWith(
+        institutionId,
+        'https://storage.marker.edu/logos/inst-123/new-logo.png',
+      );
+    });
+  });
+
+  describe('deleteLogo', () => {
+    it('should throw 404 if institution does not exist', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue(null);
+      await expect(service.deleteLogo('unknown-id')).rejects.toThrow(
+        'Institution not found',
+      );
+    });
+
+    it('should delete existing logo from storage and clear logoUrl in database', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: 'https://storage.marker.edu/logos/inst-123/existing-logo.png',
+      });
+
+      vi.mocked(r2.extractR2Key).mockReturnValue('logos/inst-123/existing-logo.png');
+
+      const result = await service.deleteLogo(institutionId);
+
+      expect(r2.extractR2Key).toHaveBeenCalledWith(
+        'https://storage.marker.edu/logos/inst-123/existing-logo.png',
+      );
+      expect(r2.deleteFromR2).toHaveBeenCalledWith(
+        'logos/inst-123/existing-logo.png',
+      );
+      expect(mockRepo.updateInstitutionLogo).toHaveBeenCalledWith(
+        institutionId,
+        null,
+      );
+      expect(result).toEqual({
+        message: 'Institution logo deleted successfully',
+      });
+    });
+
+    it('should succeed even if no logo is currently set', async () => {
+      mockRepo.findInstitutionById = vi.fn().mockResolvedValue({
+        id: institutionId,
+        name: 'Northwind Academy',
+        subdomain: 'northwind',
+        logoUrl: null,
+      });
+
+      const result = await service.deleteLogo(institutionId);
+
+      expect(r2.deleteFromR2).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        message: 'Institution logo deleted successfully',
+      });
+    });
+  });
+
+  describe('settings', () => {
+    it('should return settings', async () => {
+      const result = await service.getSettings(institutionId);
+      expect(result.id).toBe('settings-123');
+    });
+
+    it('should throw 404 if settings not found', async () => {
+      mockRepo.getSettings = vi.fn().mockResolvedValue(null);
+      await expect(service.getSettings(institutionId)).rejects.toThrow(
+        'Institution settings not found',
+      );
+    });
+
+    it('should update settings', async () => {
+      const result = await service.updateSettings(institutionId, {
+        allowUserPasswordChange: true,
+      });
+      expect(result.allowUserPasswordChange).toBe(true);
+      expect(mockRepo.updateSettings).toHaveBeenCalledWith(institutionId, {
+        allowUserPasswordChange: true,
+      });
+    });
+  });
+});

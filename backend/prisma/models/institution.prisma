@@ -1,7 +1,8 @@
 model Institution {
-    id        String @id @default(uuid())
+    id        String  @id @default(uuid())
     name      String
-    subdomain String @unique
+    subdomain String  @unique
+    logoUrl   String?
 
     users         User[]
     academicTerms AcademicTerm[]

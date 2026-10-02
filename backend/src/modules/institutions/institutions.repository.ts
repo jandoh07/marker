@@ -26,4 +26,17 @@ export class InstitutionsRepository {
       },
     });
   }
+
+  async findInstitutionById(institutionId: string) {
+    return prisma.institution.findUnique({
+      where: { id: institutionId },
+    });
+  }
+
+  async updateInstitutionLogo(institutionId: string, logoUrl: string | null) {
+    return prisma.institution.update({
+      where: { id: institutionId },
+      data: { logoUrl },
+    });
+  }
 }

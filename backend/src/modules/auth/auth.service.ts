@@ -66,7 +66,7 @@ export class AuthService {
         email: user.email,
         schoolId: user.schoolId,
         institutionName: user.institution.name,
-        institutionLogo: '',
+        institutionLogo: (user.institution as any).logoUrl || '',
       },
       env.JWT_ACCESS_SECRET,
       { expiresIn: '15m' },
@@ -254,7 +254,7 @@ export class AuthService {
         email: session.user.email,
         schoolId: session.user.schoolId,
         institutionName: session.user.institution.name,
-        institutionLogo: '',
+        institutionLogo: session.user.institution.logoUrl || '',
       },
       env.JWT_ACCESS_SECRET,
       { expiresIn: '15m' },
@@ -358,8 +358,8 @@ export class AuthService {
     for (const s of sessions) {
       const isCurrent = Boolean(
         currentTokenHash &&
-          (s.tokenHash === currentTokenHash ||
-            s.previousTokenHash === currentTokenHash),
+        (s.tokenHash === currentTokenHash ||
+          s.previousTokenHash === currentTokenHash),
       );
 
       const item: SessionItem = {

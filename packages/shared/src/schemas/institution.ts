@@ -4,6 +4,7 @@ export const institutionSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   subdomain: z.string(),
+  logoUrl: z.string().nullable().optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
