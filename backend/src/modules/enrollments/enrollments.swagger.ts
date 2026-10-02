@@ -49,8 +49,9 @@ enrollmentsRegistry.registerPath({
   method: 'get',
   path: '/api/course-offerings/{offeringId}/enrollments/eligible',
   tags: ['Enrollments'],
-  summary: 'List eligible students',
-  description: 'List all students in the institution who are not yet enrolled in this course offering',
+  summary: '[Admin] List eligible students to enroll',
+  description:
+    'List all students in the institution who are not yet enrolled in this course offering (admin only)',
   security: authSecurity,
   request: {
     params: offeringIdParam,
@@ -69,6 +70,7 @@ enrollmentsRegistry.registerPath({
       content: { 'application/json': { schema: eligibleStudentListResponseSchema } },
     },
     401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
     404: { description: 'Course offering not found' },
   },
 });

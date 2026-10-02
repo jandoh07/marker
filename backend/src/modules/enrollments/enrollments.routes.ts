@@ -16,7 +16,7 @@ enrollmentsRouter.use(requireAuth);
 enrollmentsRouter.use(requireOffering);
 
 enrollmentsRouter.get('/', listEnrollmentsController);
-enrollmentsRouter.get('/eligible', listEligibleStudentsController);
+enrollmentsRouter.get('/eligible', requireAdmin, listEligibleStudentsController);
 enrollmentsRouter.post('/', requireAdmin, enrollStudentController);
 enrollmentsRouter.post('/bulk', requireAdmin, enrollBulkController);
 enrollmentsRouter.delete('/:id', requireAdmin, unenrollStudentController);

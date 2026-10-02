@@ -16,9 +16,8 @@ coursesRegistry.registerPath({
   method: 'get',
   path: '/api/courses',
   tags: ['Courses'],
-  description:
-    'List courses in the institution (returns all for admin, taught courses for lecturer, enrolled courses for student)',
-  summary: 'List courses',
+  description: 'List all courses in the master catalog (admin only)',
+  summary: '[Admin] List courses',
   security: adminSecurity,
   responses: {
     200: {
@@ -30,6 +29,7 @@ coursesRegistry.registerPath({
       },
     },
     401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
   },
 });
 
@@ -37,8 +37,8 @@ coursesRegistry.registerPath({
   method: 'get',
   path: '/api/courses/{id}',
   tags: ['Courses'],
-  description: 'Get a single course by ID',
-  summary: 'Get course',
+  description: 'Get a single course from the master catalog by ID (admin only)',
+  summary: '[Admin] Get course',
   security: adminSecurity,
   responses: {
     200: {
@@ -50,6 +50,7 @@ coursesRegistry.registerPath({
       },
     },
     401: { description: 'Access token missing or invalid' },
+    403: { description: 'Admin access required' },
     404: { description: 'Course not found' },
   },
 });

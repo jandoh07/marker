@@ -16,17 +16,15 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 export const coursesRouter = Router();
 
-coursesRouter.use(resolveTenant, requireAuth);
+coursesRouter.use(resolveTenant, requireAuth, requireAdmin);
 
 coursesRouter.get('/', listCoursesController);
 coursesRouter.get('/:id', getCourseController);
-
-coursesRouter.post('/', requireAdmin, createCourseController);
-coursesRouter.patch('/:id', requireAdmin, updateCourseController);
-coursesRouter.delete('/:id', requireAdmin, deleteCourseController);
+coursesRouter.post('/', createCourseController);
+coursesRouter.patch('/:id', updateCourseController);
+coursesRouter.delete('/:id', deleteCourseController);
 coursesRouter.post(
   '/bulk',
-  requireAdmin,
   upload.single('file'),
   bulkUploadCoursesController,
 );
