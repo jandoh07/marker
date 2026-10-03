@@ -32,7 +32,7 @@ interface UserFormDialogProps {
   onSave: (formData: UserFormData) => Promise<void> | void;
 }
 
-import { useInstitutionSettings } from "@/hooks/use-institution-settings";
+import { useInstitutionSettings } from "@/hooks/use-institution";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 
 export function UserFormDialog({
