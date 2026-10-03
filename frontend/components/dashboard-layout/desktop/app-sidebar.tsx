@@ -83,7 +83,7 @@ export function AppSidebar() {
   }
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         {/* TODO: Add institution logo */}
         {logoUrl ? (

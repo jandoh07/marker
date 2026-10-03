@@ -35,11 +35,9 @@ export function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
-        <main className="flex-1 px-6 py-6 bg-sidebar/10">
-          <SidebarTrigger />
-          {children}
-        </main>
+      <SidebarInset className="max-h-[98vh] overflow-y-auto custom-scrollbar">
+        <SidebarTrigger className="absolute top-4 left-4" />
+        <main className="flex-1 px-6 py-6 bg-sidebar/10">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
