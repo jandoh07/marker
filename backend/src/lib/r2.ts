@@ -79,10 +79,10 @@ export function getR2Url(key: string): string {
   if (env.R2_PUBLIC_URL) {
     return `${env.R2_PUBLIC_URL}/${key}`;
   }
-  
+
   if (env.S3_ENDPOINT) {
-    // MinIO local style: http://localhost:9000/bucket/key
-    return `${env.S3_ENDPOINT}/${R2_BUCKET}/${key}`;
+    const publicEndpoint = env.S3_ENDPOINT.replace('//minio:', '//localhost:');
+    return `${publicEndpoint}/${R2_BUCKET}/${key}`;
   }
 
   return `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/${key}`;
@@ -97,12 +97,20 @@ export function extractR2Key(fileUrl: string): string | null {
     return fileUrl.slice(env.R2_PUBLIC_URL.length + 1); // +1 for the "/"
   }
 
-  const endpointPrefix = env.S3_ENDPOINT 
-    ? `${env.S3_ENDPOINT}/${R2_BUCKET}/`
-    : `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/`;
+  const publicEndpoint = env.S3_ENDPOINT
+    ? env.S3_ENDPOINT.replace('//minio:', '//localhost:')
+    : null;
 
-  if (fileUrl.startsWith(endpointPrefix)) {
-    return fileUrl.slice(endpointPrefix.length);
+  const prefixes = [
+    env.S3_ENDPOINT ? `${env.S3_ENDPOINT}/${R2_BUCKET}/` : null,
+    publicEndpoint ? `${publicEndpoint}/${R2_BUCKET}/` : null,
+    `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/`,
+  ].filter(Boolean) as string[];
+
+  for (const prefix of prefixes) {
+    if (fileUrl.startsWith(prefix)) {
+      return fileUrl.slice(prefix.length);
+    }
   }
 
   return null;
