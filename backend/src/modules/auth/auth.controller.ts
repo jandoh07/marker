@@ -9,7 +9,7 @@ import { env } from '../../config/env.ts';
 
 const authService = new AuthService();
 const isProduction = env.NODE_ENV === 'production';
-const REFRESH_TOKEN_PATH = '/api/auth/refresh';
+const REFRESH_TOKEN_PATH = '/api/auth';
 
 const refreshCookieOptions = {
   httpOnly: true,
@@ -197,7 +197,10 @@ export const logoutController = async (
       domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
-    res.clearCookie('sessionRole', { ...sessionRoleCookieOptions, maxAge: undefined });
+    res.clearCookie('sessionRole', {
+      ...sessionRoleCookieOptions,
+      maxAge: undefined,
+    });
 
     res.status(200).json({ message: 'Logged out successfully' });
   } catch (error) {
@@ -244,7 +247,10 @@ export const changePasswordController = async (
       domain: env.ROOT_DOMAIN || undefined,
       path: REFRESH_TOKEN_PATH,
     });
-    res.clearCookie('sessionRole', { ...sessionRoleCookieOptions, maxAge: undefined });
+    res.clearCookie('sessionRole', {
+      ...sessionRoleCookieOptions,
+      maxAge: undefined,
+    });
 
     res.status(200).json({
       message: 'Password changed successfully. Please log in again.',
@@ -308,9 +314,10 @@ export const revokeOtherSessionsController = async (
       log: req.log,
     });
 
-    res.status(200).json({ message: 'All other sessions revoked successfully' });
+    res
+      .status(200)
+      .json({ message: 'All other sessions revoked successfully' });
   } catch (error) {
     next(error);
   }
 };
-

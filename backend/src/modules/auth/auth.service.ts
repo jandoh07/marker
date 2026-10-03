@@ -79,6 +79,9 @@ export class AuthService {
     const familyId = `fam_${uuidv4()}`;
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
+    // Invalidate prior active sessions from the same device/browser
+    await this.authRepository.revokeActiveSessionsByDevice(user.id, userAgent);
+
     await this.authRepository.createSession({
       userId: user.id,
       familyId,
@@ -373,7 +376,8 @@ export class AuthService {
         active.push(item);
       } else if (
         s.updatedAt >= twentyFourHoursAgo ||
-        s.createdAt >= twentyFourHoursAgo
+        s.createdAt >= twentyFourHoursAgo ||
+        s.expiresAt >= twentyFourHoursAgo
       ) {
         recent.push(item);
       }

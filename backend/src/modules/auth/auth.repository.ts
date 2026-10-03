@@ -192,4 +192,18 @@ export class AuthRepository {
       data: { isRevoked: true },
     });
   }
+
+  async revokeActiveSessionsByDevice(
+    userId: string,
+    userAgent: string,
+  ): Promise<void> {
+    await prisma.session.updateMany({
+      where: {
+        userId,
+        userAgent,
+        isRevoked: false,
+      },
+      data: { isRevoked: true },
+    });
+  }
 }
