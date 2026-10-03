@@ -25,12 +25,6 @@ institutionsRouter.use(resolveTenant);
 
 institutionsRouter.get('/', getInstitutionController);
 institutionsRouter.patch(
-  '/',
-  requireAuth,
-  requireAdmin,
-  updateNameController,
-);
-institutionsRouter.patch(
   '/name',
   requireAuth,
   requireAdmin,
