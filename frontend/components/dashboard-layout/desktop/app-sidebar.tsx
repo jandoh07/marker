@@ -70,7 +70,11 @@ function AppSidebarSkeleton() {
 export function AppSidebar() {
   const pathname = usePathname();
   const { user, institution, isLoading } = useAuth();
-  const logoUrl = "";
+  const institutionName = institution?.name || "";
+  const rawLogoUrl = institution?.logoUrl || "";
+  const logoUrl = rawLogoUrl
+    ? rawLogoUrl.replace("//minio:", "//localhost:")
+    : "";
 
   const { data: offeringsData, isLoading: isOfferingsLoading } =
     useCourseOfferings();
@@ -85,16 +89,20 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
-        {/* TODO: Add institution logo */}
         {logoUrl ? (
-          <Image
-            src={logoUrl}
-            alt={`${institution?.name || ""} logo`}
-            className="h-8 w-8 shrink-0 rounded-md object-contain"
-          />
+          <div className="flex items-center w-full h-10 px-2 overflow-hidden">
+            <Image
+              src={logoUrl}
+              alt={`${institutionName} logo`}
+              width={240}
+              height={40}
+              className="h-full w-auto max-w-full object-contain object-left"
+              priority
+            />
+          </div>
         ) : (
           <div className="text-lg font-semibold truncate ml-2">
-            {institution?.name || ""}
+            {institutionName}
           </div>
         )}
       </SidebarHeader>

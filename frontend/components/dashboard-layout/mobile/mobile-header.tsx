@@ -19,7 +19,10 @@ export function MobileHeader() {
   const { institution, user } = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const logoUrl = "";
+  const rawLogoUrl = institution?.logoUrl || "";
+  const logoUrl = rawLogoUrl
+    ? rawLogoUrl.replace("//minio:", "//localhost:")
+    : "";
 
   const hamburgerItems = navItems.filter((item) => {
     const isAccessible = user?.role ? item.role.includes(user.role) : false;
