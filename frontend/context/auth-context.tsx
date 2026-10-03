@@ -22,6 +22,7 @@ import {
   type AuthUser,
 } from "@/lib/auth-session";
 import { Institution } from "@marker/shared";
+import { useInstitution } from "@/hooks/use-institution";
 
 const PROACTIVE_REFRESH_BUFFER_MS = 2 * 60 * 1000;
 
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [session, setSessionState] = useState<AuthSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { data: institution } = useInstitution();
 
   useEffect(() => {
     let cancelled = false;
@@ -108,14 +110,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session?.user ?? null,
-      institution: session?.institution ?? null,
+      institution: institution ?? session?.institution ?? null,
       accessToken: session?.accessToken ?? null,
       isAuthenticated: Boolean(session),
       isLoading,
       setSession,
       logout,
     }),
-    [session, isLoading],
+    [session, institution, isLoading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

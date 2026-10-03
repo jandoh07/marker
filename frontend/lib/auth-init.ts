@@ -4,7 +4,6 @@ import {
   type AuthSession,
   type AuthUser,
 } from "./auth-session";
-import type { Institution } from "@marker/shared";
 
 export type AccessTokenPayload = {
   userId: string;
@@ -14,8 +13,6 @@ export type AccessTokenPayload = {
   lastName: string;
   email: string | null;
   schoolId: string | null;
-  institutionName: string;
-  institutionLogo: string;
   exp: number;
 };
 
@@ -43,15 +40,7 @@ export function buildSessionFromToken(
     updatedAt: "",
   };
 
-  const institution: Institution = {
-    id: payload.institutionId,
-    name: payload.institutionName,
-    subdomain: "",
-    createdAt: "",
-    updatedAt: "",
-  };
-
-  const session: AuthSession = { accessToken, user, institution };
+  const session: AuthSession = { accessToken, user };
 
   if (persist) {
     setAuthSession(session);

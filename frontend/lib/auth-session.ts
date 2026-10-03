@@ -5,7 +5,7 @@ export type AuthUser = User;
 export type AuthSession = {
   accessToken: string;
   user: AuthUser;
-  institution: Institution;
+  institution?: Institution | null;
 };
 
 let inMemorySession: AuthSession | null = null;
