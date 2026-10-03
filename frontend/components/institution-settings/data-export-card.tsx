@@ -121,6 +121,7 @@ export function DataExportCard() {
           size="sm"
           disabled={isExporting}
           onClick={handleExport}
+          className="cursor-pointer"
         >
           {isExporting ? (
             <>

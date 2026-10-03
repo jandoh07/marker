@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -78,7 +79,14 @@ export function NavUser({
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem
+                  render={
+                    <Link
+                      href="/profile"
+                      className="flex items-center gap-1.5 w-full cursor-pointer"
+                    />
+                  }
+                >
                   <CircleUserRound />
                   Account
                 </DropdownMenuItem>
