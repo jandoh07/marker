@@ -82,7 +82,17 @@ export function StudentQuizActive({
   };
 
   const [currentIndex, setCurrentIndex] = useState(getResumeIndex);
-  const hasInitializedIndex = useRef(false);
+  // Ensure resume index is set if questions load after initial mount
+  const hasResumed = useRef(questions.length > 0);
+  useEffect(() => {
+    if (!hasResumed.current && questions.length > 0) {
+      hasResumed.current = true;
+      const resumeIdx = getResumeIndex();
+      if (resumeIdx > 0) {
+        setCurrentIndex(resumeIdx);
+      }
+    }
+  }, [questions]);
 
   // Pre-fill answers from previous attempt responses if resuming
   const [answers, setAnswers] = useState<Record<string, QuestionAnswer>>(() => {
@@ -98,7 +108,7 @@ export function StudentQuizActive({
     return initial;
   });
 
-  // Sync answers and resumption index when questions or responses arrive/update
+  // Sync answers when previous responses arrive/update from server
   useEffect(() => {
     if (quiz.attempt?.responses && quiz.attempt.responses.length > 0) {
       setAnswers((prev) => {
@@ -134,27 +144,8 @@ export function StudentQuizActive({
         }
         return changed ? next : prev;
       });
-
-      if (!hasInitializedIndex.current && questions.length > 0) {
-        hasInitializedIndex.current = true;
-        const answeredIds = new Set(
-          quiz.attempt.responses
-            .filter(
-              (r) =>
-                r.selectedOptionId ||
-                (r.writtenAnswer && r.writtenAnswer.trim().length > 0),
-            )
-            .map((r) => r.questionId),
-        );
-        const firstUnanswered = questions.findIndex(
-          (q) => !answeredIds.has(q.id),
-        );
-        if (firstUnanswered > 0) {
-          setCurrentIndex(firstUnanswered);
-        }
-      }
     }
-  }, [quiz.attempt?.responses, questions]);
+  }, [quiz.attempt?.responses]);
 
   const [isOverviewOpen, setIsOverviewOpen] = useState(false);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);

@@ -176,7 +176,7 @@ export function ManageEnrollmentsDialog({
                 {offering.course.name}
               </ResponsiveDialogTitle>
             </div>
-            <ResponsiveDialogDescription className="truncate">
+            <ResponsiveDialogDescription className="truncate sr-only md:not-sr-only">
               {termName} • Instructor:{" "}
               {offering.lecturer
                 ? `${offering.lecturer.firstName} ${offering.lecturer.lastName}`
@@ -184,7 +184,6 @@ export function ManageEnrollmentsDialog({
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
-          {/* Tab bar */}
           <div className="px-2 mt-2 shrink-0">
             <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto custom-scrollbar text-xs">
               <button

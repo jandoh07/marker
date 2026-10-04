@@ -235,7 +235,7 @@ export function QuizGradingSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl md:min-w-2xl overflow-y-auto px-6 custom-scrollbar">
+      <SheetContent className="w-full sm:max-w-xl md:min-w-2xl overflow-y-auto px-4 sm:px-6 custom-scrollbar">
         <SheetHeader className="mb-4 px-0">
           <SheetTitle className="text-xl">Quiz Submission Review</SheetTitle>
           <SheetDescription className="text-card-foreground/70">
@@ -521,7 +521,7 @@ export function QuizGradingSheet({
                       Lecturer Review & Score Override
                     </span>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <Button
                         type="button"
                         size="sm"

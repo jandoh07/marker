@@ -177,6 +177,15 @@ body {
   background-color: color-mix(in oklch, var(--color-popover) 65%, white);
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 input[type="datetime-local"] {
   color-scheme: dark;
 }

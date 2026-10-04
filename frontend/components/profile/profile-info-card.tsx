@@ -32,7 +32,7 @@ export function ProfileInfoCard() {
               Your personal account and institutional membership details.
             </CardDescription>
           </div>
-          <Badge className="bg-card-foreground/10 text-card-foreground border-card-foreground/20">
+          <Badge className="bg-card-foreground/10 text-card-foreground border-card-foreground/20 mx-auto md:mx-0">
             <User className="h-3.5 w-3.5 mr-1" />
             {user.role}
           </Badge>
@@ -40,13 +40,13 @@ export function ProfileInfoCard() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-6 border-b">
-          <Avatar className="h-20 w-20 rounded-2xl text-xl font-semibold border-2 border-border/60 shadow-xs">
+          <Avatar className="h-20 w-20 rounded-2xl text-xl font-semibold border-2 border-border/60 shadow-xs mx-auto md:mx-0">
             <AvatarFallback className="bg-primary/10 text-primary rounded-2xl">
               {initials}
             </AvatarFallback>
           </Avatar>
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold tracking-tight">{fullName}</h2>
+            <h2 className="text-lg font-bold tracking-tight">{fullName}</h2>
             <div className="flex items-center gap-2 text-sm text-card-foreground/70">
               <Building2 className="h-4 w-4" />
               <span>{institution?.name || "Institution"}</span>

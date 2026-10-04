@@ -85,25 +85,13 @@ export function TermHeroCard({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
         <div className="space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                isCurrentActiveTerm
-                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                  : "bg-muted text-muted-foreground border-border"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {isCurrentActiveTerm
-                ? "Current Active Term"
-                : "Selected Academic Term"}
-            </span>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-7 text-xs gap-1.5 rounded-full bg-background/50 border-border/70 hover:bg-muted/50 cursor-pointer"
+                    className="h-7 text-xs gap-1.5 rounded-full bg-background/90 border-border/70 hover:bg-background cursor-pointer"
                   >
                     <span>Switch Term</span>
                     <ChevronDown className="h-3 w-3 opacity-60" />

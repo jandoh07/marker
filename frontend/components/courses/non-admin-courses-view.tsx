@@ -58,7 +58,7 @@ export function NonAdminCoursesView() {
 
   return (
     <div className="flex flex-col gap-6 p-1.5 md:p-8 max-w-7xl mx-auto w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 md:pb-4 border-b border-border/70">
         <div className="hidden md:block">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Courses
@@ -70,7 +70,7 @@ export function NonAdminCoursesView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex justify-end items-center gap-2 shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={

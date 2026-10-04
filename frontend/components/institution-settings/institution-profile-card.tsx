@@ -146,11 +146,11 @@ export function InstitutionProfileCard() {
       <form onSubmit={handleSubmit(onNameSubmit)}>
         <CardContent className="space-y-6">
           <div>
-            <label className="text-sm font-medium mb-2 block">
+            <label className="text-sm font-medium mb-2 block text-center md:text-left">
               Institution Logo
             </label>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="relative flex h-20 w-40 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-muted/10">
+              <div className="relative flex h-20 w-40 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-muted/10 mx-auto md:mx-0">
                 {displayLogoUrl ? (
                   <Image
                     src={displayLogoUrl}

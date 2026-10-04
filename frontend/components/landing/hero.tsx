@@ -29,7 +29,7 @@ export function Hero() {
   const subdomain = slugify(institutionName) || "yourschool";
 
   return (
-    <section className="relative overflow-hidden px-6 pb-24 min-h-screen animated-gradient">
+    <section className="relative overflow-hidden px-6 pb-24 pt-10 min-h-screen animated-gradient">
       <div
         className="absolute inset-0 z-0"
         style={{
@@ -41,13 +41,13 @@ export function Hero() {
 
       <div className="relative z-10 flex flex-col h-full">
         <div className="mx-auto flex max-w-7xl w-full flex-col items-center justify-center gap-4 pt-16 md:pt-28 pb-4 md:flex-row">
-          <div className="flex flex-col items-start gap-8 md:flex-1">
-            <h1 className="max-w-2xl font-display text-5xl font-semibold leading-[1.1] text-white">
+          <div className="flex flex-col items-start gap-6 sm:gap-8 w-full md:flex-1 min-w-0">
+            <h1 className="max-w-2xl font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-[1.15] text-white tracking-tight">
               Teaching and learning,{" "}
               <span className="relative inline-block">
-                built for your institution
+                built for your institution.
                 <svg
-                  className="absolute -bottom-2 left-0 w-full"
+                  className="absolute -bottom-2 left-0 w-full hidden md:block"
                   viewBox="0 0 500 16"
                   fill="none"
                   preserveAspectRatio="none"
@@ -61,17 +61,16 @@ export function Hero() {
                   />
                 </svg>
               </span>
-              .
             </h1>
 
-            <p className="max-w-md text-lg text-white/75 leading-relaxed">
+            <p className="max-w-md text-sm sm:text-lg text-white/75 leading-relaxed">
               Marker is a learning management system where admins set up
               courses, lecturers post notes, quizzes, and assignments, and
               students submit work — all within a private space dedicated to
               your school.
             </p>
 
-            <div className="w-full max-w-md">
+            <div className="w-full max-w-md min-w-0">
               <label
                 htmlFor="hero-institution"
                 className="mb-2 block text-sm font-medium text-white/80"
@@ -86,13 +85,13 @@ export function Hero() {
                 placeholder="Northwind Academy"
                 className="mb-3 w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-white placeholder:text-white/40 backdrop-blur-sm focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/10"
               />
-              <div className="flex items-center gap-3 rounded-lg border border-white/15 bg-white/10 px-4 py-3 font-mono text-sm text-white/60 shadow-sm backdrop-blur-sm">
-                <span className="flex gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+              <div className="flex items-center gap-2.5 sm:gap-3 rounded-lg border border-white/15 bg-white/10 px-3 sm:px-4 py-2.5 sm:py-3 font-mono text-xs sm:text-sm text-white/60 shadow-sm backdrop-blur-sm min-w-0 w-full overflow-hidden">
+                <span className="flex shrink-0 gap-1.5">
+                  <span className="size-2 md:size-2.5 rounded-full bg-red-400" />
+                  <span className="size-2 md:size-2.5 rounded-full bg-amber-400" />
+                  <span className="size-2 md:size-2.5 rounded-full bg-green-400" />
                 </span>
-                <span className="truncate">
+                <span className="truncate min-w-0 flex-1">
                   <span className="text-white/80">
                     {buildPreviewUrl(subdomain).split(subdomain)[0]}
                   </span>
@@ -104,16 +103,16 @@ export function Hero() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2 w-full">
               <a
                 href="#register"
-                className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:bg-white/90"
+                className="w-full sm:w-auto text-center rounded-lg bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:bg-white/90"
               >
                 Register your institution
               </a>
               <a
                 href="#roles"
-                className="text-sm font-medium text-white/75 underline underline-offset-4 hover:text-white"
+                className="w-full sm:w-auto text-center py-2 sm:py-0 text-sm font-medium text-white/75 underline underline-offset-4 hover:text-white"
               >
                 See how it works →
               </a>

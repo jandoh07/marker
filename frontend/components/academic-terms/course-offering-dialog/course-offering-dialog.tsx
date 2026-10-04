@@ -165,7 +165,7 @@ export function CourseOfferingDialog({
             )}
           </div>
 
-          <ResponsiveDialogDescription>
+          <ResponsiveDialogDescription className="sr-only md:not-sr-only">
             {editMode
               ? `Update the instructor assigned to this course offering in ${termName}.`
               : currentStep === 1
@@ -238,9 +238,9 @@ export function CourseOfferingDialog({
             </div>
           )}
 
-          <ResponsiveDialogFooter className="pb-7 pt-3 px-4 w-full mx-auto border-t border-border shrink-0 flex items-center justify-between">
+          <ResponsiveDialogFooter className="pb-4 md:pb-7 pt-3 px-4 w-full mx-auto border-t border-border shrink-0 flex items-center justify-between">
             {currentStep === 1 && !editMode && (
-              <>
+              <div className="flex justify-between items-center w-full">
                 <Button
                   type="button"
                   variant="outline"
@@ -260,11 +260,11 @@ export function CourseOfferingDialog({
                   Next: Assign Lecturer
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
-              </>
+              </div>
             )}
 
             {(currentStep === 2 || editMode) && (
-              <>
+              <div className="flex justify-between items-center w-full">
                 {!editMode ? (
                   <Button
                     type="button"
@@ -298,7 +298,7 @@ export function CourseOfferingDialog({
                 >
                   {editMode ? "Save Changes" : "Assign Course to Term"}
                 </Button>
-              </>
+              </div>
             )}
           </ResponsiveDialogFooter>
         </form>

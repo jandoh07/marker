@@ -29,7 +29,9 @@ export function MobileBottomNav() {
             }`}
           >
             <item.icon className="h-5 w-5" />
-            <span className="text-xs font-medium">{item.title}</span>
+            <span className="text-xs font-medium">
+              {item.title === "Academic Terms" ? "Terms" : item.title}
+            </span>
           </Link>
         );
       })}

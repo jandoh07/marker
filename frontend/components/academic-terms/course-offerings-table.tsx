@@ -69,8 +69,8 @@ export function CourseOfferingsTable({
           </p>
         </div>
 
-        <Button size="sm" onClick={onAddOffering} className="cursor-pointer">
-          <Plus className="h-4 w-4 mr-2" />
+        <Button onClick={onAddOffering} className="cursor-pointer">
+          <Plus className="h-4 w-4 mr-1" />
           Add Course Offering
         </Button>
       </div>
@@ -82,7 +82,7 @@ export function CourseOfferingsTable({
             placeholder="Search by course title, code, or lecturer..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground"
+            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground text-sm md:text-base"
           />
         </div>
         <div className="text-xs text-sidebar-foreground hidden sm:block">
@@ -92,7 +92,7 @@ export function CourseOfferingsTable({
       </div>
 
       <div className="bg-card rounded-xl border border-border shadow-xs overflow-hidden">
-        <Table>
+        <Table className="text-xs md:text-sm">
           <TableHeader>
             <TableRow>
               <TableHead className="w-28 md:pl-4">Course Code</TableHead>
@@ -174,7 +174,7 @@ export function CourseOfferingsTable({
                   <TableCell>
                     {offering.lecturer ? (
                       <div className="flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0">
+                        <div className="h-7 w-7 rounded-full bg-card-foreground/10 text-card-foreground flex items-center justify-center text-xs font-bold shrink-0">
                           {offering.lecturer.firstName[0]}
                           {offering.lecturer.lastName[0]}
                         </div>
@@ -260,7 +260,7 @@ export function CourseOfferingsTable({
           </TableBody>
         </Table>
 
-        <div className="flex items-center justify-between px-4 py-3 border-t border-sidebar-foreground/40 bg-sidebar text-xs text-sidebar-foreground">
+        <div className="hidden md:flex items-center justify-between px-4 py-3 border-t border-sidebar-foreground/40 bg-sidebar text-xs text-sidebar-foreground">
           <div>
             Active term: <span className="font-semibold">{termName}</span>
           </div>

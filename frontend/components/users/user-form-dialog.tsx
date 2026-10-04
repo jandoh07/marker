@@ -90,7 +90,7 @@ export function UserFormDialog({
           <ResponsiveDialogTitle>
             {editMode ? `Edit ${roleSingle}` : `Add New ${roleSingle}`}
           </ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
+          <ResponsiveDialogDescription className="sr-only md:not-sr-only">
             Enter the user information below. Fields marked with * are required.
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>

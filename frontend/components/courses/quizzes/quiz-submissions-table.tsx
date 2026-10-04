@@ -121,16 +121,14 @@ export function QuizSubmissionsTable({
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <h2 className="text-xl font-bold text-card">
-            Submissions ({gradedCount}/{totalCount})
-          </h2>
-        </div>
+        <h2 className="text-xl font-bold text-card">
+          Submissions ({gradedCount}/{totalCount})
+        </h2>
         <div className="relative w-full sm:w-64 md:w-72 shrink-0">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-card-foreground/50" />
+          <Search className="absolute left-2.5 top-2 h-4 w-4 text-card-foreground/50" />
           <Input
             placeholder="Search students..."
-            className="pl-9 py-2 bg-card text-card-foreground"
+            className="pl-9 py-3.5 bg-card text-card-foreground text-xs md:text-base"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -159,7 +157,7 @@ export function QuizSubmissionsTable({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="text-xs md:text-sm">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead className="font-semibold">Student</TableHead>

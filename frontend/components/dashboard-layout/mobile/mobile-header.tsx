@@ -31,12 +31,14 @@ export function MobileHeader() {
 
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar text-sidebar-foreground px-3">
-      <Link href={`/`} className="min-w-0 flex-1">
+      <Link href={`/`} className="min-w-0 flex-1 h-8">
         {logoUrl ? (
           <Image
             src={logoUrl}
             alt={`${institution?.name || ""} logo`}
-            className="h-8 w-8 shrink-0 rounded-md object-contain"
+            width={100}
+            height={32}
+            className="shrink-0 rounded-md object-contain object-left h-full w-auto max-w-full"
           />
         ) : (
           <div className="text-lg font-semibold truncate">

@@ -199,8 +199,8 @@ export function AdminCoursesView() {
   const itemsPerPage = pagination?.limit ?? 10;
 
   return (
-    <div className="flex flex-col gap-2 md:gap-6 p-1 md:p-8 max-w-7xl mx-auto w-full">
-      <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="flex flex-col gap-2 md:gap-6 p-1 md:p-8 max-w-7xl mx-auto w-full mb-20 md:mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-sidebar">
             Courses
@@ -210,7 +210,7 @@ export function AdminCoursesView() {
             curriculum datasets.
           </p>
         </div>
-        <div className="flex items-center justify-end gap-2">
+        <div className="hidden md:flex items-center justify-end gap-2">
           <Button
             variant="outline"
             onClick={() => setIsBulkUploadOpen(true)}
@@ -226,7 +226,7 @@ export function AdminCoursesView() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 bg-sidebar sm:p-2 md:p-4 rounded-xl">
+      <div className="flex items-center justify-between gap-4 bg-sidebar mt-2 sm:p-2 md:p-4 rounded-xl">
         <div className="relative flex-1 sm:w-full md:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-sidebar-foreground" />
           <Input
@@ -238,7 +238,7 @@ export function AdminCoursesView() {
             value={searchQuery}
             onChange={handleSearchChange}
             disabled={!isLoading && totalItems === 0 && !searchQuery}
-            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground disabled:bg-transparent disabled:cursor-not-allowed"
+            className="pl-9 h-10 placeholder:text-sidebar-foreground/80 text-sidebar-foreground border-0 sm:border border-sidebar-foreground focus-visible:ring-0 focus-visible:border-sidebar-foreground disabled:bg-transparent disabled:cursor-not-allowed text-sm md:text-base"
           />
         </div>
         <div className="text-xs text-sidebar-foreground hidden sm:block">
@@ -251,7 +251,7 @@ export function AdminCoursesView() {
       </div>
 
       <div className="bg-card rounded-xl border border-border shadow-xs overflow-hidden">
-        <Table>
+        <Table className="text-xs md:text-sm">
           <TableHeader>
             <TableRow>
               <TableHead className="w-32 md:pl-4">Course Code</TableHead>
@@ -372,7 +372,7 @@ export function AdminCoursesView() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 p-0 bg-sidebar"
+              className="h-8 w-8 p-0 bg-sidebar text-card-foreground"
               disabled={currentPage <= 1 || isLoading}
               onClick={() => setPage(Math.max(currentPage - 1, 1))}
             >
@@ -384,7 +384,7 @@ export function AdminCoursesView() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 p-0 bg-sidebar"
+              className="h-8 w-8 p-0 bg-sidebar text-card-foreground"
               disabled={currentPage >= totalPages || isLoading}
               onClick={() => setPage(Math.min(currentPage + 1, totalPages))}
             >

@@ -72,7 +72,9 @@ export function CourseFormDialog({
       await onSave(data);
     } catch (error: any) {
       setSubmitError(
-        error.response?.data?.error || error.message || "An error occurred while saving the course.",
+        error.response?.data?.error ||
+          error.message ||
+          "An error occurred while saving the course.",
       );
     }
   };
@@ -84,7 +86,7 @@ export function CourseFormDialog({
           <ResponsiveDialogTitle>
             {editMode ? "Edit Course" : "Create New Course"}
           </ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
+          <ResponsiveDialogDescription className="sr-only md:not-sr-only">
             Enter the details for this course in the master academic catalog.
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>

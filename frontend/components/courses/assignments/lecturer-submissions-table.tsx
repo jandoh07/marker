@@ -67,7 +67,7 @@ export function LecturerSubmissionsTable({
           <Search className="absolute left-2.5 top-2 h-4 w-4 text-card-foreground" />
           <Input
             placeholder="Search students..."
-            className="pl-9 py-2 bg-card text-card-foreground"
+            className="pl-9 py-2 bg-card text-card-foreground text-sm md:text-base"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -93,7 +93,7 @@ export function LecturerSubmissionsTable({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="text-xs md:text-sm">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead className="font-semibold">Student</TableHead>

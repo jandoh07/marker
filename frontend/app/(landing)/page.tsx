@@ -7,7 +7,7 @@ import Link from "next/link";
 export default function Home() {
   return (
     <main className="min-h-screen">
-      <nav className="py-3 bg-white/5 backdrop-blur-sm absolute top-0 left-0 z-20 w-full border-b border-white/20">
+      <nav className="py-3 px-6 bg-white/5 backdrop-blur-sm absolute top-0 left-0 z-20 w-full border-b border-white/20">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <Image
             src="/marker-logo.png"
@@ -18,9 +18,15 @@ export default function Home() {
           />
           <Link
             href="#register"
-            className="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+            className="hidden md:block rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
           >
             Register your school
+          </Link>
+          <Link
+            href="#register"
+            className="block md:hidden rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+          >
+            Register
           </Link>
         </div>
       </nav>

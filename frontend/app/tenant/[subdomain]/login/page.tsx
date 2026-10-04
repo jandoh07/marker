@@ -63,9 +63,10 @@ function LoginContent() {
 
       let redirectTo = searchParams.get("redirect");
       if (!redirectTo || redirectTo === "/") {
-        redirectTo = data.user.role === "ADMIN" ? "/academic-terms" : "/courses";
+        redirectTo =
+          data.user.role === "ADMIN" ? "/academic-terms" : "/courses";
       }
-      
+
       router.push(redirectTo);
     } catch (error) {
       setServerError(
@@ -82,7 +83,7 @@ function LoginContent() {
 
       <Card className="relative z-10 w-full max-w-md border border-border/60 bg-background/75 text-foreground shadow-primary/30 shadow-2xl backdrop-blur-2xl pb-5">
         <CardHeader className="">
-          <CardTitle className="font-display text-3xl font-semibold ">
+          <CardTitle className="font-display text-2xl md:text-3xl font-semibold ">
             Welcome back
           </CardTitle>
           <CardDescription className="text-sm text-foreground/60">

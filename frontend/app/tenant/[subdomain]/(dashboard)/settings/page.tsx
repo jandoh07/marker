@@ -26,10 +26,10 @@ export default function SettingsPage() {
   return (
     <div className="p-1 md:p-8 max-w-7xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight">
           Institution Settings
         </h1>
-        <p className="text-muted-foreground mt-1.5">
+        <p className="text-sm text-muted-foreground mt-1.5">
           Manage your institution branding, web domain, ID generation templates,
           security policies, and data exports.
         </p>

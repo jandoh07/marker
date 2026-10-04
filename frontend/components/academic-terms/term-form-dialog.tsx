@@ -26,8 +26,12 @@ const termFormSchema = z
     name: z
       .string({ message: "Term name is required." })
       .min(2, "Term name must be at least 2 characters."),
-    startDate: z.string({ message: "Start date is required." }).min(1, "Start date is required."),
-    endDate: z.string({ message: "End date is required." }).min(1, "End date is required."),
+    startDate: z
+      .string({ message: "Start date is required." })
+      .min(1, "Start date is required."),
+    endDate: z
+      .string({ message: "End date is required." })
+      .min(1, "End date is required."),
   })
   .refine(
     (data) => {
@@ -99,18 +103,29 @@ export function TermFormDialog({
     };
     try {
       if (editMode && term) {
-        const updated = await updateTerm.mutateAsync({ id: term.id, data: payload });
-        toast.add({ title: "Academic term updated successfully", type: "success" });
+        const updated = await updateTerm.mutateAsync({
+          id: term.id,
+          data: payload,
+        });
+        toast.add({
+          title: "Academic term updated successfully",
+          type: "success",
+        });
         onSuccess?.(updated.data.id);
       } else {
         const created = await createTerm.mutateAsync(payload);
-        toast.add({ title: "Academic term created successfully", type: "success" });
+        toast.add({
+          title: "Academic term created successfully",
+          type: "success",
+        });
         onSuccess?.(created.data.id);
       }
       onOpenChange(false);
     } catch (error: any) {
       setSubmitError(
-        error.response?.data?.error || error.message || "An error occurred while saving the academic term.",
+        error.response?.data?.error ||
+          error.message ||
+          "An error occurred while saving the academic term.",
       );
     }
   };
@@ -122,8 +137,9 @@ export function TermFormDialog({
           <ResponsiveDialogTitle>
             {editMode ? "Edit Academic Term" : "Create New Academic Term"}
           </ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            Specify the term name and active date boundaries for this academic session.
+          <ResponsiveDialogDescription className="sr-only md:not-sr-only">
+            Specify the term name and active date boundaries for this academic
+            session.
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 

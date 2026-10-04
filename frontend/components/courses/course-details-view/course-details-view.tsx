@@ -117,18 +117,18 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
 
   return (
     <div className="flex flex-col gap-6 p-1.5 md:p-8 max-w-7xl mx-auto w-full">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1 overflow-x-auto md:border-b border-border/70 pb-px">
+      <div className="flex items-center justify-between border-b border-border/70">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                   isActive
                     ? "border-primary text-primary font-semibold"
-                    : "border-card/20 text-card hover:border-card"
+                    : "border-muted-foreground/40 text-muted-foreground hover:text-foreground hover:border-border/60"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -139,7 +139,7 @@ export function CourseDetailsView({ courseId }: CourseDetailViewProps) {
         {showAction && (
           <Button
             size="sm"
-            className="h-8 gap-1.5 font-medium cursor-pointer hidden md:flex"
+            className="h-8 gap-1.5 font-medium cursor-pointer hidden md:flex shrink-0 mb-1"
             onClick={handleActionClick}
             disabled={isUploading}
           >
