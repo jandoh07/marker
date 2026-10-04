@@ -8,7 +8,13 @@ type SecurityEnvironment = {
 
 type RateLimitOptions = Parameters<typeof rateLimit>[0];
 
-const DEFAULT_DEV_HOSTS = ['localhost', '127.0.0.1', 'marker.test'] as const;
+const DEFAULT_DEV_HOSTS = [
+  'localhost',
+  '127.0.0.1',
+  'marker.test',
+  'sslip.io',
+  'nip.io',
+] as const;
 
 const DEFAULT_AUTH_RATE_LIMIT_OPTIONS = {
   windowMs: 15 * 60 * 1000,

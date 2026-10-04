@@ -3,7 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  allowedDevOrigins: ["marker.test", "jandoh.marker.test"],
+  allowedDevOrigins: [
+    "marker.test",
+    "*.marker.test",
+    "**.sslip.io",
+    "**.nip.io",
+  ],
   images: {
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     remotePatterns: [

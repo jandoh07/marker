@@ -11,18 +11,31 @@ const authService = new AuthService();
 const isProduction = env.NODE_ENV === 'production';
 const REFRESH_TOKEN_PATH = '/api/auth';
 
-const refreshCookieOptions = {
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: 'lax' as const,
-  domain: env.ROOT_DOMAIN || undefined,
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-};
+function getCookieDomain(req: Request): string | undefined {
+  const host = req.hostname;
+  const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
+  if (ipDnsMatch) {
+    return ipDnsMatch[0];
+  }
+  return env.ROOT_DOMAIN || undefined;
+}
 
-const sessionRoleCookieOptions = {
-  ...refreshCookieOptions,
-  path: '/',
-};
+function getRefreshCookieOptions(req: Request) {
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax' as const,
+    domain: getCookieDomain(req),
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
+
+function getSessionRoleCookieOptions(req: Request) {
+  return {
+    ...getRefreshCookieOptions(req),
+    path: '/',
+  };
+}
 
 export const loginController = async (
   req: Request,
@@ -59,10 +72,10 @@ export const loginController = async (
     });
 
     res.cookie('refreshToken', result.rawRefreshToken, {
-      ...refreshCookieOptions,
+      ...getRefreshCookieOptions(req),
       path: REFRESH_TOKEN_PATH,
     });
-    res.cookie('sessionRole', result.user.role, sessionRoleCookieOptions);
+    res.cookie('sessionRole', result.user.role, getSessionRoleCookieOptions(req));
 
     res.status(200).json({
       message: 'Login successful',
@@ -101,10 +114,10 @@ export const registerController = async (
     });
 
     res.cookie('refreshToken', rawRefreshToken, {
-      ...refreshCookieOptions,
+      ...getRefreshCookieOptions(req),
       path: REFRESH_TOKEN_PATH,
     });
-    res.cookie('sessionRole', user.role, sessionRoleCookieOptions);
+    res.cookie('sessionRole', user.role, getSessionRoleCookieOptions(req));
 
     res.status(201).json({
       message: 'Institution and admin account registered successfully',
@@ -138,10 +151,10 @@ export const refreshTokenController = async (
     });
 
     res.cookie('refreshToken', result.rawRefreshToken, {
-      ...refreshCookieOptions,
+      ...getRefreshCookieOptions(req),
       path: REFRESH_TOKEN_PATH,
     });
-    res.cookie('sessionRole', result.role, sessionRoleCookieOptions);
+    res.cookie('sessionRole', result.role, getSessionRoleCookieOptions(req));
 
     res.status(200).json({
       message: 'Token refreshed successfully',
@@ -190,15 +203,17 @@ export const logoutController = async (
       log: req.log,
     });
 
+    const domain = getCookieDomain(req);
+
     res.clearCookie('refreshToken', {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      domain: env.ROOT_DOMAIN || undefined,
+      domain,
       path: REFRESH_TOKEN_PATH,
     });
     res.clearCookie('sessionRole', {
-      ...sessionRoleCookieOptions,
+      ...getSessionRoleCookieOptions(req),
       maxAge: undefined,
     });
 
@@ -240,15 +255,17 @@ export const changePasswordController = async (
       log: req.log,
     });
 
+    const domain = getCookieDomain(req);
+
     res.clearCookie('refreshToken', {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      domain: env.ROOT_DOMAIN || undefined,
+      domain,
       path: REFRESH_TOKEN_PATH,
     });
     res.clearCookie('sessionRole', {
-      ...sessionRoleCookieOptions,
+      ...getSessionRoleCookieOptions(req),
       maxAge: undefined,
     });
 
