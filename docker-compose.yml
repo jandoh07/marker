@@ -19,7 +19,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: backend/DockerFile
+      dockerfile: backend/Dockerfile.dev
     container_name: local_backend
     depends_on:
       postgres:

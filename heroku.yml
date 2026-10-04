@@ -1,0 +1,9 @@
+build:
+  docker:
+    web: backend/Dockerfile
+release:
+  command:
+    - npm run prisma:migrate:deploy --workspace backend
+  image: web
+run:
+  web: node backend/dist/src/app.js
