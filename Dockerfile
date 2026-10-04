@@ -33,6 +33,5 @@ COPY --from=builder /app/packages/shared ./packages/shared
 RUN chown -R node:node /app
 
 USER node
-EXPOSE 5000
 
 CMD ["node", "backend/dist/src/app.js"]

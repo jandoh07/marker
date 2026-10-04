@@ -1,6 +1,6 @@
 build:
   docker:
-    web: backend/Dockerfile
+    web: Dockerfile
 release:
   command:
     - npm run prisma:migrate:deploy --workspace backend
