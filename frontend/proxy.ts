@@ -21,7 +21,9 @@ export function proxy(req: NextRequest) {
   }
 
   const isLoginPage = url.pathname === "/login";
-  const sessionRole = req.cookies.get("sessionRole")?.value;
+  const sessionRole =
+    req.cookies.get(`sessionRole_${currentHost}`)?.value ||
+    req.cookies.get("sessionRole")?.value;
 
   if (!isLoginPage && !sessionRole) {
     const loginUrl = new URL("/login", req.url);

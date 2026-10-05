@@ -11,6 +11,23 @@ const authService = new AuthService();
 const isProduction = env.NODE_ENV === 'production';
 const REFRESH_TOKEN_PATH = '/api/auth';
 
+export function getTenantCookieName(baseName: string, subdomain?: string): string {
+  if (!subdomain) {
+    return baseName;
+  }
+  return `${baseName}_${subdomain}`;
+}
+
+export function getTenantRefreshToken(req: Request, subdomain?: string): string | undefined {
+  if (subdomain) {
+    const tenantScoped = req.cookies?.[getTenantCookieName('refreshToken', subdomain)];
+    if (tenantScoped) {
+      return tenantScoped;
+    }
+  }
+  return req.cookies?.refreshToken;
+}
+
 function getCookieDomain(req: Request): string | undefined {
   const host = req.hostname;
   const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
@@ -35,6 +52,59 @@ function getSessionRoleCookieOptions(req: Request) {
     ...getRefreshCookieOptions(req),
     path: '/',
   };
+}
+
+function setTenantAuthCookies(
+  res: Response,
+  req: Request,
+  params: { rawRefreshToken: string; role: string; subdomain?: string },
+) {
+  const { rawRefreshToken, role, subdomain } = params;
+  const refreshCookieName = getTenantCookieName('refreshToken', subdomain);
+  const sessionRoleCookieName = getTenantCookieName('sessionRole', subdomain);
+
+  res.cookie(refreshCookieName, rawRefreshToken, {
+    ...getRefreshCookieOptions(req),
+    path: REFRESH_TOKEN_PATH,
+  });
+  res.cookie(sessionRoleCookieName, role, getSessionRoleCookieOptions(req));
+}
+
+function clearTenantAuthCookies(
+  res: Response,
+  req: Request,
+  subdomain?: string,
+) {
+  const domain = getCookieDomain(req);
+  const refreshCookieName = getTenantCookieName('refreshToken', subdomain);
+  const sessionRoleCookieName = getTenantCookieName('sessionRole', subdomain);
+
+  res.clearCookie(refreshCookieName, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    domain,
+    path: REFRESH_TOKEN_PATH,
+  });
+  res.clearCookie(sessionRoleCookieName, {
+    ...getSessionRoleCookieOptions(req),
+    maxAge: undefined,
+  });
+
+  // Also clear unscoped legacy cookies if a subdomain was present, to avoid stale fallback cookies
+  if (subdomain) {
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain,
+      path: REFRESH_TOKEN_PATH,
+    });
+    res.clearCookie('sessionRole', {
+      ...getSessionRoleCookieOptions(req),
+      maxAge: undefined,
+    });
+  }
 }
 
 export const loginController = async (
@@ -71,11 +141,11 @@ export const loginController = async (
       log: req.log,
     });
 
-    res.cookie('refreshToken', result.rawRefreshToken, {
-      ...getRefreshCookieOptions(req),
-      path: REFRESH_TOKEN_PATH,
+    setTenantAuthCookies(res, req, {
+      rawRefreshToken: result.rawRefreshToken,
+      role: result.user.role,
+      subdomain: req.tenantSubdomain,
     });
-    res.cookie('sessionRole', result.user.role, getSessionRoleCookieOptions(req));
 
     res.status(200).json({
       message: 'Login successful',
@@ -113,11 +183,11 @@ export const registerController = async (
       ipAddress: req.ip || 'Unknown',
     });
 
-    res.cookie('refreshToken', rawRefreshToken, {
-      ...getRefreshCookieOptions(req),
-      path: REFRESH_TOKEN_PATH,
+    setTenantAuthCookies(res, req, {
+      rawRefreshToken,
+      role: user.role,
+      subdomain: institution.subdomain,
     });
-    res.cookie('sessionRole', user.role, getSessionRoleCookieOptions(req));
 
     res.status(201).json({
       message: 'Institution and admin account registered successfully',
@@ -135,7 +205,7 @@ export const refreshTokenController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const rawRefreshToken = req.cookies?.refreshToken;
+    const rawRefreshToken = getTenantRefreshToken(req, req.tenantSubdomain);
 
     if (!rawRefreshToken) {
       res.status(401).json({ error: 'Refresh token missing.' });
@@ -150,29 +220,18 @@ export const refreshTokenController = async (
       institutionId: req.tenantId!,
     });
 
-    res.cookie('refreshToken', result.rawRefreshToken, {
-      ...getRefreshCookieOptions(req),
-      path: REFRESH_TOKEN_PATH,
+    setTenantAuthCookies(res, req, {
+      rawRefreshToken: result.rawRefreshToken,
+      role: result.role,
+      subdomain: req.tenantSubdomain,
     });
-    res.cookie('sessionRole', result.role, getSessionRoleCookieOptions(req));
 
     res.status(200).json({
       message: 'Token refreshed successfully',
       accessToken: result.accessToken,
     });
   } catch (error) {
-    const domain = getCookieDomain(req);
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      domain,
-      path: REFRESH_TOKEN_PATH,
-    });
-    res.clearCookie('sessionRole', {
-      ...getSessionRoleCookieOptions(req),
-      maxAge: undefined,
-    });
+    clearTenantAuthCookies(res, req, req.tenantSubdomain);
     next(error);
   }
 };
@@ -208,26 +267,14 @@ export const logoutController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const rawRefreshToken = req.cookies?.refreshToken;
+    const rawRefreshToken = getTenantRefreshToken(req, req.tenantSubdomain);
 
     await authService.logout({
       rawRefreshToken,
       log: req.log,
     });
 
-    const domain = getCookieDomain(req);
-
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      domain,
-      path: REFRESH_TOKEN_PATH,
-    });
-    res.clearCookie('sessionRole', {
-      ...getSessionRoleCookieOptions(req),
-      maxAge: undefined,
-    });
+    clearTenantAuthCookies(res, req, req.tenantSubdomain);
 
     res.status(200).json({ message: 'Logged out successfully' });
   } catch (error) {
@@ -267,19 +314,7 @@ export const changePasswordController = async (
       log: req.log,
     });
 
-    const domain = getCookieDomain(req);
-
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      domain,
-      path: REFRESH_TOKEN_PATH,
-    });
-    res.clearCookie('sessionRole', {
-      ...getSessionRoleCookieOptions(req),
-      maxAge: undefined,
-    });
+    clearTenantAuthCookies(res, req, req.tenantSubdomain);
 
     res.status(200).json({
       message: 'Password changed successfully. Please log in again.',
@@ -295,7 +330,7 @@ export const listSessionsController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const rawRefreshToken = req.cookies?.refreshToken;
+    const rawRefreshToken = getTenantRefreshToken(req, req.tenantSubdomain);
     const result = await authService.listSessions({
       userId: req.userId!,
       rawRefreshToken,
@@ -314,7 +349,7 @@ export const revokeSessionController = async (
 ): Promise<void> => {
   try {
     const sessionId = req.params.sessionId as string;
-    const rawRefreshToken = req.cookies?.refreshToken;
+    const rawRefreshToken = getTenantRefreshToken(req, req.tenantSubdomain);
 
     await authService.revokeSession({
       userId: req.userId!,
@@ -335,7 +370,7 @@ export const revokeOtherSessionsController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const rawRefreshToken = req.cookies?.refreshToken;
+    const rawRefreshToken = getTenantRefreshToken(req, req.tenantSubdomain);
 
     await authService.revokeOtherSessions({
       userId: req.userId!,

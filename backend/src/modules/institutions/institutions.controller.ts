@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { env } from '../../config/env.ts';
 import { institutionsService } from './institutions.service.ts';
+import { getTenantCookieName } from '../auth/auth.controller.ts';
 import {
   deleteInstitutionSchema,
   updateInstitutionNameSchema,
@@ -27,6 +28,29 @@ export const changeSubdomainController = async (
       currentPassword,
       log: req.log,
     });
+
+    const isProduction = env.NODE_ENV === 'production';
+    const host = req.hostname;
+    const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
+    const domain = ipDnsMatch ? ipDnsMatch[0] : (env.ROOT_DOMAIN || undefined);
+    const oldSubdomain = req.tenantSubdomain;
+
+    if (oldSubdomain) {
+      res.clearCookie(getTenantCookieName('refreshToken', oldSubdomain), {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        domain,
+        path: '/api/auth',
+      });
+      res.clearCookie(getTenantCookieName('sessionRole', oldSubdomain), {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        domain,
+        path: '/',
+      });
+    }
 
     res.json(result);
   } catch (error: any) {
@@ -203,21 +227,42 @@ export const deleteInstitutionController = async (
     const host = req.hostname;
     const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
     const domain = ipDnsMatch ? ipDnsMatch[0] : (env.ROOT_DOMAIN || undefined);
+    const subdomain = req.tenantSubdomain;
 
-    res.clearCookie('refreshToken', {
+    const refreshCookieName = getTenantCookieName('refreshToken', subdomain);
+    const sessionRoleCookieName = getTenantCookieName('sessionRole', subdomain);
+
+    res.clearCookie(refreshCookieName, {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
       domain,
       path: '/api/auth',
     });
-    res.clearCookie('sessionRole', {
+    res.clearCookie(sessionRoleCookieName, {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
       domain,
       path: '/',
     });
+
+    if (subdomain) {
+      res.clearCookie('refreshToken', {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        domain,
+        path: '/api/auth',
+      });
+      res.clearCookie('sessionRole', {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        domain,
+        path: '/',
+      });
+    }
 
     res.json(result);
   } catch (error: any) {

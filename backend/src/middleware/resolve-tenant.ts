@@ -19,6 +19,7 @@ export const resolveTenant = async (
 
   if (tenantId) {
     req.tenantId = tenantId;
+    req.tenantSubdomain = subdomain;
     return next();
   }
 
@@ -37,6 +38,7 @@ export const resolveTenant = async (
 
   await CacheService.set(subdomain, institution.id);
   req.tenantId = institution.id;
+  req.tenantSubdomain = subdomain;
 
   next();
 };
