@@ -28,7 +28,11 @@ async function forceLogout() {
   }
   clearAuthSession();
   if (typeof window !== "undefined") {
-    window.location.href = "/login";
+    const pathname = window.location.pathname;
+    if (!pathname.includes("/login")) {
+      const redirect = encodeURIComponent(pathname + window.location.search);
+      window.location.href = `/login?redirect=${redirect}`;
+    }
   }
 }
 
@@ -82,6 +86,15 @@ export async function refreshAccessToken(): Promise<string> {
         }
 
         return data.accessToken;
+      })
+      .catch(async (err) => {
+        if (
+          axios.isAxiosError(err) &&
+          (err.response?.status === 401 || err.response?.status === 403)
+        ) {
+          await forceLogout();
+        }
+        throw err;
       })
       .finally(() => {
         refreshPromise = null;

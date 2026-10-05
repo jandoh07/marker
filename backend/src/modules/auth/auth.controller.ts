@@ -161,6 +161,18 @@ export const refreshTokenController = async (
       accessToken: result.accessToken,
     });
   } catch (error) {
+    const domain = getCookieDomain(req);
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain,
+      path: REFRESH_TOKEN_PATH,
+    });
+    res.clearCookie('sessionRole', {
+      ...getSessionRoleCookieOptions(req),
+      maxAge: undefined,
+    });
     next(error);
   }
 };
