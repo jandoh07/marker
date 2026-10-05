@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
+import { env } from '../../config/env.ts';
 import { institutionsService } from './institutions.service.ts';
 import {
+  deleteInstitutionSchema,
   updateInstitutionNameSchema,
   updateInstitutionSettingsSchema,
   updateSubdomainSchema,
@@ -169,6 +171,55 @@ export const updateSettingsController = async (
       message: 'Institution settings updated successfully',
       data: settings,
     });
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      res
+        .status(400)
+        .json({ message: 'Validation error', errors: error.errors });
+    } else {
+      next(error);
+    }
+  }
+};
+
+export const deleteInstitutionController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const institutionId = req.tenantId!;
+    const userId = req.userId!;
+    const input = deleteInstitutionSchema.parse(req.body);
+
+    const result = await institutionsService.deleteInstitution({
+      institutionId,
+      userId,
+      ...input,
+      log: req.log,
+    });
+
+    const isProduction = env.NODE_ENV === 'production';
+    const host = req.hostname;
+    const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
+    const domain = ipDnsMatch ? ipDnsMatch[0] : (env.ROOT_DOMAIN || undefined);
+
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain,
+      path: '/api/auth',
+    });
+    res.clearCookie('sessionRole', {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      domain,
+      path: '/',
+    });
+
+    res.json(result);
   } catch (error: any) {
     if (error.name === 'ZodError') {
       res

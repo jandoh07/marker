@@ -48,7 +48,7 @@ model QuizResponse {
     question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
     selectedOptionId String?
-    selectedOption   QuizOption? @relation(fields: [selectedOptionId], references: [id])
+    selectedOption   QuizOption? @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
 
     writtenAnswer String?
 

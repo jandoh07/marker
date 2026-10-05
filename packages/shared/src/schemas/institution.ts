@@ -84,4 +84,16 @@ export type UpdateInstitutionNameInput = z.infer<
   typeof updateInstitutionNameSchema
 >;
 
+export const deleteInstitutionSchema = z.object({
+  password: z
+    .string({ message: 'Current password is required.' })
+    .min(1, 'Current password cannot be empty.'),
+  confirmationSubdomain: z
+    .string({ message: 'Subdomain confirmation is required.' })
+    .min(1, 'Subdomain confirmation cannot be empty.'),
+});
+
+export type DeleteInstitutionInput = z.infer<typeof deleteInstitutionSchema>;
+
+
 

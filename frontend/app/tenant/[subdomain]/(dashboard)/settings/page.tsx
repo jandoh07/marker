@@ -1,6 +1,7 @@
 "use client";
 
 import { DataExportCard } from "@/components/institution-settings/data-export-card";
+import { DeleteInstitutionCard } from "@/components/institution-settings/delete-institution-card";
 import { InstitutionProfileCard } from "@/components/institution-settings/institution-profile-card";
 import { InstitutionSubdomainCard } from "@/components/institution-settings/institution-subdomain-card";
 import { PasswordPolicyCard } from "@/components/institution-settings/password-policy-card";
@@ -41,6 +42,7 @@ export default function SettingsPage() {
         <SchoolIdSettingsCard />
         <PasswordPolicyCard />
         <DataExportCard />
+        <DeleteInstitutionCard />
       </div>
     </div>
   );

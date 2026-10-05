@@ -53,10 +53,7 @@ export class InstitutionsRepository {
     });
   }
 
-  async updateInstitutionSubdomain(
-    institutionId: string,
-    subdomain: string,
-  ) {
+  async updateInstitutionSubdomain(institutionId: string, subdomain: string) {
     return prisma.institution.update({
       where: { id: institutionId },
       data: { subdomain },
@@ -358,5 +355,11 @@ export class InstitutionsRepository {
       quizzes,
       quizAttempts,
     };
+  }
+
+  async deleteInstitution(institutionId: string) {
+    return prisma.institution.delete({
+      where: { id: institutionId },
+    });
   }
 }

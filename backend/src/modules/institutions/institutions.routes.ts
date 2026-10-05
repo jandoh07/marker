@@ -7,6 +7,7 @@ import {
   updateNameController,
   uploadLogoController,
   deleteLogoController,
+  deleteInstitutionController,
   getSettingsController,
   updateSettingsController,
 } from './institutions.controller.ts';
@@ -24,6 +25,12 @@ export const institutionsRouter = Router();
 institutionsRouter.use(resolveTenant);
 
 institutionsRouter.get('/', getInstitutionController);
+institutionsRouter.delete(
+  '/',
+  requireAuth,
+  requireAdmin,
+  deleteInstitutionController,
+);
 institutionsRouter.patch(
   '/name',
   requireAuth,

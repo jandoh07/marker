@@ -9,6 +9,7 @@ import {
   updateInstitutionNameSchema as sharedUpdateInstitutionNameSchema,
   updateInstitutionSettingsSchema as sharedUpdateInstitutionSettingsSchema,
   updateSubdomainSchema as sharedUpdateSubdomainSchema,
+  deleteInstitutionSchema as sharedDeleteInstitutionSchema,
 } from '@marker/shared';
 
 extendZodWithOpenApi(z);
@@ -104,6 +105,25 @@ const updateSubdomainResponseSchema = z
     },
   });
 
+const deleteInstitutionRequestSchema = z
+  .object(sharedDeleteInstitutionSchema.shape)
+  .openapi('DeleteInstitutionRequest', {
+    example: {
+      password: 'AdminPassword123!',
+      confirmationSubdomain: 'northwind',
+    },
+  });
+
+const deleteInstitutionResponseSchema = z
+  .object({
+    message: z.string(),
+  })
+  .openapi('DeleteInstitutionResponse', {
+    example: {
+      message: 'Institution deleted successfully',
+    },
+  });
+
 const institutionSettingsSchema = z
   .object(sharedInstitutionSettingsSchema.shape)
   .openapi('InstitutionSettings', {
@@ -181,6 +201,39 @@ institutionsRegistry.registerPath({
       },
     },
     404: { description: 'Institution not found' },
+  },
+});
+
+institutionsRegistry.registerPath({
+  method: 'delete',
+  path: '/api/institutions',
+  tags: ['Institutions'],
+  description:
+    'Permanently delete the institution and all related data (users, courses, quizzes, assignments, files, etc.). Requires admin password and subdomain confirmation (admin only).',
+  summary: '[Admin] Delete institution permanently',
+  security: authSecurity,
+  request: {
+    body: {
+      content: {
+        'application/json': {
+          schema: deleteInstitutionRequestSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: 'Institution deleted successfully',
+      content: {
+        'application/json': {
+          schema: deleteInstitutionResponseSchema,
+        },
+      },
+    },
+    400: { description: 'Validation failed or subdomain mismatch' },
+    401: { description: 'Incorrect password or unauthenticated' },
+    403: { description: 'Admin access required' },
+    404: { description: 'Institution or user not found' },
   },
 });
 

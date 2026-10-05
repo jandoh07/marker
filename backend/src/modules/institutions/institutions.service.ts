@@ -10,6 +10,7 @@ import { uploadToR2, deleteFromR2, extractR2Key } from '../../lib/r2.ts';
 import { convertToCsv } from '../../lib/csv.ts';
 import {
   RESERVED_SUBDOMAINS,
+  type DeleteInstitutionInput,
   type UpdateInstitutionSettingsInput,
   type UpdateSubdomainInput,
 } from '@marker/shared';
@@ -74,10 +75,7 @@ export class InstitutionsService {
     };
   }
 
-  async uploadLogo(
-    institutionId: string,
-    file?: Express.Multer.File,
-  ) {
+  async uploadLogo(institutionId: string, file?: Express.Multer.File) {
     if (!file) {
       throw new AppError(400, 'Logo file is required');
     }
@@ -222,6 +220,67 @@ export class InstitutionsService {
         newSubdomain: normalizedSubdomain,
       },
     };
+  }
+
+  async deleteInstitution(
+    params: DeleteInstitutionInput & {
+      institutionId: string;
+      userId: string;
+      log?: any;
+    },
+  ) {
+    const { institutionId, userId, password, confirmationSubdomain, log } =
+      params;
+
+    const institution =
+      await this.institutionsRepository.findInstitutionById(institutionId);
+    if (!institution) {
+      throw new AppError(404, 'Institution not found');
+    }
+
+    if (
+      institution.subdomain.toLowerCase() !==
+      confirmationSubdomain.trim().toLowerCase()
+    ) {
+      throw new AppError(
+        400,
+        'Confirmation subdomain does not match the institution subdomain',
+      );
+    }
+
+    const user = await this.authRepository.findUserById(userId);
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new AppError(401, 'Current password is incorrect');
+    }
+
+    if (institution.logoUrl) {
+      const oldKey = extractR2Key(institution.logoUrl);
+      if (oldKey) {
+        try {
+          await deleteFromR2(oldKey);
+        } catch (err) {
+          log?.warn?.(
+            { err },
+            'Failed to delete logo file during institution deletion',
+          );
+        }
+      }
+    }
+
+    await this.institutionsRepository.deleteInstitution(institutionId);
+    await CacheService.delete(institution.subdomain);
+
+    log?.info?.(
+      { institutionId, subdomain: institution.subdomain },
+      'Institution and all related data successfully deleted',
+    );
+
+    return { message: 'Institution deleted successfully' };
   }
 
   async exportInstitutionData(params: {
@@ -382,10 +441,7 @@ export class InstitutionsService {
     const filename = `${raw.institution.subdomain}-export-${format}-${timestamp}.zip`;
 
     res.setHeader('Content-Type', 'application/zip');
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${filename}"`,
-    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
     const archive = new ZipArchive({ zlib: { level: 9 } });
 

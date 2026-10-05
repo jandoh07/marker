@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, refreshAccessToken } from "@/lib/axios";
+import { clearAuthSession } from "@/lib/auth-session";
 import type {
+  DeleteInstitutionInput,
   Institution,
   InstitutionSettings,
   UpdateInstitutionNameInput,
@@ -246,3 +248,49 @@ export const useUpdateInstitutionSettings = () => {
     },
   });
 };
+
+export const useDeleteInstitution = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: DeleteInstitutionInput) => {
+      const res = await api.delete<{ message: string }>("/institutions", {
+        data,
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.clear();
+      clearAuthSession();
+      toast.add({
+        title: "Institution deleted",
+        description:
+          "The institution and all associated data have been permanently removed.",
+        type: "success",
+      });
+
+      if (typeof window !== "undefined") {
+        const rootDomain =
+          process.env.NEXT_PUBLIC_ROOT_DOMAIN ||
+          window.location.host.split(".").slice(1).join(".") ||
+          "localhost:3000";
+        const protocol = window.location.protocol;
+        setTimeout(() => {
+          window.location.href = `${protocol}//${rootDomain}`;
+        }, 1500);
+      }
+    },
+    onError: (error: any) => {
+      toast.add({
+        title: "Failed to delete institution",
+        description:
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "An error occurred",
+        type: "error",
+      });
+    },
+  });
+};
+

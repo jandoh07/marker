@@ -41,8 +41,8 @@ model CourseOffering {
     assignments     Assignment[]
     quizzes         Quiz[]
 
-    course Course       @relation(fields: [courseId], references: [id])
-    term   AcademicTerm @relation(fields: [termId], references: [id])
+    course Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+    term   AcademicTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -55,8 +55,8 @@ model Enrollment {
     userId           String
     courseOfferingId String
 
-    user           User           @relation(fields: [userId], references: [id])
-    courseOffering CourseOffering @relation(fields: [courseOfferingId], references: [id])
+    user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+    courseOffering CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
