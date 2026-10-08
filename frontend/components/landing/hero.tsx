@@ -122,7 +122,7 @@ export function Hero() {
                   <div className="ml-3 flex-1 rounded-md bg-white/10 px-3 py-0.5 font-mono text-xs text-white/80 truncate">
                     {(() => {
                       const base = buildPreviewUrl(subdomain);
-                      return base.replace(/\/$/, "") + "/dashboard";
+                      return base.replace(/\/$/, "");
                     })()}
                   </div>
                 </div>

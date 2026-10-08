@@ -3,7 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { RegisterInput, registerSchema } from "@marker/shared";
+import { z } from "zod";
+import { Eye, EyeOff } from "lucide-react";
+import { registerSchema } from "@marker/shared";
 import { api } from "@/lib/axios";
 import { buildTenantUrl } from "@/lib/utils";
 
@@ -15,6 +17,19 @@ function slugify(value: string) {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 }
+
+const registerFormSchema = registerSchema
+  .extend({
+    confirmPassword: z
+      .string({ message: "Please confirm your password." })
+      .min(1, "Please confirm your password."),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
+type RegisterFormValues = z.infer<typeof registerFormSchema>;
 
 const inputClass =
   "w-full rounded-lg border border-border bg-white px-4 py-2.5 placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10";
@@ -50,6 +65,8 @@ export function RegisterForm() {
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [subdomainTouched, setSubdomainTouched] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     register,
@@ -57,8 +74,8 @@ export function RegisterForm() {
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerFormSchema),
   });
 
   const institutionName = useWatch({
@@ -93,11 +110,12 @@ export function RegisterForm() {
     }
   }
 
-  async function onSubmit(values: RegisterInput) {
+  async function onSubmit(values: RegisterFormValues) {
     setSubmitting(true);
     setServerError(null);
     try {
-      await api.post("/auth/register", values);
+      const { confirmPassword: _, ...payload } = values;
+      await api.post("/auth/register", payload);
       window.location.assign(buildTenantDashboardUrl(values.subdomain));
     } catch (err) {
       setServerError(
@@ -187,12 +205,56 @@ export function RegisterForm() {
           </Field>
 
           <Field label="Password" error={errors.password?.message}>
-            <input
-              type="password"
-              {...register("password")}
-              placeholder="At least 8 characters"
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                {...register("password")}
+                placeholder="At least 8 characters"
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </Field>
+
+          <Field
+            label="Confirm password"
+            error={errors.confirmPassword?.message}
+          >
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                {...register("confirmPassword")}
+                placeholder="Re-enter password"
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </Field>
 
           {serverError && (
