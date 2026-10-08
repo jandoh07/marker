@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { buildTenantUrl } from "@/lib/utils";
 
 function slugify(value: string) {
   return value
@@ -13,15 +14,7 @@ function slugify(value: string) {
 }
 
 function buildPreviewUrl(subdomain: string) {
-  if (typeof window === "undefined") {
-    return `https://${subdomain}.markerlms.app`;
-  }
-  const url = new URL(window.location.href);
-  url.host = `${subdomain}.${url.host}`;
-  url.pathname = "";
-  url.search = "";
-  url.hash = "";
-  return url.toString();
+  return buildTenantUrl(subdomain);
 }
 
 export function Hero() {

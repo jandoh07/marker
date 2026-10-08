@@ -29,3 +29,20 @@ export function genId() {
     return v.toString(16);
   });
 }
+
+export function buildTenantUrl(subdomain: string): string {
+  const configuredRoot = process.env.NEXT_PUBLIC_ROOT_DOMAIN?.replace(/^www\./i, "");
+
+  if (typeof window === "undefined") {
+    const domain = configuredRoot || "markerlms.tech";
+    return `https://${subdomain}.${domain}`;
+  }
+
+  const url = new URL(window.location.href);
+  const cleanHost = (configuredRoot || url.host).replace(/^www\./i, "");
+  url.host = `${subdomain}.${cleanHost}`;
+  url.pathname = "";
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}

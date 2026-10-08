@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RegisterInput, registerSchema } from "@marker/shared";
 import { api } from "@/lib/axios";
+import { buildTenantUrl } from "@/lib/utils";
 
 function slugify(value: string) {
   return value
@@ -47,7 +47,6 @@ function Field({
 }
 
 export function RegisterForm() {
-  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [subdomainTouched, setSubdomainTouched] = useState(false);
@@ -76,12 +75,7 @@ export function RegisterForm() {
   const subdomainField = register("subdomain");
 
   function buildTenantDashboardUrl(subdomain: string) {
-    const url = new URL(window.location.href);
-    url.host = `${subdomain}.${url.host}`;
-    url.pathname = "";
-    url.search = "";
-    url.hash = "";
-    return url.toString();
+    return buildTenantUrl(subdomain);
   }
 
   function handleInstitutionNameChange(value: string) {
@@ -104,7 +98,7 @@ export function RegisterForm() {
     setServerError(null);
     try {
       await api.post("/auth/register", values);
-      router.push(buildTenantDashboardUrl(values.subdomain));
+      window.location.assign(buildTenantDashboardUrl(values.subdomain));
     } catch (err) {
       setServerError(
         err instanceof Error ? err.message : "Something went wrong.",
@@ -153,14 +147,7 @@ export function RegisterForm() {
                 ? (() => {
                     const slug =
                       subdomain || slugify(institutionName) || "yourschool";
-                    if (typeof window === "undefined")
-                      return `${slug}.markerlms.app`;
-                    const url = new URL(window.location.href);
-                    url.host = `${slug}.${url.host}`;
-                    url.pathname = "";
-                    url.search = "";
-                    url.hash = "";
-                    return url.toString();
+                    return buildTenantUrl(slug).replace(/^https?:\/\//, "");
                   })()
                 : undefined
             }
