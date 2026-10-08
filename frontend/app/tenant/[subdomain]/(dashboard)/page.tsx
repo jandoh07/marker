@@ -5,12 +5,12 @@ type PageProps = {
   params: Promise<{ subdomain: string }>;
 };
 
-export default async function TenantDashboardFallbackPage({ params }: PageProps) {
+export default async function TenantDashboardFallbackPage({
+  params,
+}: PageProps) {
   const { subdomain } = await params;
   const cookieStore = await cookies();
-  const sessionRole =
-    cookieStore.get(`sessionRole_${subdomain}`)?.value ||
-    cookieStore.get("sessionRole")?.value;
+  const sessionRole = cookieStore.get(`sessionRole_${subdomain}`)?.value;
 
   if (sessionRole === "ADMIN") {
     redirect("/academic-terms");

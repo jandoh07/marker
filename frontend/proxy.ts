@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export const config = {
-  matcher: ["/((?!api|s3-proxy|_next/static|_next/image|favicon.ico|robots.txt).*)"],
+  matcher: [
+    "/((?!api|s3-proxy|_next/static|_next/image|favicon.ico|robots.txt).*)",
+  ],
 };
 
 export function proxy(req: NextRequest) {
@@ -21,9 +23,7 @@ export function proxy(req: NextRequest) {
   }
 
   const isLoginPage = url.pathname === "/login";
-  const sessionRole =
-    req.cookies.get(`sessionRole_${currentHost}`)?.value ||
-    req.cookies.get("sessionRole")?.value;
+  const sessionRole = req.cookies.get(`sessionRole_${currentHost}`)?.value;
 
   if (!isLoginPage && !sessionRole) {
     const loginUrl = new URL("/login", req.url);

@@ -11,16 +11,23 @@ const authService = new AuthService();
 const isProduction = env.NODE_ENV === 'production';
 const REFRESH_TOKEN_PATH = '/api/auth';
 
-export function getTenantCookieName(baseName: string, subdomain?: string): string {
+export function getTenantCookieName(
+  baseName: string,
+  subdomain?: string,
+): string {
   if (!subdomain) {
     return baseName;
   }
   return `${baseName}_${subdomain}`;
 }
 
-export function getTenantRefreshToken(req: Request, subdomain?: string): string | undefined {
+export function getTenantRefreshToken(
+  req: Request,
+  subdomain?: string,
+): string | undefined {
   if (subdomain) {
-    const tenantScoped = req.cookies?.[getTenantCookieName('refreshToken', subdomain)];
+    const tenantScoped =
+      req.cookies?.[getTenantCookieName('refreshToken', subdomain)];
     if (tenantScoped) {
       return tenantScoped;
     }
@@ -90,21 +97,6 @@ function clearTenantAuthCookies(
     ...getSessionRoleCookieOptions(req),
     maxAge: undefined,
   });
-
-  // Also clear unscoped legacy cookies if a subdomain was present, to avoid stale fallback cookies
-  if (subdomain) {
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      domain,
-      path: REFRESH_TOKEN_PATH,
-    });
-    res.clearCookie('sessionRole', {
-      ...getSessionRoleCookieOptions(req),
-      maxAge: undefined,
-    });
-  }
 }
 
 export const loginController = async (

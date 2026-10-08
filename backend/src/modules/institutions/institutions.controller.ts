@@ -29,29 +29,6 @@ export const changeSubdomainController = async (
       log: req.log,
     });
 
-    const isProduction = env.NODE_ENV === 'production';
-    const host = req.hostname;
-    const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
-    const domain = ipDnsMatch ? ipDnsMatch[0] : (env.ROOT_DOMAIN || undefined);
-    const oldSubdomain = req.tenantSubdomain;
-
-    if (oldSubdomain) {
-      res.clearCookie(getTenantCookieName('refreshToken', oldSubdomain), {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: 'lax',
-        domain,
-        path: '/api/auth',
-      });
-      res.clearCookie(getTenantCookieName('sessionRole', oldSubdomain), {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: 'lax',
-        domain,
-        path: '/',
-      });
-    }
-
     res.json(result);
   } catch (error: any) {
     if (error.name === 'ZodError') {
@@ -225,8 +202,10 @@ export const deleteInstitutionController = async (
 
     const isProduction = env.NODE_ENV === 'production';
     const host = req.hostname;
-    const ipDnsMatch = host.match(/(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/);
-    const domain = ipDnsMatch ? ipDnsMatch[0] : (env.ROOT_DOMAIN || undefined);
+    const ipDnsMatch = host.match(
+      /(?:\d{1,3}\.){3}\d{1,3}\.(?:sslip|nip)\.io$/,
+    );
+    const domain = ipDnsMatch ? ipDnsMatch[0] : env.ROOT_DOMAIN || undefined;
     const subdomain = req.tenantSubdomain;
 
     const refreshCookieName = getTenantCookieName('refreshToken', subdomain);
@@ -246,23 +225,6 @@ export const deleteInstitutionController = async (
       domain,
       path: '/',
     });
-
-    if (subdomain) {
-      res.clearCookie('refreshToken', {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: 'lax',
-        domain,
-        path: '/api/auth',
-      });
-      res.clearCookie('sessionRole', {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: 'lax',
-        domain,
-        path: '/',
-      });
-    }
 
     res.json(result);
   } catch (error: any) {
