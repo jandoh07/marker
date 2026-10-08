@@ -198,8 +198,8 @@ export class AssignmentsService {
     prefix: string = 'assignments',
   ) {
     const key = `${prefix}/${offeringId}/${randomUUID()}.${fileExt}`;
-    const { url, fields } = await generatePresignedUrl(key, fileType);
-    return { url, fields, key };
+    const { url, fields, fileUrl } = await generatePresignedUrl(key, fileType);
+    return { url, fields, key, fileUrl };
   }
 
   async listGlobal(

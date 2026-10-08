@@ -27,13 +27,13 @@ export class CourseResourcesService {
   ) {
     const key = `resources/${courseOfferingId}/${randomUUID()}.${fileExt}`;
 
-    const { url, fields } = await generatePresignedUrl(
+    const { url, fields, fileUrl } = await generatePresignedUrl(
       key,
       fileType,
       MAX_FILE_SIZE,
     );
 
-    return { url, fields, key };
+    return { url, fields, key, fileUrl };
   }
 
   async uploadResource(

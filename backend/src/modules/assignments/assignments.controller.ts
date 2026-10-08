@@ -218,12 +218,13 @@ export const generatePresignedUrlController = async (
   try {
     const offeringId = req.params.offeringId as string;
     const validatedData = generatePresignedUrlRequestSchema.parse(req.body);
-    const { url, fields, key } = await assignmentsService.generatePresignedUrl(
-      offeringId,
-      validatedData.fileType,
-      validatedData.fileExt,
-    );
-    res.status(200).json({ data: { url, fields, key } });
+    const { url, fields, key, fileUrl } =
+      await assignmentsService.generatePresignedUrl(
+        offeringId,
+        validatedData.fileType,
+        validatedData.fileExt,
+      );
+    res.status(200).json({ data: { url, fields, key, fileUrl } });
   } catch (error) {
     next(error);
   }

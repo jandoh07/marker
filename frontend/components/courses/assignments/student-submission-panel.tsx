@@ -80,23 +80,30 @@ export function StudentSubmissionPanel({
               },
             );
 
-            const { url, fields, key } = presignedRes.data.data;
-            const uploadUrl = url.replace("minio:9000", "localhost:9000");
-
-            const formData = new FormData();
-            Object.entries(fields).forEach(([k, v]) => {
-              formData.append(k, v as string);
-            });
-            formData.append("file", file);
+            const { url, key, fileUrl } = presignedRes.data.data;
+            let uploadUrl = url;
+            if (
+              (uploadUrl.includes("localhost") ||
+                uploadUrl.includes("minio")) &&
+              typeof window !== "undefined"
+            ) {
+              uploadUrl = uploadUrl.replace(
+                /https?:\/\/(localhost|minio):\d+/,
+                `http://${window.location.hostname}:9000`,
+              );
+            }
 
             await fetch(uploadUrl, {
-              method: "POST",
-              body: formData,
+              method: "PUT",
+              body: file,
+              headers: {
+                "Content-Type": file.type || "application/octet-stream",
+              },
             });
 
             attachments.push({
               name: file.name,
-              url: `${url}/${key}`,
+              url: fileUrl || `${url}/${key}`,
               size: file.size,
               type: file.type || "application/octet-stream",
             });

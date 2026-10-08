@@ -97,12 +97,6 @@ export function CreateAssignmentDialog({
             );
 
             const uploadInfo = presignedRes.data.data;
-            const formData = new FormData();
-
-            Object.entries(uploadInfo.fields).forEach(([key, value]) => {
-              formData.append(key, value as string);
-            });
-            formData.append("file", file);
 
             let uploadUrl = uploadInfo.url;
             if (
@@ -117,13 +111,16 @@ export function CreateAssignmentDialog({
             }
 
             await fetch(uploadUrl, {
-              method: "POST",
-              body: formData,
+              method: "PUT",
+              body: file,
+              headers: {
+                "Content-Type": file.type || "application/octet-stream",
+              },
             });
 
             attachments.push({
               name: file.name,
-              url: `${uploadInfo.url}/${uploadInfo.key}`,
+              url: uploadInfo.fileUrl || `${uploadInfo.url}/${uploadInfo.key}`,
               size: file.size,
               type: file.type || "application/octet-stream",
             });

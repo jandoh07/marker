@@ -52,20 +52,23 @@ export const useUploadResource = (offeringId: string) => {
         },
       );
 
-      const { url, fields, key } = presignedRes.data.data;
-
-      const formData = new FormData();
-      Object.entries(fields).forEach(([k, v]) => {
-        formData.append(k, v);
-      });
-      formData.append("file", file);
+      const { url, key, fileUrl } = presignedRes.data.data;
 
       let uploadUrl = url;
-      if ((uploadUrl.includes("localhost") || uploadUrl.includes("minio")) && typeof window !== "undefined") {
-        uploadUrl = uploadUrl.replace(/https?:\/\/(localhost|minio):\d+/, `http://${window.location.hostname}:9000`);
+      if (
+        (uploadUrl.includes("localhost") || uploadUrl.includes("minio")) &&
+        typeof window !== "undefined"
+      ) {
+        uploadUrl = uploadUrl.replace(
+          /https?:\/\/(localhost|minio):\d+/,
+          `http://${window.location.hostname}:9000`,
+        );
       }
 
-      await axios.post(uploadUrl, formData, {
+      await axios.put(uploadUrl, file, {
+        headers: {
+          "Content-Type": file.type || "application/octet-stream",
+        },
         onUploadProgress,
       });
 
@@ -74,7 +77,7 @@ export const useUploadResource = (offeringId: string) => {
         {
           title,
           description,
-          fileUrl: `${url}/${key}`,
+          fileUrl: fileUrl || `${url}/${key}`,
           fileType: file.type || "application/octet-stream",
           fileSize: file.size,
         },

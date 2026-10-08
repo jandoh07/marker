@@ -50,8 +50,9 @@ export const generatePresignedUrlRequestSchema = z.object({
 export const generatePresignedUrlResponseSchema = z.object({
   data: z.object({
     url: z.string().url(),
-    fields: z.record(z.string(), z.string()),
+    fields: z.record(z.string(), z.string()).optional(),
     key: z.string(),
+    fileUrl: z.string().url().optional(),
   }),
 });
 

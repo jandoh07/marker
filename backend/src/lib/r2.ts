@@ -3,7 +3,7 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
-import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from '../config/env.ts';
 
 const endpoint =
@@ -48,22 +48,17 @@ export async function uploadToR2(
 export async function generatePresignedUrl(
   key: string,
   contentType: string,
-  maxSizeBytes: number = 50 * 1024 * 1024,
+  _maxSizeBytes: number = 50 * 1024 * 1024,
 ) {
-  const { url, fields } = await createPresignedPost(r2Client, {
+  const command = new PutObjectCommand({
     Bucket: R2_BUCKET,
     Key: key,
-    Conditions: [
-      ['content-length-range', 0, maxSizeBytes],
-      ['eq', '$Content-Type', contentType],
-    ],
-    Fields: {
-      'Content-Type': contentType,
-    },
-    Expires: 600, // 10 minutes
+    ContentType: contentType,
   });
 
-  return { url, fields };
+  const url = await getSignedUrl(r2Client, command, { expiresIn: 600 });
+
+  return { url, fields: {}, key, fileUrl: getR2Url(key) };
 }
 
 export async function deleteFromR2(key: string): Promise<void> {
